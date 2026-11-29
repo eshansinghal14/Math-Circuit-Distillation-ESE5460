@@ -128,6 +128,9 @@ class GraphAuxConfig:
     # write vectors (activation x W_out row); with this, the residual/attention
     # path that carries the edge is trained too. Costs a double backward.
     full_graph_gradient: bool = False
+    # The same gradient recomputed one row chunk at a time inside the backward, so
+    # memory no longer grows with the number of attributed rows (implies the above).
+    full_graph_gradient_replay: bool = False
 
     def __post_init__(self) -> None:
         # 'tokens' in graph_node_labels means token_source_columns, never an ANOVA
@@ -860,7 +863,7 @@ def compute_prompt_graph_loss(
             batch_size=config.student_graph_batch_size,
             dtype=config.graph_dtype,
             verbose=config.verbose,
-            build_create_graph=config.full_graph_gradient,
+            build_create_graph="replay" if config.full_graph_gradient_replay else config.full_graph_gradient,
             detach_result=False,
             skip_logit_attribution=False,
             mlp_input_cache=config.mlp_input_cache,

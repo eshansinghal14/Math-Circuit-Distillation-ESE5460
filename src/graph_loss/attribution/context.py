@@ -213,7 +213,7 @@ class HFAttributionContext:
         return rows
 
     def compute_neuron_batch(
-        self, start: int, end: int, *, create_graph: bool
+        self, start: int, end: int, *, create_graph: bool, math_attention: bool | None = None
     ) -> torch.Tensor:
         """Return ``[batch_len, source_count]`` attribution rows for neuron
         targets in ``[start, end)``.
@@ -221,17 +221,22 @@ class HFAttributionContext:
         Runs one expanded forward pass, then back-differentiates the
         target-encoder dot-product for each row to get edge scores.
         """
-        return self.compute_neuron_rows(range(start, end), create_graph=create_graph)
+        return self.compute_neuron_rows(range(start, end), create_graph=create_graph,
+                                        math_attention=math_attention)
 
-    def compute_neuron_rows(self, rows, *, create_graph: bool) -> torch.Tensor:
+    def compute_neuron_rows(self, rows, *, create_graph: bool, math_attention: bool | None = None) -> torch.Tensor:
         """``[len(rows), source_count]`` attribution rows for the listed neuron targets.
 
         compute_neuron_batch for an arbitrary index list, so a caller that only
         needs some neurons' inbound edges does not pay for the others.
+        ``math_attention`` (default: ``create_graph``) runs the forward on the math
+        attention kernel, which a double backward needs; a replayed graph's first,
+        non-differentiable pass sets it too so its values match the recompute.
         """
         rows = [int(r) for r in rows]
         batch_len = len(rows)
-        _, chunk_mlp_inputs, chunk_mlp_outputs, chunk_embed = self._expanded_forward(batch_len, math_attention=create_graph)
+        _, chunk_mlp_inputs, chunk_mlp_outputs, chunk_embed = self._expanded_forward(
+            batch_len, math_attention=create_graph if math_attention is None else math_attention)
         terms = []
         for batch_idx, row_idx in enumerate(rows):
             layer_idx = int(self.neuron_locations[row_idx, 0].item())
@@ -387,15 +392,18 @@ class HFAttributionContext:
         *,
         create_graph: bool,
         target_position: int = -1,
+        math_attention: bool | None = None,
     ) -> torch.Tensor:
         """Return ``[batch_len, source_count]`` attribution rows for logit
         targets in ``[start, end)``.
 
         target_position: which sequence position's hidden state to attribute from.
         Defaults to -1 (last position, existing behavior).
+        math_attention: as in compute_neuron_rows.
         """
         batch_len = end - start
-        chunk_out, _chunk_mlp_inputs, chunk_mlp_outputs, chunk_embed = self._expanded_forward(batch_len, math_attention=create_graph)
+        chunk_out, _chunk_mlp_inputs, chunk_mlp_outputs, chunk_embed = self._expanded_forward(
+            batch_len, math_attention=create_graph if math_attention is None else math_attention)
         lv = logit_vectors[start:end].to(
             device=self.adapter.device,
             dtype=chunk_out.hidden_states[-1].dtype,

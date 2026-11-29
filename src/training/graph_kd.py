@@ -210,6 +210,7 @@ class GraphKDConfig:
     pin_student_membership: bool = False
     # Differentiate through the edge attribution (create_graph=True); see GraphAuxConfig.
     full_graph_gradient: bool = False
+    full_graph_gradient_replay: bool = False
     anova_neuron_chunk: int | None = None
     # Performance only; neither changes any number a run produces.
     anova_cache_device: str = "auto"
@@ -410,7 +411,8 @@ class GraphKDTrainer:
             membership_adapter=membership_adapter,
             membership_mlp_cache=student_mlp_cache if membership_adapter is not None else None,
             membership_cache=membership_cache,
-            full_graph_gradient=config.full_graph_gradient,
+            full_graph_gradient=config.full_graph_gradient or config.full_graph_gradient_replay,
+            full_graph_gradient_replay=config.full_graph_gradient_replay,
         )
 
         # The teacher's per-prompt target is a pure function of the teacher-side
@@ -1517,6 +1519,11 @@ def build_parser() -> argparse.ArgumentParser:
              "path between two neurons is trained, not only the source neuron's write vector.",
     )
     group.add_argument(
+        "--full-graph-gradient-replay", action="store_true", dest="full_graph_gradient_replay",
+        help="The --full-graph-gradient gradient, recomputed one row chunk at a time inside the backward "
+             "(attribution runs twice) so memory stays at one chunk however many rows are attributed.",
+    )
+    group.add_argument(
         "--pin-student-membership", action="store_true", dest="pin_student_membership",
         help="Choose each prompt's student supernodes once, on a frozen copy of the untrained student, and "
              "reuse them at every later visit (the graph loss is then smooth in the current weights).",
@@ -1739,6 +1746,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         student_mlp_cache_refresh=args.student_mlp_cache_refresh,
         pin_student_membership=args.pin_student_membership,
         full_graph_gradient=args.full_graph_gradient,
+        full_graph_gradient_replay=args.full_graph_gradient_replay,
         anova_neuron_chunk=args.anova_neuron_chunk,
         anova_cache_device=args.anova_cache_device,
         teacher_target_cache_dir=args.teacher_target_cache_dir,

@@ -545,7 +545,7 @@ def create_graph_at_position(
     top_k_logits: float | None = 0.95,
     temperature: float = 1.0,
     batch_size: int = 512,
-    build_create_graph: bool = False,
+    build_create_graph: bool | str = False,
     detach_result: bool | None = None,
     skip_logit_attribution: bool = False,
     no_grad_supergraph: bool = False,
@@ -730,7 +730,7 @@ def create_graph(
     batch_size: int = 512,
     dtype: torch.dtype | None = None,
     verbose: bool = False,
-    build_create_graph: bool = False,
+    build_create_graph: bool | str = False,
     detach_result: bool | None = None,
     skip_logit_attribution: bool = False,
     # target position for attribution (default -1 = last token, existing behavior)
@@ -794,7 +794,8 @@ def create_graph(
         batch_size: Attribution batch size.
         dtype: Optional dtype override.
         verbose: Verbose logging during attribution.
-        build_create_graph: PyTorch autograd create_graph flag (training use).
+        build_create_graph: PyTorch autograd create_graph flag (training use); "replay"
+            gives the same gradient recomputed one row chunk at a time in the backward.
         detach_result: Whether to detach the adjacency from the grad graph.
         skip_logit_attribution: Skip logit attribution phase.
         mlp_input_cache: Pre-built MLP input cache.

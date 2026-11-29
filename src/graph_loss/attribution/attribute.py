@@ -303,6 +303,85 @@ def setup_attribution(
     )
 
 
+class _ReplayRows(torch.autograd.Function):
+    """Identity on a detached adjacency whose backward replays the attribution (see _replay_adjacency).
+
+    ``anchor`` is a scalar that requires grad: without an input that does, autograd
+    would never call ``backward``.
+    """
+
+    @staticmethod
+    def forward(fctx, adjacency, anchor, replay):
+        fctx.replay = replay
+        return adjacency.clone()
+
+    @staticmethod
+    def backward(fctx, grad):
+        replay, fctx.replay = fctx.replay, None  # drop the closure (and its context) once used
+        replay(grad)
+        return None, None, None
+
+
+def _replay_adjacency(
+    ctx: HFAttributionContext,
+    adjacency: torch.Tensor,
+    logit_vectors: torch.Tensor,
+    *,
+    n_neurons: int,
+    n_tokens: int,
+    n_logits: int,
+    batch_size: int,
+    target_rows: Sequence[int] | None,
+    target_position: int,
+    skip_logit_attribution: bool,
+) -> torch.Tensor:
+    """The full graph gradient at the memory of one row chunk.
+
+    With ``create_graph=True`` every chunk's double-backward graph (an expanded
+    forward of ``batch_size`` copies plus its backward) stays alive until the loss
+    is backpropagated, so memory grows with the number of attributed rows. Here the
+    rows were computed without it, the adjacency is returned detached behind an
+    identity, and that identity's backward receives ``G = dL/dA`` and, chunk by
+    chunk, recomputes the rows with ``create_graph=True`` and backpropagates
+    ``sum(rows * G[rows])`` at once (``retain_graph`` keeps the context's own
+    forward, which every chunk reads through the source vectors). By the chain rule
+    the parameter gradients are the ones the retained graph gives; a chunk whose
+    rows the loss does not read (``G`` zero) is skipped, which changes nothing.
+    """
+    source_count = ctx.source_count
+    step = max(1, batch_size)
+    if target_rows is None:
+        neuron_chunks = [list(range(s, min(s + step, n_neurons))) for s in range(0, n_neurons, step)]
+    else:
+        wanted = sorted({int(r) for r in target_rows})
+        neuron_chunks = [wanted[s:s + step] for s in range(0, len(wanted), step)]
+    logit_chunks = [] if skip_logit_attribution else [
+        (s, min(s + step, n_logits)) for s in range(0, n_logits, step)]
+    logit_base = n_neurons + n_tokens
+
+    def replay(grad: torch.Tensor) -> None:
+        g_src = grad[:, :source_count]
+        with torch.enable_grad():
+            for rows in neuron_chunks:
+                g = g_src[torch.tensor(rows, device=g_src.device, dtype=torch.long)]
+                if not bool(torch.any(g != 0)):
+                    continue
+                out = ctx.compute_neuron_rows(rows, create_graph=True)
+                torch.autograd.backward((out * g.to(out.dtype)).sum(), retain_graph=True)
+                del out
+            for start, end in logit_chunks:
+                g = g_src[logit_base + start: logit_base + end]
+                if not bool(torch.any(g != 0)):
+                    continue
+                out = ctx.compute_logit_batch(start, end, logit_vectors, create_graph=True,
+                                              target_position=target_position)
+                torch.autograd.backward((out * g.to(out.dtype)).sum(), retain_graph=True)
+                del out
+
+    anchor = torch.zeros((), device=adjacency.device, requires_grad=True)
+    return _ReplayRows.apply(adjacency.detach(), anchor, replay)
+
+
 def _attribute_from_context(
     ctx: HFAttributionContext,
     *,
@@ -310,7 +389,7 @@ def _attribute_from_context(
     top_k_logits: float | None = 0.95,
     temperature: float = 1.0,
     batch_size: int = 512,
-    create_graph: bool = False,
+    create_graph: bool | str = False,
     detach_result: bool | None = None,
     skip_logit_attribution: bool = False,
     verbose: bool = False,
@@ -334,10 +413,19 @@ def _attribute_from_context(
     setup_attribution() → select_anova_supernodes() → ctx.filter(mask) → this function.
 
     target_position: which sequence position to attribute from (default -1 = last).
+
+    ``create_graph="replay"``: the same gradient as ``True`` at the memory of one
+    row chunk, for a recompute of the attribution (see :func:`_replay_adjacency`).
     """
     from graph_loss.hf_adapter import _HFGraphConfig, detach_graph
 
     adapter = ctx.adapter
+    replay = create_graph == "replay"
+    if detach_result is None:
+        detach_result = not create_graph
+    if replay:
+        create_graph = False
+    math_attention = bool(create_graph) or replay
 
     targets = AttributionTargets(
         attribution_targets=attribution_targets,
@@ -363,7 +451,8 @@ def _attribute_from_context(
             end = min(start + max(1, batch_size), n_neurons)
             if verbose:
                 print(f"    [graph] neuron rows {start}:{end} / {n_neurons}")
-            neuron_row_chunks.append(ctx.compute_neuron_batch(start, end, create_graph=create_graph))
+            neuron_row_chunks.append(ctx.compute_neuron_batch(start, end, create_graph=create_graph,
+                                                              math_attention=math_attention))
         neuron_rows = (
             torch.cat(neuron_row_chunks, dim=0)
             if neuron_row_chunks
@@ -375,7 +464,8 @@ def _attribute_from_context(
         for start in range(0, len(wanted), step):
             if verbose:
                 print(f"    [graph] neuron rows {start}:{start + step} of {len(wanted)} scored ({n_neurons} kept)")
-            neuron_row_chunks.append(ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph))
+            neuron_row_chunks.append(ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph,
+                                                             math_attention=math_attention))
         neuron_rows = torch.zeros(n_neurons, source_count, dtype=ctx.source_vectors.dtype, device=adapter.device)
         if neuron_row_chunks:
             # index_copy (out of place) so the student's rows stay in the autograd graph
@@ -393,7 +483,8 @@ def _attribute_from_context(
             if verbose:
                 print(f"    [graph] logit rows {start}:{end} / {n_logits}")
             logit_row_chunks.append(
-                ctx.compute_logit_batch(start, end, targets.logit_vectors, create_graph=create_graph, target_position=target_position)
+                ctx.compute_logit_batch(start, end, targets.logit_vectors, create_graph=create_graph,
+                                        target_position=target_position, math_attention=math_attention)
             )
         logit_rows_partial = (
             torch.cat(logit_row_chunks, dim=0)
@@ -422,6 +513,11 @@ def _attribute_from_context(
 
     token_rows = torch.zeros(n_tokens, total_nodes, dtype=neuron_rows.dtype, device=adapter.device)
     adjacency = torch.cat([neuron_rows, token_rows, logit_rows], dim=0)
+    if replay:
+        adjacency = _replay_adjacency(
+            ctx, adjacency, targets.logit_vectors, n_neurons=n_neurons, n_tokens=n_tokens,
+            n_logits=n_logits, batch_size=batch_size, target_rows=target_rows,
+            target_position=target_position, skip_logit_attribution=skip_logit_attribution)
 
     graph = Graph(
         input_string=adapter.tokenizer.decode(ctx.input_ids.detach().cpu().tolist()),
@@ -435,8 +531,6 @@ def _attribute_from_context(
         vocab_size=targets.vocab_size,
         neuron_write_vectors=ctx.source_vectors.detach().clone(),
     )
-    if detach_result is None:
-        detach_result = not create_graph
     if detach_result:
         graph = detach_graph(graph)
     return graph
