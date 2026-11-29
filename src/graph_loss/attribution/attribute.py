@@ -345,38 +345,72 @@ def _replay_adjacency(
     chunk, recomputes the rows with ``create_graph=True`` and backpropagates
     ``sum(rows * G[rows])`` at once (``retain_graph`` keeps the context's own
     forward, which every chunk reads through the source vectors). By the chain rule
-    the parameter gradients are the ones the retained graph gives; a chunk whose
-    rows the loss does not read (``G`` zero) is skipped, which changes nothing.
+    the parameter gradients are the ones the retained graph gives; a row the loss
+    does not read (``G`` zero) is skipped, which changes nothing.
+
+    Chunks start at ``batch_size`` rows and halve, for the rest of the prompt, when
+    one runs out of memory (the double backward's peak grows with rows x prompt
+    length, so one batch size is either slow on short prompts or too big for long
+    ones). Each chunk's gradient is taken with ``torch.autograd.grad`` and added to
+    ``.grad`` only once it is complete, so a chunk that fails leaves nothing behind
+    and its retry at half size adds exactly the same total.
     """
     source_count = ctx.source_count
-    step = max(1, batch_size)
-    if target_rows is None:
-        neuron_chunks = [list(range(s, min(s + step, n_neurons))) for s in range(0, n_neurons, step)]
-    else:
-        wanted = sorted({int(r) for r in target_rows})
-        neuron_chunks = [wanted[s:s + step] for s in range(0, len(wanted), step)]
-    logit_chunks = [] if skip_logit_attribution else [
-        (s, min(s + step, n_logits)) for s in range(0, n_logits, step)]
+    neuron_rows = list(range(n_neurons)) if target_rows is None else sorted({int(r) for r in target_rows})
+    logit_rows = [] if skip_logit_attribution else list(range(n_logits))
     logit_base = n_neurons + n_tokens
+    params = [p for p in ctx.adapter.model.parameters() if p.requires_grad]
+    oom = getattr(torch, "OutOfMemoryError", torch.cuda.OutOfMemoryError)
+
+    def chunk_grads(compute, g):
+        """The parameter gradients of sum(rows * g), or None when the chunk ran out of memory."""
+        try:
+            out = compute()
+            return torch.autograd.grad((out * g.to(out.dtype)).sum(), params,
+                                       retain_graph=True, allow_unused=True)
+        except oom:
+            return None
+
+    def run(rows, g_rows, compute_of):
+        # rows the loss reads; chunked from batch_size down, halving on OOM
+        keep = torch.nonzero(g_rows.ne(0).any(dim=1)).flatten().tolist()
+        rows = [rows[i] for i in keep]
+        g_rows = g_rows[keep]
+        step, i = max(1, batch_size), 0
+        while i < len(rows):
+            grads = chunk_grads(lambda: compute_of(rows[i:i + step]), g_rows[i:i + step])
+            if grads is None:
+                if step == 1:
+                    raise RuntimeError("full graph gradient replay: one row does not fit in memory")
+                step = max(1, step // 2)
+                torch.cuda.empty_cache()
+                continue
+            for p, gp in zip(params, grads):
+                if gp is None:
+                    continue
+                if p.grad is None:
+                    p.grad = gp
+                else:
+                    p.grad.add_(gp)
+            del grads
+            i += step
 
     def replay(grad: torch.Tensor) -> None:
         g_src = grad[:, :source_count]
         with torch.enable_grad():
-            for rows in neuron_chunks:
-                g = g_src[torch.tensor(rows, device=g_src.device, dtype=torch.long)]
-                if not bool(torch.any(g != 0)):
-                    continue
-                out = ctx.compute_neuron_rows(rows, create_graph=True)
-                torch.autograd.backward((out * g.to(out.dtype)).sum(), retain_graph=True)
-                del out
-            for start, end in logit_chunks:
-                g = g_src[logit_base + start: logit_base + end]
-                if not bool(torch.any(g != 0)):
-                    continue
-                out = ctx.compute_logit_batch(start, end, logit_vectors, create_graph=True,
-                                              target_position=target_position)
-                torch.autograd.backward((out * g.to(out.dtype)).sum(), retain_graph=True)
-                del out
+            if neuron_rows:
+                run(neuron_rows, g_src[torch.tensor(neuron_rows, device=g_src.device, dtype=torch.long)],
+                    lambda rows: ctx.compute_neuron_rows(rows, create_graph=True))
+            if logit_rows:
+                # logit rows are attributed in contiguous [start, end) ranges
+                def logit_chunk(rows):
+                    out = [ctx.compute_logit_batch(r, r + 1, logit_vectors, create_graph=True,
+                                                   target_position=target_position) for r in rows] \
+                        if rows != list(range(rows[0], rows[-1] + 1)) else \
+                        [ctx.compute_logit_batch(rows[0], rows[-1] + 1, logit_vectors, create_graph=True,
+                                                 target_position=target_position)]
+                    return torch.cat(out, dim=0)
+                run(logit_rows, g_src[logit_base: logit_base + n_logits], logit_chunk)
 
     anchor = torch.zeros((), device=adjacency.device, requires_grad=True)
     return _ReplayRows.apply(adjacency.detach(), anchor, replay)
