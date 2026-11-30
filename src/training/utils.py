@@ -700,10 +700,18 @@ def save_checkpoint(
         tokenizer.save_pretrained(path)
         return
 
+    # Two slots: ``<name>`` (the latest complete save) and ``<name>.old`` (the one
+    # before it). The next save is staged in the ``.old`` slot, overwriting its
+    # files in place, instead of deleting it and writing fresh files: on a Google
+    # Drive mount a deleted file sits in the trash and keeps counting against the
+    # quota, so delete-and-rewrite grows usage by a full checkpoint every save,
+    # while an in-place overwrite does not. Storage stays at two checkpoints however
+    # often a run saves.
     stage = path + ".tmp"
-    if os.path.isdir(stage):
-        shutil.rmtree(stage)
-    os.makedirs(stage)
+    old = path + ".old"
+    if not os.path.isdir(stage) and os.path.isdir(old):
+        os.rename(old, stage)
+    os.makedirs(stage, exist_ok=True)
     model.save_pretrained(stage)
     tokenizer.save_pretrained(stage)
     state = {
@@ -719,16 +727,14 @@ def save_checkpoint(
         f.flush()
         os.fsync(f.fileno())
 
-    # Swap the staged folder in. The previous checkpoint is only removed after
-    # the new one is in place, so at every instant ``path`` is a complete save.
-    old = path + ".old"
+    # Swap the staged folder in. The previous checkpoint moves to ``.old`` and is
+    # kept (it becomes the next stage), so at every instant ``path`` or, between
+    # the two renames, ``.old`` is a complete save.
     if os.path.isdir(old):
-        shutil.rmtree(old)
+        shutil.rmtree(old)  # only after an interrupted save left both .tmp and .old
     if os.path.isdir(path):
         os.rename(path, old)
     os.rename(stage, path)
-    if os.path.isdir(old):
-        shutil.rmtree(old, ignore_errors=True)
 
 
 def resume_checkpoint_dir(save_dir: str) -> str:
