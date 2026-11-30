@@ -820,6 +820,21 @@ def maybe_save_periodic_checkpoint(
     """
     if every <= 0 or step - last_saved_step < every:
         return last_saved_step
+    # A full disk (a Drive at quota) would make the save raise and end the run the checkpoint
+    # is meant to protect, so the save is skipped, with a warning, unless there is room for
+    # one more complete copy (the previous one is removed only once the new one is in place).
+    need = sum(p.numel() * p.element_size() for p in model.parameters()) + (1 << 30)
+    if optimizer is not None:
+        need += sum(t.numel() * t.element_size() for s in optimizer.state.values()
+                    for t in s.values() if torch.is_tensor(t))
+    try:
+        free = shutil.disk_usage(save_dir).free
+    except OSError:
+        free = None
+    if free is not None and free < need:
+        print(f"  WARN: skipping the step-{step} checkpoint: {free / 1e9:.1f} GB free in {save_dir}, "
+              f"~{need / 1e9:.1f} GB needed")
+        return last_saved_step
     save_checkpoint(
         model, tokenizer, save_dir, name=PERIODIC_CHECKPOINT_NAME,
         optimizer=optimizer, step=step, history=history, extra_state=extra_state,
