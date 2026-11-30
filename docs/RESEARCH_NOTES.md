@@ -22,7 +22,7 @@ The graph term is always added to KD, never used on its own as the method.
 | SVAMP word problems (svamp_eq) | Llama-3-8B → 1B | 0.633 (150 steps) | 0.617–0.630 | Tie or slightly worse |
 | mix3 multi-step arithmetic | Llama 8B→1B, Qwen 7B→0.5B, Gemma 9B→2B | e.g. Llama 0.657 | e.g. Llama 0.663 | Tie in every model family |
 | mix3, factor supernodes + pinned full gradient (plateau test) | Qwen 1.5B → 0.5B | 0.664 | 0.669 | Tie (+0.005) at ~85× the compute |
-| **Tool calling, held-out tools (toolcall_ctx2)** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (3 seeds) | **unseen 0.834** (seed 1), seed 2 ahead at every eval before the runtime was lost | **First graph variant to beat KD on held-out data under the standard protocol.** Seeds 2–3 and the scrambled control are running |
+| **Tool calling, held-out tools (toolcall_ctx2)** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (mean 0.807) | **unseen 0.834 / 0.822 / 0.856 (mean 0.837)**; seen ties (+0.004) | **+0.031 ± 0.008 on held-out tools, 3 of 3 seeds (paired t, p ≈ 0.02). First graph variant to beat KD under the standard protocol.** Scrambled-teacher control: unseen 0.592 (−0.20), so the teacher's specific routing is what helps |
 
 **What we learned (details in §5).**
 1. On most tasks the graph gradient is roughly orthogonal to the KD gradient, and KD alone already moves the
@@ -36,6 +36,9 @@ The graph term is always added to KD, never used on its own as the method.
 4. Baselines matter. Soft KD was weak on 22_add, where argmax KD closes most of the gap. KD was undertrained
    at 150 steps on mix3, where 1200 steps reaches 0.676. Several apparent graph wins were wins over a weak
    or undertrained baseline.
+5. On tool calls the gain tracks how close the student's routing gets to the teacher's. Distance to the
+   teacher's real graph at the end of training (JSD): graph run ≈ 0.027, KD alone ≈ 0.031, scrambled target
+   0.070. Held-out accuracy: 0.837, 0.807 and 0.592.
 
 ---
 
@@ -235,15 +238,40 @@ Teacher Qwen2.5-1.5B SFT; student Qwen2.5-0.5B-Instruct base; 300 steps.
 | pinned, full gradient, n10, λ 1, 3 seeds | 0.918 / 0.800, 0.906 / 0.822, 0.926 / 0.810 | seen −0.012, unseen +0.004: tie |
 | pinned, full gradient, n10, λ 3 | 0.884 / 0.764 | −0.044 / −0.032 |
 | **pinned, full gradient (replay), n100, λ 3, seed 1** | **0.930 / 0.834** | **+0.002 / +0.038** |
-| same, seed 2 (runtime lost at step ~200) | step 175: 0.918 / 0.816 | KD s2 at 175: 0.904 / 0.804; unseen ahead at every eval (+0.012 to +0.048) |
+| **same, seed 2** | **0.934 / 0.822** | **+0.012 / +0.022** |
+| **same, seed 3** | **0.934 / 0.856** | **−0.002 / +0.032** |
+| same, scrambled teacher graph, seed 1 | 0.822 / 0.592 | −0.106 / −0.204 |
 
-- n100 seed 1 per eval (seen / unseen): 100: 0.842 / 0.764 (KD 0.820 / 0.712); 150: 0.894 / 0.804;
-  200: 0.926 / 0.830; 300: 0.930 / 0.834. The unseen 0.834 is above every KD seed (0.796–0.824).
-- Graph loss 0.041 → 0.028 (KD alone ≈ 0.033); graph share of the update averaged 0.48.
+**The n100 λ 3 result (3 seeds, final step; last-3-eval means in brackets).**
+- Unseen: graph − KD = +0.038 / +0.022 / +0.032, mean **+0.031 ± 0.008** [+0.030 ± 0.007]; paired t = 6.6,
+  df 2, p ≈ 0.02. Graph mean 0.837 vs KD mean 0.807. Two of three graph seeds beat the best KD seed
+  (0.824).
+- Seen: +0.002 / +0.012 / −0.002, mean +0.004 ± 0.007. A tie: the gain is on held-out tools only.
+- Seeds 2 and 3 are ahead of KD on unseen at all 12 evals; seed 1 at every eval recorded below. Per eval
+  (seen / unseen):
+  - s1: 100: 0.842 / 0.764 (KD 0.820 / 0.712); 150: 0.894 / 0.804; 200: 0.926 / 0.830; 300: 0.930 / 0.834.
+  - s2: 25…300 seen 0.640 0.726 0.804 0.854 0.886 0.898 0.916 0.926 0.928 0.932 0.928 0.934;
+    unseen 0.398 0.526 0.656 0.738 0.772 0.798 0.822 0.822 0.818 0.830 0.824 0.822 (resumed at step 100).
+  - s3: seen 0.624 0.732 0.796 0.856 0.886 0.910 0.928 0.934 0.936 0.932 0.932 0.934;
+    unseen 0.406 0.552 0.716 0.778 0.814 0.820 0.840 0.852 0.848 0.854 0.852 0.856.
+- Graph loss 0.041–0.043 → 0.027–0.028 (KD alone ≈ 0.031–0.033). The graph term's share of the clipped
+  update averaged 0.48 / 0.54 / 0.52 and rose over training (≈0.40 in the first 50 steps, 0.52–0.76 in the
+  last 50).
 - A gate run showed KD alone moves the student's graph *toward* the teacher's (0.046 → 0.031), while free
   membership drove it away. The free-membership runs tested a broken objective.
-- **Running now (2026-11-30):** n100 λ 3 seed 2, the scrambled-teacher control (seed 1), and seed 3. The
-  control decides whether the teacher's specific graph matters or the full gradient acts as a regulariser.
+
+**Scrambled-teacher control** (`--scramble-teacher-graph`: each teacher row permuted by a fixed derangement,
+which keeps its values and sparsity but assigns them to the wrong source positions). Same λ, membership and
+gradient. Seed 1, per eval: seen 0.630 0.696 0.730 0.772 0.780 0.802 0.802 0.810 0.822 0.824 0.820 0.822;
+unseen 0.384 0.504 0.520 0.564 0.576 0.598 0.604 0.598 0.588 0.598 0.596 0.592.
+- Final 0.822 / 0.592 vs KD 0.928 / 0.796: **−0.11 seen, −0.20 unseen**, below KD from step 50 on.
+- The graph term held the same share of the update as in the real runs (0.47 vs 0.48–0.54), so the damage is
+  the target's direction, not a larger push. The scrambled loss barely trained (0.222 → 0.208).
+- Distance to the teacher's *real* graph (logged alongside) rose 0.046 → 0.070, while the real runs pulled it
+  down to ≈0.027. A student pushed away from the teacher's routing loses held-out accuracy; one pulled toward
+  it gains.
+- So the gain is not a generic regulariser from the second-order gradient: it needs the teacher's actual
+  graph. Seeds 2–3 of the control are running (2026-11-30).
 
 KD eval histories on toolcall_ctx2 (steps 25…300):
 - seen s1 0.652 0.700 0.762 0.820 0.880 0.890 0.904 0.918 0.924 0.926 0.924 0.928;
@@ -290,9 +318,15 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
 - `--offload-teacher` (3202f43): teacher targets and KD logits first, teacher to host RAM for the student
   phase; bit-identical.
 - `--graph-restrict-rows`: only scored rows are attributed (~10× faster).
-- Checkpoint and resume (c651750, 13f2d88): periodic resumable checkpoints (weights, Adam state, RNG,
+- Checkpoint and resume (c651750, 13f2d88, 9295850): periodic resumable checkpoints (weights, Adam state, RNG,
   history, weight fingerprint) written after each eval. The pinned-membership reference reloads the untrained
-  student on resume. Saves are skipped when the disk lacks room.
+  student on resume. Saves are skipped when the disk lacks room. Each save overwrites the previous-but-one
+  checkpoint in place rather than deleting it: on Google Drive a deleted file keeps counting against the
+  quota from the trash, while an in-place overwrite adds nothing (measured: +2.9 GB at each of the first two
+  saves, then flat), so saving every 25 steps costs ~6 GB per run. Resume is exact: resuming a run's own
+  step-2 checkpoint reproduced the RNG state, the batches and step 3 bit-for-bit; step 4 differs only by GPU
+  nondeterminism (KL 1.2562 vs 1.2548). Colab reset the runtime repeatedly during the tool-call runs; seed 2
+  finished through one reset by resuming from step 100.
 - Speed (L4): a KD-only run takes minutes (mix3: 0.5 s/step); graph n100 replay ~40 s/step (~3.4 h per
   300-step run). An A100 is estimated ~2.5–3× faster per run at about the same Colab compute units.
 
@@ -313,8 +347,9 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
 
 ## 7. Open items
 
-- Tool calls: n100 λ 3 seeds 2–3 and the scrambled-teacher control (running). Then a λ sweep at n100
-  (1, 3, 8) and whether 100+ neurons per node helps on mix3 / SVAMP too.
+- Tool calls: scrambled-teacher control seeds 2–3 (running). Then a λ sweep at n100 (1, 3, 8), whether
+  100+ neurons per node helps on mix3 / SVAMP too, and KD at equal compute (a graph step costs ~40 s on the
+  L4; a KD-only run takes minutes).
 - 22_add paper: ANOVA graph seeds 2–3, scrambled ANOVA ×3, SFT under standard BOS as a second column,
   stretched-schedule KD at equal compute.
 - Write-up framing: what attribution-graph distillation transfers and when. The gradient gate is a cheap
