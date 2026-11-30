@@ -117,10 +117,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=None, help="Stop after this many prompts (smoke test).")
     p.add_argument("--bos-mode", choices=["on", "legacy", "off"], default="on", dest="bos_mode",
                    help="Must match the training runs: arg/DLA cache keys include it.")
-    p.add_argument("--graph-position", choices=["prompt-end", "final-answer"], default="prompt-end",
-                   dest="graph_position",
+    p.add_argument("--graph-position", choices=["prompt-end", "final-answer", "decision-tokens"],
+                   default="prompt-end", dest="graph_position",
                    help="Must match graph_kd --graph-position. 'final-answer' builds each target on "
-                        "prompt + response up to the final answer number, the string graph_kd looks up.")
+                        "prompt + response up to the final answer number, the string graph_kd looks up; "
+                        "'decision-tokens' builds one target per tool-call decision cut (decision_token_cuts), "
+                        "every cut a training run can sample.")
     p.add_argument("--graph-neuron-selection", choices=["norm", "influence"], default="norm",
                    dest="graph_neuron_selection", help="Must match graph_kd --graph-neuron-selection.")
     p.add_argument("--graph-supernode-type", choices=["arg", "position"], default="arg",
@@ -155,6 +157,13 @@ def main() -> None:
         items = items[: args.limit]
 
     teacher, tokenizer = load_model(args.teacher)
+    if args.graph_position == "decision-tokens":
+        # The same cuts graph_kd samples from (prompt + answer prefix, answer remainder): the cache
+        # is keyed by the cut's prompt string, so these are exactly the strings a run looks up.
+        from training.graph_kd import decision_token_cuts
+        cut_p, cut_a, _ = decision_token_cuts(tokenizer, [p for p, _ in items], [a for _, a in items])
+        print(f"{len(items)} prompts -> {len(cut_p)} decision-token cuts")
+        items = list(zip(cut_p, cut_a))
     teacher.eval()
     for prm in teacher.parameters():
         prm.requires_grad_(False)

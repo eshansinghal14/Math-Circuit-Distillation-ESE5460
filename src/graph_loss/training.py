@@ -131,6 +131,12 @@ class GraphAuxConfig:
     # The same gradient recomputed one row chunk at a time inside the backward, so
     # memory no longer grows with the number of attributed rows (implies the above).
     full_graph_gradient_replay: bool = False
+    # gc.collect() + torch.cuda.empty_cache() after every prompt's teacher target and
+    # student graph (the default, which bounds peak memory on a 22 GB card), or only
+    # once per batch. A full collection walks every Python object, so with the teacher
+    # cache in memory it took 0.43 s, 8 per step: ~3.5 s of a ~20 s step (2026-11-30
+    # profile). Memory housekeeping only; the numbers are the same either way.
+    gc_every_prompt: bool = True
 
     def __post_init__(self) -> None:
         # 'tokens' in graph_node_labels means token_source_columns, never an ANOVA
@@ -525,6 +531,102 @@ class TeacherTargetCache:
         self.meta = meta
         self._dirty = 0
         return True
+
+
+class MembershipCache:
+    """Pinned student memberships (``_pinned_membership``), kept on disk across runs.
+
+    A membership is chosen on the frozen *untrained* student, so it is a pure function
+    of the prompt, the student-side graph settings and the teacher's DLA reference
+    logits: identical for every seed, lambda and control that share those. Without
+    this every run rebuilt one extra graph per new prompt (~1.3 s a step, 2026-11-30
+    profile). Behaves as the plain dict it replaces until :meth:`attach` gives it a
+    file; entries are loaded only when the file was written under the current
+    graph_loss code (``graph_code_digest``), otherwise the cache starts empty and the
+    file is overwritten on the next flush, since memberships are cheap to rebuild
+    and unlike teacher targets have no probe check. The file name includes the GPU
+    name, so a cache built on one card type is never reused on another.
+    """
+
+    def __init__(self) -> None:
+        self.path: str | None = None
+        self.entries: dict = {}
+        self.meta: dict[str, Any] = {}
+        self._dirty = 0
+
+    def attach(self, path: str, log: Callable[[str], None] = print) -> None:
+        self.path = path
+        current = graph_code_digest()
+        self.meta = {"code_digest": current}
+        if os.path.isfile(path):
+            try:
+                data = torch.load(path, map_location="cpu", weights_only=False)
+                stored = data.get("__meta__", {}).get("code_digest")
+                if stored == current:
+                    for k, v in data["entries"].items():
+                        self.entries.setdefault(k, v)
+                else:
+                    log(f"Membership cache {path} was written under other code ({stored} -> {current}); "
+                        "starting empty")
+            except Exception as e:  # noqa: BLE001 - a half-written file from a crash elsewhere
+                log(f"Membership cache {path} unreadable ({e}); starting empty")
+        log(f"Membership cache: {path} ({len(self.entries)} prompts cached)")
+
+    def __contains__(self, key) -> bool:
+        return key in self.entries
+
+    def __getitem__(self, key):
+        return self.entries[key]
+
+    def __setitem__(self, key, value) -> None:
+        self.entries[key] = value
+        if isinstance(key, str):
+            self._dirty += 1
+
+    def __len__(self) -> int:
+        return len(self.entries)
+
+    def flush(self) -> bool:
+        """Write string-keyed entries to ``path``, merged with whatever is there now."""
+        if not self.path or self._dirty == 0:
+            return False
+        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+        merged: dict = {}
+        if os.path.isfile(self.path):
+            try:
+                data = torch.load(self.path, map_location="cpu", weights_only=False)
+                if data.get("__meta__", {}).get("code_digest") == self.meta.get("code_digest"):
+                    merged = dict(data["entries"])
+            except Exception:  # noqa: BLE001
+                pass
+        merged.update({k: v for k, v in self.entries.items() if isinstance(k, str)})
+        tmp = f"{self.path}.tmp{os.getpid()}"
+        torch.save({"__meta__": self.meta, "entries": merged}, tmp)
+        os.replace(tmp, self.path)
+        self._dirty = 0
+        return True
+
+
+def membership_cache_key(config: GraphAuxConfig, teacher_key: str, student_name: str) -> str:
+    """File stem for a run's pinned memberships: the teacher-target key (the DLA
+    supernode is chosen against the teacher's reference logits) plus every
+    student-side setting the membership depends on, plus the GPU."""
+    gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    fields = {
+        "student": student_name,
+        "prop": config.student_prop_neurons_per_layer,
+        "nodes_per_label": config.student_nodes_per_label,
+        "labels": sorted(config.graph_node_labels or []),
+        "neuron_selection": config.neuron_selection,
+        "supernode_type": config.supernode_type,
+        "position_bands": config.position_bands,
+        "top_k_logits": config.top_k_logits,
+        "temperature": config.temperature,
+        "dtype": str(config.graph_dtype),
+        "gpu": gpu,
+    }
+    h = hashlib.sha1(repr(sorted(fields.items())).encode("utf-8")).hexdigest()[:10]
+    return f"{teacher_key}-m{h}"
 
 
 def _teacher_target_entry(
@@ -1875,9 +1977,10 @@ def compute_teacher_targets(
         target, hit = _teacher_target_or_cached(prompt, answer, teacher_adapter, config, device)
         targets.append(target)
         hits += hit
-        gc.collect()
-        if device.type == "cuda":
-            torch.cuda.empty_cache()
+        if config.gc_every_prompt:
+            gc.collect()
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
     return targets, time.perf_counter() - t_start, hits
 
 
@@ -1964,14 +2067,17 @@ def backward_batch_graph_loss(
                 print("  [graph] WARN: graph loss has no grad; skipping backward")
             del scaled_loss
             time_student += time.perf_counter() - t_start
-        gc.collect()
-        if device.type == "cuda":
-            torch.cuda.empty_cache()
+        if config.gc_every_prompt:
+            gc.collect()
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
         if on_prompt_done is not None:
             on_prompt_done(i + 1, len(prompts))
         for key, value in prompt_metrics.items():
             metric_sums[key] = metric_sums.get(key, 0.0) + float(value)
 
+    if not config.gc_every_prompt:
+        gc.collect()  # once per batch instead of once per prompt
     loss = torch.stack(detached_losses).mean()
     metrics = {key: value / denom for key, value in metric_sums.items()}
     metrics["graph_prompts"] = float(len(prompts))

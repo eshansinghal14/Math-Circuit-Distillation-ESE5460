@@ -497,10 +497,14 @@ def select_anova_supernodes(
                 top_k=dla_top_k_vocab,
             )
             n_candidates = len(kl_scores)
-            all_dla_rows = [(i, kl_scores[i]) for i in range(n_candidates)]
-            sorted_dla = sorted(all_dla_rows, key=lambda item: item[1], reverse=True)
-            keep_count = min(nodes_per_label, len(sorted_dla))
-            top_dla = sorted_dla[:keep_count]
+            keep_count = min(nodes_per_label, n_candidates)
+            # The same order as sorted(..., reverse=True) over (index, score) pairs: a
+            # stable descending sort keeps equal scores in index order. One tensor sort
+            # instead of a Python sort with a key over every candidate (~290k on the
+            # 0.5B student: 0.8 s a step, 2026-11-30 profile).
+            order = torch.sort(torch.tensor(kl_scores, dtype=torch.float64), descending=True,
+                               stable=True).indices[:keep_count].tolist()
+            top_dla = [(i, kl_scores[i]) for i in order]
             dla_members = []
             for row_idx, _score in top_dla:
                 node_labels.setdefault(row_idx, [])
@@ -1216,17 +1220,22 @@ def aggregate_supernode_adjacency(
     if aggregation == "normalised":
         adj_matrix_norm = normalize_matrix(adjacency, n_neurons)
         rows = []
+        # Which neurons have an attributed (non-zero) row, read with one host sync for the
+        # whole matrix instead of one per target supernode (K syncs, K = prompt length for
+        # position supernodes).
+        row_has_mass = (adj_matrix_norm != 0).any(dim=1).tolist()
+        member_matrix = None  # [n_neurons, K] membership counts, built on first use
         for t in range(num_supernodes):
             target_members = supernodes[t]
+            if not any(row_has_mass[i] for i in target_members):
+                # No member has an attributed row (target rows restricted to the scored
+                # supernodes): every entry below would be 0 / epsilon = 0.
+                rows.append(adj_matrix_norm.new_zeros(num_supernodes + n_tokens))
+                continue
             # The members' inbound rows, taken once: indexing the full matrix again for
             # every source supernode copied [members, all sources] K times per target,
             # which at 100 neurons per node was most of a student graph's time.
             block = adj_matrix_norm[target_members]
-            if not bool((block != 0).any()):
-                # No member has an attributed row (target rows restricted to the scored
-                # supernodes): every entry below would be 0 / epsilon = 0.
-                rows.append(block.new_zeros(num_supernodes + n_tokens))
-                continue
             # frac_external(n_t): fraction of the absolute-valued *input* weights to n_t
             # that originate outside the supernode -- a row sum over n_t's incoming edges.
             total_input = torch.abs(block).sum(dim=1)
@@ -1239,13 +1248,23 @@ def aggregate_supernode_adjacency(
             else:
                 frac_external = (total_input - internal_input) / total_input.clamp(min=epsilon)
             weight_sum = frac_external.sum(dim=0).clamp(min=epsilon)
-            entries = []
-            for s in range(num_supernodes):
-                sum_A = block[:, supernodes[s]].sum(dim=1)
-                entries.append((frac_external * sum_A).sum(dim=0) / weight_sum)
-            for p in range(n_tokens):
-                entries.append((frac_external * block[:, n_neurons + p]).sum(dim=0) / weight_sum)
-            rows.append(torch.stack(entries))
+            if member_matrix is None:
+                # member_matrix[j, s] = times neuron j appears in supernode s, so
+                # block[:, :n_neurons] @ member_matrix sums every source supernode's
+                # columns at once (one matmul instead of K indexed sums).
+                cols = [s for s, sn in enumerate(supernodes) for _ in sn]
+                idx = [j for sn in supernodes for j in sn]
+                member_matrix = block.new_zeros(n_neurons, num_supernodes)
+                member_matrix.index_put_(
+                    (torch.tensor(idx, device=block.device, dtype=torch.long),
+                     torch.tensor(cols, device=block.device, dtype=torch.long)),
+                    block.new_ones(len(idx)), accumulate=True)
+            sum_A = block[:, :n_neurons] @ member_matrix               # [members, K]
+            entries = (frac_external.unsqueeze(1) * sum_A).sum(dim=0) / weight_sum
+            if n_tokens:
+                tok = (frac_external.unsqueeze(1) * block[:, n_neurons:n_neurons + n_tokens]).sum(dim=0)
+                entries = torch.cat([entries, tok / weight_sum])
+            rows.append(entries)
         return torch.stack(rows)
 
     math_dtype = torch.float32 if adjacency.dtype in (torch.float16, torch.bfloat16) else adjacency.dtype
@@ -1439,19 +1458,22 @@ def build_super_graph(
             logger.info("  Saved supernode heatmap PDF: %s", saved_path)
             supernode_heatmap_pdf_paths.append(saved_path)
 
-    labels_short = [
-        (supernode_labels[i][0] if supernode_labels and supernode_labels[i] else str(i))
-        for i in range(num_supernodes)
-    ]
-    col_w = max((len(l) for l in labels_short), default=4) + 2
-    header = " " * col_w + "".join(l.rjust(col_w) for l in labels_short)
-    logger.info("  Supernode adjacency matrix:\n%s", header)
-    mat_cpu = supernode_adj_matrix.detach().cpu()
-    for i, row_label in enumerate(labels_short):
-        row_str = row_label.ljust(col_w) + "".join(
-            f"{mat_cpu[i, j].item():.3f}".rjust(col_w) for j in range(num_supernodes)
-        )
-        logger.info("    %s", row_str)
+    if logger.isEnabledFor(logging.INFO):
+        # Formatting the matrix is K^2 .item() calls (K = prompt length for position
+        # supernodes), so it is built only when the log line would be emitted.
+        labels_short = [
+            (supernode_labels[i][0] if supernode_labels and supernode_labels[i] else str(i))
+            for i in range(num_supernodes)
+        ]
+        col_w = max((len(l) for l in labels_short), default=4) + 2
+        header = " " * col_w + "".join(l.rjust(col_w) for l in labels_short)
+        logger.info("  Supernode adjacency matrix:\n%s", header)
+        mat_cpu = supernode_adj_matrix.detach().cpu()
+        for i, row_label in enumerate(labels_short):
+            row_str = row_label.ljust(col_w) + "".join(
+                f"{mat_cpu[i, j].item():.3f}".rjust(col_w) for j in range(num_supernodes)
+            )
+            logger.info("    %s", row_str)
 
     logger.info("  Aggregated supergraph: %d supernodes", num_supernodes)
     return SuperGraph(

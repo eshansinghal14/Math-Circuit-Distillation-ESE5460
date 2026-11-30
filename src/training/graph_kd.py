@@ -39,11 +39,13 @@ from graph_loss.utils import normalize_node_labels
 from graph_loss.graph import set_share_floor
 from graph_loss.training import (
     GraphAuxConfig,
+    MembershipCache,
     TeacherTargetCache,
     _compute_teacher_target,
     _teacher_target_entry,
     backward_batch_graph_loss,
     compute_teacher_targets,
+    membership_cache_key,
     teacher_target_cache_key,
 )
 from training.utils import (
@@ -194,6 +196,9 @@ class GraphKDConfig:
     # Teacher in host RAM except while it runs (its graphs and KD logits come first
     # in each step); same numbers, ~17 GiB less peak for a 9B bf16 teacher.
     offload_teacher: bool = False
+    # 'prompt': gc.collect + empty_cache after every graph prompt (bounded peak memory);
+    # 'step': once per batch (~3.5 s a step faster; same numbers). See GraphAuxConfig.gc_every_prompt.
+    graph_gc: str = "prompt"
     graph_verbose: bool = False
     track_grad_metrics: bool = False
     track_flops: bool = False
@@ -368,7 +373,8 @@ class GraphKDTrainer:
                 else:
                     reference = copy.deepcopy(self.model).eval().requires_grad_(False)
                 membership_adapter = HFLlamaGraphAdapter(reference, self.tokenizer, _DEVICE)
-                membership_cache = {}
+                # A dict until the teacher-target cache key is known (below), then on disk.
+                membership_cache = MembershipCache()
                 if shared is not None:  # the reference is the untrained student: the same for every seed
                     shared["membership"] = (membership_adapter, membership_cache)
 
@@ -419,6 +425,7 @@ class GraphKDTrainer:
             membership_cache=membership_cache,
             full_graph_gradient=config.full_graph_gradient or config.full_graph_gradient_replay,
             full_graph_gradient_replay=config.full_graph_gradient_replay,
+            gc_every_prompt=getattr(config, "graph_gc", "prompt") == "prompt",
         )
 
         # The teacher's per-prompt target is a pure function of the teacher-side
@@ -440,6 +447,10 @@ class GraphKDTrainer:
                 key = teacher_target_cache_key(self.graph_config, config.teacher)
                 self.teacher_target_cache = TeacherTargetCache(os.path.join(cache_dir, f"{key}.pt"))
                 self.teacher_target_cache.validate(self._rebuild_teacher_target)
+                mc = self.graph_config.membership_cache
+                if isinstance(mc, MembershipCache) and mc.path is None:
+                    mkey = membership_cache_key(self.graph_config, key, config.model)
+                    mc.attach(os.path.join(os.path.dirname(cache_dir), "memberships", f"{mkey}.pt"))
                 if shared is not None:
                     shared["teacher_target_cache"] = self.teacher_target_cache
             self.graph_config.teacher_target_cache = self.teacher_target_cache
@@ -822,6 +833,14 @@ class GraphKDTrainer:
     def _eval_teacher_all_extra(self) -> Dict[str, float]:
         self._teacher_to(_DEVICE)
         return {ds: self._eval_on(self.teacher, ds, td) for ds, td in self.extra_test_datasets.items()}
+
+    def _flush_caches(self) -> None:
+        """Persist new teacher targets and pinned memberships (each merges with its file)."""
+        if self.teacher_target_cache is not None:
+            self.teacher_target_cache.flush()
+        mc = self.graph_config.membership_cache if self.graph_config is not None else None
+        if isinstance(mc, MembershipCache):
+            mc.flush()
 
     def _teacher_to(self, device: torch.device) -> None:
         """--offload-teacher: move the teacher (in place, so the adapter's parameter
@@ -1332,8 +1351,7 @@ class GraphKDTrainer:
                 break
             self.history["kl_loss"].append(metrics["kl_loss"])
             self.history["graph_loss"].append(metrics["graph_loss"])
-            if self.teacher_target_cache is not None:
-                self.teacher_target_cache.flush()
+            self._flush_caches()
 
             acc = self._eval()
             self.history["accuracy"].append(acc)
@@ -1358,8 +1376,7 @@ class GraphKDTrainer:
                     optimizer=self.optimizer,
                 )
 
-        if self.teacher_target_cache is not None:
-            self.teacher_target_cache.flush()
+        self._flush_caches()
         save_history(self.history, cfg.save_dir)
         save_curves(
             self.history, cfg.save_dir,
@@ -1484,6 +1501,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Keep the teacher in host RAM except while computing its graph targets "
                             "and KD logits at the start of each step (identical results, lower peak "
                             "memory, two host<->GPU copies of the teacher per step).")
+    group.add_argument("--graph-gc", choices=["prompt", "step"], default="prompt", dest="graph_gc",
+                       help="Python gc.collect + CUDA empty_cache after every graph prompt (default; bounded "
+                            "peak memory) or once per step (~3.5 s a step faster on the 0.5B student; "
+                            "identical numbers, higher peak).")
     group.add_argument("--graph-verbose", action="store_true", dest="graph_verbose")
     group.add_argument(
         "--constant-node-weighting", "--constant_node_weighting",
@@ -1748,6 +1769,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         student_graph_batch_size=args.student_graph_batch_size,
         n_graph_prompts=args.n_graph_prompts,
         offload_teacher=args.offload_teacher,
+        graph_gc=args.graph_gc,
         graph_verbose=args.graph_verbose,
         track_grad_metrics=args.track_grad_metrics,
         track_flops=args.track_flops,
