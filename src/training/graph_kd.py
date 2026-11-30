@@ -360,7 +360,13 @@ class GraphKDTrainer:
                 membership_adapter, membership_cache = shared["membership"]
             else:
                 import copy
-                reference = copy.deepcopy(self.model).eval().requires_grad_(False)
+                # The reference is the untrained student. A resumed run's self.model holds the
+                # checkpoint's trained weights, so it loads the base model again instead.
+                if config.resume:
+                    reference, _ = load_student(config.model, getattr(config, "dtype", None))
+                    reference = reference.eval().requires_grad_(False)
+                else:
+                    reference = copy.deepcopy(self.model).eval().requires_grad_(False)
                 membership_adapter = HFLlamaGraphAdapter(reference, self.tokenizer, _DEVICE)
                 membership_cache = {}
                 if shared is not None:  # the reference is the untrained student: the same for every seed
@@ -1244,12 +1250,6 @@ class GraphKDTrainer:
                     f"  step {self._train_step} | KL={accum_kl:.4f} | "
                     f"Graph={accum_graph:.4f}{scramble_str}{gnorm_str}{bos_str}{flops_str}{time_str}{mem_str}"
                 )
-                self._last_save_step = maybe_save_periodic_checkpoint(
-                    self.model, self.tokenizer, self.config.save_dir,
-                    self._train_step, self.config.save_every_n_steps,
-                    self._last_save_step, self.history,
-                    optimizer=self.optimizer,
-                )
                 accum_kl = 0.0
                 accum_graph = 0.0
                 accum_kl_gnorm = 0.0
@@ -1345,6 +1345,18 @@ class GraphKDTrainer:
             print(f"  [eval] step {self._train_step}/{cfg.steps} | Acc={acc:.4f}{extra_str}")
             refresh_curves(self.history, cfg.save_dir, step=self._train_step,
                            losses=[("step_kl_loss", "KL Loss"), ("step_graph_loss", "Graph Loss")])
+            # The periodic checkpoint is written here, after the eval and the teacher-cache
+            # flush, and not inside train_epoch: a run resumed from it then keeps this step's
+            # eval in its history and starts from the RNG state the next interval's shuffle
+            # reads, so it sees the same batches an uninterrupted run would. The last step
+            # writes only the final checkpoint below.
+            if self._train_step < cfg.steps:
+                self._last_save_step = maybe_save_periodic_checkpoint(
+                    self.model, self.tokenizer, cfg.save_dir,
+                    self._train_step, cfg.save_every_n_steps,
+                    self._last_save_step, self.history,
+                    optimizer=self.optimizer,
+                )
 
         if self.teacher_target_cache is not None:
             self.teacher_target_cache.flush()
