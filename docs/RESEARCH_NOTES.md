@@ -1,0 +1,337 @@
+# Graph distillation: research notes
+
+State as of 2026-11-30. One file for everything we tried, what each run showed, and where the data is.
+Numbers are test accuracy unless marked otherwise. "seen / unseen" = in-distribution / held-out split.
+Every comparison is against a seed-matched knowledge-distillation (KD) run under the same protocol.
+
+---
+
+## 1. Summary
+
+**Question.** Knowledge distillation (KD) trains a small student to match a large teacher's output
+distribution. Can we do better by also matching *how* the teacher computes: an auxiliary loss that pulls the
+student's attribution graph (which internal features drive which, and the answer) toward the teacher's?
+The graph term is always added to KD, never used on its own as the method.
+
+**Headline results.**
+
+| Setting | Teacher → student | KD | KD + graph | Verdict |
+|---|---|---|---|---|
+| 22_add arithmetic, BOS-free training, ANOVA supernodes (paper) | Llama-3-8B → Llama-3.2-1B | 21_mult 0.512 ± 0.117, OOD mean 0.420 | 21_mult **0.951**, OOD mean **0.583** (1 seed) | Large OOD gain, but only against soft KD under BOS-free training (see caveats) |
+| 22_add, standard BOS, graph term only for 10 steps (8 seeds) | Llama-3-8B → 1B | argmax KD at step 10: 21_mult 0.855 ± 0.113 | **0.973 ± 0.003** (8 of 8 seeds ahead) | Real early gain; KD afterwards erases it (step 100: 0.703 vs 0.801) |
+| SVAMP word problems (svamp_eq) | Llama-3-8B → 1B | 0.633 (150 steps) | 0.617–0.630 | Tie or slightly worse |
+| mix3 multi-step arithmetic | Llama 8B→1B, Qwen 7B→0.5B, Gemma 9B→2B | e.g. Llama 0.657 | e.g. Llama 0.663 | Tie in every model family |
+| mix3, factor supernodes + pinned full gradient (plateau test) | Qwen 1.5B → 0.5B | 0.664 | 0.669 | Tie (+0.005) at ~85× the compute |
+| **Tool calling, held-out tools (toolcall_ctx2)** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (3 seeds) | **unseen 0.834** (seed 1), seed 2 ahead at every eval before the runtime was lost | **First graph variant to beat KD on held-out data under the standard protocol.** Seeds 2–3 and the scrambled control are running |
+
+**What we learned (details in §5).**
+1. On most tasks the graph gradient is roughly orthogonal to the KD gradient, and KD alone already moves the
+   student's graph toward the teacher's. A graph term then has nothing to add in-distribution.
+2. Early variants did not optimise their own objective. With per-step neuron re-selection the partial
+   gradient is not a descent direction: the graph loss rose while being trained on. Pinning the student's
+   supernode membership and taking the full (second-order) gradient fixed this.
+3. Once the graph loss really trains, a large graph share costs accuracy (mix3 λ80, tool calls λ8, λ3 at
+   10 neurons/node). The one positive came from **many more neurons per node (100, not 10)** at a moderate
+   weight. That only became affordable with the memory-light "replay" gradient (§6).
+4. Baselines matter. Soft KD was weak on 22_add, where argmax KD closes most of the gap. KD was undertrained
+   at 150 steps on mix3, where 1200 steps reaches 0.676. Several apparent graph wins were wins over a weak
+   or undertrained baseline.
+
+---
+
+## 2. Method
+
+**Attribution graph.** For a prompt and a target position we attribute the model's output to MLP neurons
+(per-layer candidate pool: top `prop` of units by `norm` = |act|·‖w_out‖, `influence` = |act · w_out ·
+∂target/∂mlp_out|, or `contrast` = |(act − mean act) · grad|). Edges are linearised attributions between
+kept neurons, the input tokens and the output logits ("DLA" = direct logit attribution node). Code:
+`src/graph_loss/` (`attribution/`, `create_graph.py`, `graph.py`, `hf_adapter.py`).
+
+**Supernodes.** Teacher and student share no neurons, so neurons are grouped into labelled supernodes that
+both models have. The adjacency is aggregated to supernode level and each row is normalised to shares.
+Constructions tried:
+- **arg / DLA (prompt-derived):** neurons whose input weights align with an operand token's embedding.
+  Out of the paper; not position-anchored, so on SVAMP most nodes are function words.
+- **ANOVA (paper):** neurons labelled by which arithmetic quantity explains their activation over a probe
+  grid ("arg1 range/units", "sum range/units", …). `src/graph_loss/anova_node_labels.py`.
+- **position:** one node per token position, members = its top-k neurons (`--graph-supernode-type position`,
+  `--nodes-per-label k`).
+- **factor:** digit-level variables of an expression (x tens/units, partial sums, carries), ANOVA-labelled
+  per prompt.
+- **swap graph (set aside):** nodes = whole residual states; edges = effect on the output of swapping a node
+  for its state on a number-changed twin prompt (interchange intervention), compared in logit space.
+  `src/training/swap_graph.py`.
+
+**Loss.** JSD (or rel-MSE) between the teacher's and student's normalised supernode rows, at chosen
+positions: `--graph-position` (prompt-end, final-answer, operator, answer-tokens, decision-tokens) and rows
+(`--graph-rows all|answer|last`, `--graph-restrict-rows` computes only scored rows). Teacher targets are
+cached per prompt on Drive (`precompute_teacher_targets.py`).
+
+**Membership and gradient (key late changes).**
+- *Free membership* (default): student supernodes re-selected every step. The gradient reaches the weights
+  only through the source neurons' write vectors.
+- `--pin-student-membership`: each prompt's student supernodes are chosen once, on a frozen copy of the
+  untrained student. Without pinning, 61% of a prompt's neurons changed after one step (mix3).
+- `--full-graph-gradient`: differentiate through the attribution itself (double backward).
+- `--full-graph-gradient-replay`: the same gradient in about a tenth of the memory (§6).
+
+**Trainer.** `src/training/graph_kd.py` (KD + graph). Baselines: `standard_kd.py` (soft or `--kd-target
+argmax`), `sft.py`, `bert_kd.py` (TinyBERT), `cka_kd.py`.
+
+---
+
+## 3. Protocol
+
+- bf16, AdamW, lr 1e-5, linear warmup 10 steps then cosine to 0.1× (`--warmup-steps 10 --lr-floor 0.1`),
+  batch 32, τ = 1, gradient clip 1.0. The clip always binds, so only the ratio λ_graph/λ_KL matters;
+  `step_grad_ratio` (graph share of the update) is the number to tune against.
+- `--bos-mode on` (standard BOS) from 2026-11-11 on; the 22_add paper result used BOS-free training
+  (`legacy`: training sequences without BOS, eval with it). `--kl-tokens resp` under standard BOS.
+- Reporting: each run vs the KD run with the same seed (same data order). Small effects are read *paired*,
+  per step or per eval, not from separate means. "l3" = mean of the last 3 evals.
+- Teacher is fine-tuned (SFT) on the task first. The student starts from the base model unless stated.
+
+---
+
+## 4. Results by direction (chronological)
+
+### 4.1 22_add arithmetic: the paper result (Sept 2026)
+
+Llama-3-8B-Instruct → Llama-3.2-1B-Instruct, trained on 2-digit addition, evaluated on 222_add, 2222_add,
+33_add, 21_mult. BOS-free training, ANOVA supernodes (6 labels, 10 neurons each), λ = 3, 100 steps. Each seed
+at its own best in-distribution step:
+
+| set | untrained | teacher | graph (1 seed) | KD (3) | TinyBERT (3) | CKA (3) | SFT (3) |
+|---|---|---|---|---|---|---|---|
+| 22_add | 0.670 | 0.960 | 1.000 | 0.989 ± 0.003 | 0.987 | 0.987 | 0.995 |
+| 21_mult | 0.124 | 0.894 | **0.951** | 0.512 ± 0.117 | 0.478 ± 0.101 | 0.502 ± 0.101 | 0.725 ± 0.031 |
+| 222_add | 0.19 | 0.88 | **0.541** | 0.440 | 0.433 | 0.444 | 0.487 |
+| 33_add | 0.50 | 0.93 | **0.686** | 0.608 | 0.601 | 0.603 | 0.670 |
+| 2222_add | 0.05 | 0.78 | **0.152** | 0.120 | 0.121 | 0.126 | 0.108 |
+| mean OOD | | | **0.583** | 0.420 | 0.408 | 0.419 | 0.498 |
+
+- Graph peaks at step 20 (baselines 35–55) and holds 21_mult to step 100 (0.956). λ ∈ {1, 3, 6} flat;
+  0.3 drops to 0.854; 3 neurons/node collapses to KD level.
+- Scrambled-teacher control (arg/DLA construction): peak 0.568 ± 0.208, then collapse. The real target is
+  what helps, not regularisation.
+- Compute: graph step = 13.9× a KD step with a warm teacher cache, 250× cold.
+
+**Caveats (must stay with this result).**
+- Under **standard BOS** the effect disappears: KD 21_mult 0.390; graph λ ∈ {1, 3, 10}: 0.386 / 0.361 / 0.287.
+- **SFT under standard BOS** reaches 21_mult 0.929 ± 0.029 and beats the graph arm on the additions.
+- **Argmax KD** (teacher top-1 as the target) reaches 21_mult 0.82–0.97. Soft KD was a weak target on this
+  task.
+- Paper: `latex/graph_distillation/paper.tex`. Tables and figures are generated by `src/experiments/plot_*.py`.
+
+### 4.2 Why the 22_add target worked, and why it is redundant (Sept, 222_add)
+
+- Signed edge targets are noise: the teacher is not consistent with itself across prompts (rel-MSE ~2).
+- The ANOVA target *does* vary by prompt (out-of-fold +44% over a constant), but only with the **answer's
+  magnitude**. The "sum" supernodes are defined by the answer, so the target cannot carry information KD
+  lacks. At 200 neurons/node and λ 10 the student tracks the target (0.60× the constant predictor), the graph
+  owns ~40% of the update, and accuracy is unchanged. Write-up line: *a supernode target defined by ranking
+  neurons against the answer is redundant with KD.*
+
+### 4.3 The BOS mechanism (Nov 6–10)
+
+- The 22_add gain needs KD and the graph term to see *different* sequences (KD without BOS, graph with BOS),
+  not "no BOS" as such.
+- Graph term **alone** under standard BOS: every seed peaks at step 10 with 21_mult 0.970 / 0.971 / 0.975
+  (KD 0.39), then decays without KD.
+- Falsified explanations: BOS embedding row (freezing it keeps the gain); gradient redundancy (projecting the
+  graph gradient orthogonal to KD does nothing).
+- KD erases the gain: when KD switches on after a graph phase, 21_mult falls 0.92 → 0.41.
+
+### 4.4 Arithmetic go/no-go (Nov 12–13, standard BOS)
+
+- Argmax KD + graph never beats argmax KD at the end, at λ 3, λ 30, or as a graph phase then KD.
+- 8 seeds: graph phase at step 10, 21_mult **0.973 ± 0.003 vs argmax KD 0.855 ± 0.113** (paired +0.118, 8/8).
+  At step 100, graph-first-then-KD 0.703 vs KD 0.801 (paired −0.098).
+- Mechanism: at an un-fine-tuned student on arithmetic the graph gradient *is* KD's "format unlock"
+  direction (cos +0.85 at step 1). On SVAMP it is not (−0.14). The step-10 edge is consistency across
+  prompts, not a better direction.
+
+### 4.5 SVAMP word problems (Nov 11–17)
+
+Setup: svamp_cot / svamp_eq (`generate_svamp_dataset.py`), 505 train / 150 SFT / 276 test.
+Teacher 8B SFT 0.779 (cot) / 0.699 (eq); student after format SFT 0.576 / 0.580.
+
+| run | result |
+|---|---|
+| KD (soft / argmax, 50 steps, 3 seeds) | 0.62 / 0.61–0.64 |
+| graph only (arg/DLA) | collapses 0.58 → 0.25 by step 20 |
+| KD + graph, answer rows, top-10 edges, λ 0.5 | identical to KD at every eval |
+| KD + graph, position nodes, influence selection, last rows, λ 8 / λ 32 | tie / −0.01 to −0.02 |
+| KD 150 steps (5 seeds) | **0.633 ± 0.004**; the 50-step protocol undertrained KD |
+| swap graph (interchange edges), 150 steps | 0.617 (−0.017); depth-0 edges only (= counterfactual-prompt augmentation) 0.633 (tie) |
+| 100 neurons/node, λ 8, 150 steps (seeds 1–2) | 0.630 / 0.627 vs KD 0.638 / 0.630 |
+| 100 neurons/node, λ 32, 150 steps (seed 1) | 0.620 vs KD 0.638 |
+
+Diagnostics (all in `src/experiments/`):
+- `graph_error_signal.py`: position + influence was the first target whose value predicts student errors
+  (AUC 0.735 for a first-token miss).
+- `graph_grad_coherence.py` (the "gradient gate"): the graph gradient is a shared, generic direction, the
+  same on right and wrong prompts, and orthogonal to opposed to KD.
+- `graph_target_gate.py`: five number-focused losses all detect errors (AUC up to 0.82), but none has a
+  gradient that aligns with fixing them (cos with the gold first-token gradient ≈ 0, vs KD +0.77).
+  The attribution statistic is a symptom of the error, not a lever.
+- `eval_by_type.py`: the teacher's 0.70 ceiling is multi-step problems. Everything distillable is
+  one-step, where the teacher's output is right 97% of the time and KD already carries it.
+- `neuron_selection_eval.py`: 10 neurons/node covers ~1–2% of attribution. Knocking out the top 10 per
+  position accounts for 7% of the effect of knocking out every MLP neuron (KD student); 100 → 29%,
+  1000 → 73%. Edge sign carries the information: at 10 neurons per node, |edge| ranks node effects at
+  0.07–0.10, signed edges at 0.63–0.73.
+
+### 4.6 mix3 multi-step arithmetic and other model families (Nov 18–27)
+
+`generate_multistep_dataset.py`: mix3 (a±b±c, 2-digit), mix4, bind (variable lookup), chain / chainlong
+(pointer chasing).
+
+- Llama 8B → 1B, 150 steps, 3 seeds: KD 0.662 / 0.662 / 0.648, KD + graph (100/node, λ 8) 0.652 / 0.660 /
+  0.676: tie.
+- Gemma-2 9B → 2B: KD 0.860 / 0.860 / 0.872; graph at answer tokens +0.020 / +0.016 / −0.016 (mean +0.007).
+  Qwen2.5 7B → 0.5B: prompt-end −0.005, answer-tokens −0.008. Ties.
+- `graph_distance.py`: across 8B → 1B the graph distance falls to a floor (~0.028) that KD alone reaches and
+  that a 93%-correct 1B trained on gold labels sits at too. The cross-model graph carries no correctness
+  information beyond the task format.
+- `value_probes.py`: KD students' errors are off-by-10 (tens digit). Every model linearly holds the
+  approximate partial sum; what tracks accuracy is the exact result digit at "=" (teacher 1.00, KD 0.50).
+  The deficit is the precision of a value, which an attribution graph (routing) does not carry.
+- Routing tasks (chainlong, pure routing errors): the graph sees them (AUC 0.84), but only redundantly with
+  KD's own loss (KD-loss AUC 0.99; graph beyond KD 0.55).
+- Length generalisation (chain, 2 → 3 hops): KD + graph −0.035 vs KD.
+
+### 4.7 Factor supernodes, pinned membership, full gradient (Nov 26–28, mix3, Qwen 1.5B → 0.5B)
+
+- Factor (digit-variable) supernodes, λ 8, 3 seeds: −0.001 vs KD (tie); λ 80 (seed 1): 0.366 vs 0.376.
+- Pinned + full gradient makes the graph loss train and generalise to new prompts. At λ 80 accuracy fell to
+  **0.300 vs KD 0.376**: once optimised, the graph objective hurt.
+- KD was far from converged at 150 steps: 300 steps 0.49, 600 0.588, **1200 0.676**.
+- Plateau test (150 more steps from the KD-1200 student, 3 seeds): KD 0.674 / 0.648 / 0.670 vs pinned full
+  graph λ 8 0.680 / 0.652 / 0.674: +0.0047, a tie at ~85× the compute.
+- Low-data (N = 64 / 256 / 1024 training problems): no gain.
+
+### 4.8 Tool calling (Nov 28–30): the first held-out gain
+
+`generate_tool_dataset.py`. Each prompt lists 4 tool signatures plus a request; the answer is a call
+`name(param: value, …)`. `toolcall_unseen` uses 10 tools never seen in training. The `--context` variants
+name values through facts (one or two hops, e.g. "X's manager") with distractors. The graph is built at the
+**decision tokens** (tool-name token and first token of each argument value).
+Teacher Qwen2.5-1.5B SFT; student Qwen2.5-0.5B-Instruct base; 300 steps.
+
+- Plain toolcall: KD 0.996 / 0.946 = teacher 1.000 / 0.942. No gap, nothing to recover.
+- **toolcall_ctx2** (every request needs a lookup, 60% two hops): teacher 0.990 / 0.962;
+  KD seeds 1–3: seen 0.928 / 0.922 / 0.936, unseen 0.796 / 0.800 / 0.824.
+
+| graph variant (λ, neurons/node) | seen / unseen | vs KD |
+|---|---|---|
+| free membership, λ 40 (stopped at step 75) | 0.280 / 0.198 at step 50 | KD at 50: 0.70–0.72 / 0.52–0.57 |
+| free membership, λ 8 | 0.826 / 0.706 | −0.11 / −0.09; graph loss *rose* 0.040 → 0.082 |
+| pinned, partial gradient, λ 8 | 0.696 / 0.400 | runaway at step ~80 (graph gradient 1.5 → 49) |
+| pinned, partial, λ 2 | 0.932 / 0.792 | tie; graph loss falls only as much as KD alone |
+| pinned, partial, λ 8 + gradient cap 0.5 | 0.902 / 0.780 | damage contained, no gain |
+| pinned, partial, λ 8 + share floor 0.1 | 0.732 / 0.608 | floor does not stop the runaway |
+| pinned, full gradient, n10, λ 8 (stopped at step 100) | 0.726 / 0.554 at step 100 | graph loss trains (−30%), accuracy pays |
+| pinned, full gradient, n10, λ 1, 3 seeds | 0.918 / 0.800, 0.906 / 0.822, 0.926 / 0.810 | seen −0.012, unseen +0.004: tie |
+| pinned, full gradient, n10, λ 3 | 0.884 / 0.764 | −0.044 / −0.032 |
+| **pinned, full gradient (replay), n100, λ 3, seed 1** | **0.930 / 0.834** | **+0.002 / +0.038** |
+| same, seed 2 (runtime lost at step ~200) | step 175: 0.918 / 0.816 | KD s2 at 175: 0.904 / 0.804; unseen ahead at every eval (+0.012 to +0.048) |
+
+- n100 seed 1 per eval (seen / unseen): 100: 0.842 / 0.764 (KD 0.820 / 0.712); 150: 0.894 / 0.804;
+  200: 0.926 / 0.830; 300: 0.930 / 0.834. The unseen 0.834 is above every KD seed (0.796–0.824).
+- Graph loss 0.041 → 0.028 (KD alone ≈ 0.033); graph share of the update averaged 0.48.
+- A gate run showed KD alone moves the student's graph *toward* the teacher's (0.046 → 0.031), while free
+  membership drove it away. The free-membership runs tested a broken objective.
+- **Running now (2026-11-30):** n100 λ 3 seed 2, the scrambled-teacher control (seed 1), and seed 3. The
+  control decides whether the teacher's specific graph matters or the full gradient acts as a regulariser.
+
+KD eval histories on toolcall_ctx2 (steps 25…300):
+- seen s1 0.652 0.700 0.762 0.820 0.880 0.890 0.904 0.918 0.924 0.926 0.924 0.928;
+  s2 0.630 0.718 0.774 0.856 0.886 0.900 0.904 0.914 0.920 0.916 0.918 0.922;
+  s3 0.614 0.720 0.796 0.836 0.882 0.892 0.924 0.934 0.938 0.938 0.938 0.936
+- unseen s1 0.392 0.574 0.624 0.712 0.742 0.772 0.774 0.780 0.790 0.792 0.800 0.796;
+  s2 0.386 0.522 0.624 0.714 0.762 0.778 0.804 0.814 0.800 0.804 0.808 0.800;
+  s3 0.396 0.528 0.652 0.738 0.772 0.796 0.810 0.814 0.826 0.820 0.820 0.824
+
+---
+
+## 5. Cross-cutting findings
+
+1. **Orthogonal gradients.** In nearly every configuration cos(g_graph, g_KD) ≈ 0, with 40–60% of steps
+   negative. The exception is an un-fine-tuned student on bare arithmetic (+0.85 at step 1), where the graph
+   points the same way KD does.
+2. **KD already transfers the graph.** KD alone moves the student's graph toward the teacher's (22_add 6-block
+   supergraph; tool-call gate 0.046 → 0.031; mix3 KD reaches the same graph-distance floor as gold-label
+   training). An auxiliary only helps where KD leaves structure untransferred, which happened on held-out
+   tools.
+3. **Error signal ≠ useful gradient.** Several targets *detect* student errors (AUC 0.7–0.84), but their
+   gradients do not point toward fixing them; KD's own per-problem loss usually detects them better
+   (AUC 0.84–0.99 on the Llama tasks).
+4. **Optimise the real objective.** Free membership plus the partial gradient is not a descent direction on
+   long prompts (graph loss rises; runaway spikes). Pinned membership plus the full gradient trains the loss.
+   That is necessary but not sufficient.
+5. **Granularity.** 10 neurons/node covers ~1–2% of attribution. On tool calls, 10/node with the full
+   gradient tied KD at λ 1 and hurt at λ 3. 100/node at λ 3 gave the first held-out gain.
+6. **Graph share.** Shares above ~1 of the update (λ 8 at n10, λ 80 on mix3, λ 40 on tool calls) cost
+   accuracy everywhere. The n100 positive ran at ~0.5.
+7. **Baselines.** Use argmax KD where the teacher's top-1 is reliable; train KD to convergence (mix3 needed
+   1200 steps, SVAMP 150); compare at equal steps with the same seed.
+
+---
+
+## 6. Engineering notes
+
+- **Full-gradient memory (replay), commits 951c0e0 and 9666a9e.** Each row chunk of the attribution is its own
+  batch-expanded forward plus a create-graph backward. Keeping them all made memory scale with the number of
+  rows (OOM at 30 neurons/node on the 22 GB L4). Replay computes the rows without a graph, then in backward
+  recomputes each chunk with a graph and backprops sum(rows · dL/dA). By the chain rule this is the same
+  gradient (synthetic check 1e-16), at the memory of one chunk. Chunks halve on OOM and the retry is exact.
+  100 neurons/node then fits in 10–21 GB.
+- `--offload-teacher` (3202f43): teacher targets and KD logits first, teacher to host RAM for the student
+  phase; bit-identical.
+- `--graph-restrict-rows`: only scored rows are attributed (~10× faster).
+- Checkpoint and resume (c651750, 13f2d88): periodic resumable checkpoints (weights, Adam state, RNG,
+  history, weight fingerprint) written after each eval. The pinned-membership reference reloads the untrained
+  student on resume. Saves are skipped when the disk lacks room.
+- Speed (L4): a KD-only run takes minutes (mix3: 0.5 s/step); graph n100 replay ~40 s/step (~3.4 h per
+  300-step run). An A100 is estimated ~2.5–3× faster per run at about the same Colab compute units.
+
+**Pipeline bugs that invalidated results (each found and fixed).**
+1. bf16 gradient accumulation rounded away the graph term (76074e9).
+2. bf16 weights drop updates at low lr (only ~2% of parameters move per step at 1e-5); check
+   `params_changed_step1`.
+3. Eval used 1 generated token and last-"=" parsing (4a6724f).
+4. BOS mismatch between training and eval, April → 2026-09-17 (9412f66).
+5. KD scored the BOS position (`--kl-tokens`).
+6. Run keys were not identities; result files were overwritten by re-issued sweeps.
+7. A resumed λ 0.3 run loaded weights and optimizer state from different saves (now fingerprinted).
+8. `generate()` under gradient checkpointing in train mode decoded without context (e52fc6e).
+9. Stale student MLP cache for factor labels (`--student-mlp-cache-refresh`).
+10. Changing the eval frequency changes the training trajectory (KD-1200: 0.676 vs 0.660).
+
+---
+
+## 7. Open items
+
+- Tool calls: n100 λ 3 seeds 2–3 and the scrambled-teacher control (running). Then a λ sweep at n100
+  (1, 3, 8) and whether 100+ neurons per node helps on mix3 / SVAMP too.
+- 22_add paper: ANOVA graph seeds 2–3, scrambled ANOVA ×3, SFT under standard BOS as a second column,
+  stretched-schedule KD at equal compute.
+- Write-up framing: what attribution-graph distillation transfers and when. The gradient gate is a cheap
+  pre-run check; the held-out tool-call gain (if it replicates) is the positive.
+
+---
+
+## 8. Where things are
+
+- **Code:** `src/training/` (trainers), `src/graph_loss/` (attribution graphs and loss),
+  `src/experiments/` (diagnostics and paper plots), `src/generate_*_dataset.py` (datasets).
+- **Results in the repo:** `results/` (`anova_study`, `baselines`, `standard_kd`, `sft`, `bos_mechanism`,
+  `swap_graph`, `mix3`, `flops`).
+- **Results on Drive** (`Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/`): `22_add`, `svamp_cot`,
+  `svamp_eq`, `mix3`, `families`, `factors`, `lowdata`, `bind`, `chain`, `chainlong`, `toolcall`
+  (`toolcall_ctx2-*` = the tool-call runs; `toolcall/models/` holds the teachers and KD students). Each run
+  directory has `<name>.json` (full history: per-step losses, gradient metrics, evals, config) and
+  `training_curves.png`.
+- **Teacher target caches:** Drive `cache/`. **Datasets:** Drive `datasets/`.
+- **Paper:** `latex/graph_distillation/paper.tex` (22_add result).
