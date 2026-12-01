@@ -30,6 +30,7 @@ and membership caches are hit) plus:
 from __future__ import annotations
 
 import dataclasses
+import gc
 import json
 import os
 import random
@@ -130,8 +131,13 @@ def main() -> None:
             scored = {labels[i] for i in last_row_supernodes([[l] for l in labels])}
             rows.append(dict(loss_pinned=float(lp.detach()), loss_fresh=float(lf.detach()),
                              jaccard_scored=_jaccard(own, pin, scored), jaccard_all=_jaccard(own, pin, None)))
-            del lp, lf
+            del lp, lf, pin, own
+            gc.collect()
             torch.cuda.empty_cache()
+            if len(rows) % 8 == 0:
+                print(f"  {name}: {len(rows)}/{len(cuts)} cuts, GPU allocated "
+                      f"{torch.cuda.memory_allocated() / 2**30:.1f} GB, peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GB",
+                      flush=True)
         mean = lambda k: st.mean(r[k] for r in rows if r[k] is not None)
         results[name] = dict(path=path, rows=rows, **{f"mean_{k}": mean(k) for k in rows[0]})
         print(f"{name:10s} loss pinned {mean('loss_pinned'):.4f} | loss fresh {mean('loss_fresh'):.4f} | "
