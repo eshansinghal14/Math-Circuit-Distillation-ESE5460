@@ -49,6 +49,7 @@ from graph_loss.training import (
     teacher_target_cache_key,
 )
 from training.utils import (
+    subset_train_data,
     cycle_loader,
     eval_batch_size_for,
     DEFAULT_SEED,
@@ -199,6 +200,9 @@ class GraphKDConfig:
     # 'prompt': gc.collect + empty_cache after every graph prompt (bounded peak memory);
     # 'step': once per batch (~3.5 s a step faster; same numbers). See GraphAuxConfig.gc_every_prompt.
     graph_gc: str = "prompt"
+    # --train-limit: size and seed of the training subset (None: the full set).
+    train_limit: Optional[int] = None
+    train_subset_seed: Optional[int] = None
     # Pinned membership re-anchored every N optimizer steps: the frozen reference takes the
     # current student's weights and every prompt's supernodes are re-selected on it as the
     # prompt next comes up (0, the default: chosen once, on the untrained student).
@@ -1886,12 +1890,14 @@ def main() -> None:
     save_dir = os.path.join(DIR_ROOT, args.save_dir)
 
     def build(seed: int, shared: Dict[str, Any]):
-        return GraphKDTrainer(
-            config_from_args(args, seed, save_dir),
-            train_data,
-            test_data,
-            shared=shared,
-        )
+        subset_seed = seed if args.train_subset_seed is None else args.train_subset_seed
+        run_train = subset_train_data(train_data, args.train_limit, subset_seed)
+        if args.train_limit:
+            print(f"Training subset: {len(run_train)} of {len(train_data)} prompts (subset seed {subset_seed})")
+        cfg = config_from_args(args, seed, save_dir)
+        cfg.train_limit = args.train_limit
+        cfg.train_subset_seed = subset_seed if args.train_limit else None
+        return GraphKDTrainer(cfg, run_train, test_data, shared=shared)
 
     for point in sweep_apply(args):
         set_bos_mode(args.bos_mode)

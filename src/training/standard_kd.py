@@ -27,6 +27,7 @@ from utils import (
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from training.utils import (
+    subset_train_data,
     cycle_loader,
     eval_batch_size_for,
     ParamStepTracker,
@@ -101,6 +102,9 @@ class StandardKDConfig:
     # teacher's top-1 token at the same positions (no gold labels).
     kd_target: str = "soft"
     seed: int = _SEED
+    # --train-limit: size and seed of the training subset (None: the full set).
+    train_limit: Optional[int] = None
+    train_subset_seed: Optional[int] = None
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -406,6 +410,10 @@ def main() -> None:
     save_dir = os.path.join(DIR_ROOT, args.save_dir)
 
     def build(seed: int, shared: Dict[str, Any]):
+        subset_seed = seed if args.train_subset_seed is None else args.train_subset_seed
+        run_train = subset_train_data(train_data, args.train_limit, subset_seed)
+        if args.train_limit:
+            print(f"Training subset: {len(run_train)} of {len(train_data)} prompts (subset seed {subset_seed})")
         return StandardKDTrainer(
             StandardKDConfig(
                 model=args.model,
@@ -433,8 +441,10 @@ def main() -> None:
                 track_flops=args.track_flops,
                 kd_target=args.kd_target,
                 seed=seed,
+                train_limit=args.train_limit,
+                train_subset_seed=subset_seed if args.train_limit else None,
             ),
-            train_data,
+            run_train,
             test_data,
             shared=shared,
         )

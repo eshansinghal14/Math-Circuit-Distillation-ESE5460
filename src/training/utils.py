@@ -1490,6 +1490,21 @@ def add_kd_args(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def subset_train_data(train_data: Dict[str, Any], limit: int | None, seed: int) -> Dict[str, Any]:
+    """--train-limit: ``limit`` training prompts drawn by one fixed permutation per ``seed``.
+
+    The prompts are sorted, shuffled with a generator seeded only by ``seed``, and the
+    first ``limit`` kept, so for one seed the subsets are nested (100 inside 300 inside
+    1000) and any two trainers given the same seed see the same prompts. ``None`` or a
+    limit at least the set size returns the data unchanged.
+    """
+    if not limit or limit >= len(train_data):
+        return train_data
+    keys = sorted(train_data)
+    random.Random(1_000_003 * int(seed) + 17).shuffle(keys)
+    return {k: train_data[k] for k in keys[:limit]}
+
+
 def add_standard_args(parser: argparse.ArgumentParser) -> None:
     from utils import BOS_MODES
 
@@ -1536,6 +1551,12 @@ def add_standard_args(parser: argparse.ArgumentParser) -> None:
                          "length: on a 450-token context the 8B teacher needs a far smaller batch "
                          "than the 1B student. Default 256.")
     group.add_argument("--test-limit", type=int, default=None, dest="test_limit")
+    group.add_argument("--train-limit", type=int, default=None, dest="train_limit",
+                       help="Train on a seeded subset of this many training prompts (default: all). Subsets "
+                            "are nested across limits for one subset seed.")
+    group.add_argument("--train-subset-seed", type=int, default=None, dest="train_subset_seed",
+                       help="Seed of the --train-limit subset (default: the run seed, so runs of one seed "
+                            "share their subset across trainers).")
     group.add_argument("--bos-mode", type=str, nargs="+", default=["on"], choices=sorted(BOS_MODES),
                        dest="bos_mode",
                        help="Where the leading BOS appears. 'on' (default): training sequence, eval "
