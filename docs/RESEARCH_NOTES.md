@@ -427,6 +427,9 @@ Stage 1: KD at 100 / 300 / 1000 prompts × 3 seeds, 1200 steps. Stage 2: the gra
   trained to convergence; the claim needs graph KD at N to match KD at ≥ 2N across seeds. Confirming the
   seen-tool gain of early-only graph needs more seeds and a per-example (McNemar) test on the full 1000-
   example test sets from saved final models. Refresh seed 3 is finishing.
+- Later, with the parameter sweeps that push the graph term to saturation: graph KD at 100 prompts on a
+  1200-step schedule (the 600-step runs level off at ~0.51 held-out while the graph loss is still falling,
+  0.038 → 0.021), to see whether a longer schedule extracts more from the same examples.
 - Untested on tool calls: a λ sweep at n100 (1, 3, 8), 100+ neurons per node on mix3 / SVAMP.
 - 22_add paper: ANOVA graph seeds 2–3, scrambled ANOVA ×3, SFT under standard BOS as a second column,
   stretched-schedule KD at equal compute.
