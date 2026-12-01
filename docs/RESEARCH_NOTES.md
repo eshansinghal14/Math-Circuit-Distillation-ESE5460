@@ -304,12 +304,14 @@ lead is early (+0.016 to +0.023 at steps 50–150) and fades.
 |---|---|---|---|---|---|---|---|---|
 | stop-at-200 (3 seeds) | +0.046 | +0.001 | −0.005 | +0.000 | −0.006 | +0.002 | +0.005 | +0.002 |
 | refresh + cap (3) | +0.045 | −0.003 | −0.004 | +0.003 | −0.001 | +0.005 | +0.002 | +0.002 |
-| refresh (2) | +0.057 | +0.010 | −0.019 | +0.004 | −0.012 | −0.009 | −0.013 | −0.006 |
+| refresh (2 of 3 seeds) | +0.057 | +0.010 | −0.019 | +0.004 | −0.012 | −0.009 | −0.013 | −0.006 |
 | pinned (1) | +0.056 | +0.018 | −0.012 | −0.014 | −0.008 | +0.002 | −0.006 | −0.004 |
 
 Mean of evals 400–1200 vs KD: stop-at-200 unseen +0.002 (n.s.), seen **+0.0045 ± 0.0013** (positive in all
 3 seeds, ahead at 24–31 of 33 evals per seed, ~25% fewer seen-tool errors, ~59% of the KD–teacher seen gap);
-refresh + cap unseen +0.004 (t 0.8), seen +0.003; refresh alone unseen −0.008; pinned −0.004.
+refresh + cap unseen +0.004 (t 0.8), seen +0.003; refresh alone (3 seeds) unseen −0.014 (+0.003 / −0.018 /
+−0.026, t −1.6); pinned −0.004. **The cap is what removes the harm**: refresh + cap beats refresh on the same
+seeds by +0.008 / +0.021 / +0.023 unseen (mean +0.017, t ≈ 3.6).
 
 - **Pinned neurons go stale** (`experiments/membership_check.py`, 48 test cuts): after 600 steps only
   15–29% of the student's currently most influential neurons are the pinned ones, under KD as much as under
