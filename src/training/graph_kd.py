@@ -199,6 +199,13 @@ class GraphKDConfig:
     # 'prompt': gc.collect + empty_cache after every graph prompt (bounded peak memory);
     # 'step': once per batch (~3.5 s a step faster; same numbers). See GraphAuxConfig.gc_every_prompt.
     graph_gc: str = "prompt"
+    # Pinned membership re-anchored every N optimizer steps: the frozen reference takes the
+    # current student's weights and every prompt's supernodes are re-selected on it as the
+    # prompt next comes up (0, the default: chosen once, on the untrained student).
+    membership_refresh_every: int = 0
+    # Linear ramp of the graph weight from lambda_graph (step 0) to this value (last step);
+    # None, the default: constant lambda_graph.
+    lambda_graph_final: Optional[float] = None
     graph_verbose: bool = False
     track_grad_metrics: bool = False
     track_flops: bool = False
@@ -361,7 +368,8 @@ class GraphKDTrainer:
                     or config.student_mlp_cache_refresh:
                 raise ValueError("--pin-student-membership needs --graph-node-labels or --graph-supernode-type "
                                  "position, and no --student-mlp-cache-refresh")
-            if shared is not None and "membership" in shared:
+            refresh = getattr(config, "membership_refresh_every", 0) > 0
+            if shared is not None and "membership" in shared and not refresh:
                 membership_adapter, membership_cache = shared["membership"]
             else:
                 import copy
@@ -372,10 +380,16 @@ class GraphKDTrainer:
                     reference = reference.eval().requires_grad_(False)
                 else:
                     reference = copy.deepcopy(self.model).eval().requires_grad_(False)
+                if config.resume and refresh:
+                    # A resumed refresh run re-anchors at once on the checkpoint's weights (the
+                    # snapshot of the last refresh is not saved), so its current window starts here.
+                    reference.load_state_dict(self.model.state_dict())
                 membership_adapter = HFLlamaGraphAdapter(reference, self.tokenizer, _DEVICE)
                 # A dict until the teacher-target cache key is known (below), then on disk.
                 membership_cache = MembershipCache()
-                if shared is not None:  # the reference is the untrained student: the same for every seed
+                if shared is not None and not refresh:
+                    # The reference is the untrained student: the same for every seed. With
+                    # refresh it is overwritten mid-run, so each seed keeps its own.
                     shared["membership"] = (membership_adapter, membership_cache)
 
         # --graph-share-floor is module state (graph.set_share_floor): set before the
@@ -448,7 +462,10 @@ class GraphKDTrainer:
                 self.teacher_target_cache = TeacherTargetCache(os.path.join(cache_dir, f"{key}.pt"))
                 self.teacher_target_cache.validate(self._rebuild_teacher_target)
                 mc = self.graph_config.membership_cache
-                if isinstance(mc, MembershipCache) and mc.path is None:
+                if isinstance(mc, MembershipCache) and mc.path is None \
+                        and not (config.resume and getattr(config, "membership_refresh_every", 0) > 0):
+                    # The disk cache holds untrained-student memberships only; a resumed refresh
+                    # run's reference is the checkpoint, so its memberships stay in memory.
                     mkey = membership_cache_key(self.graph_config, key, config.model)
                     mc.attach(os.path.join(os.path.dirname(cache_dir), "memberships", f"{mkey}.pt"))
                 if shared is not None:
@@ -854,6 +871,33 @@ class GraphKDTrainer:
         if dev.type == "cpu" and torch.cuda.is_available():
             torch.cuda.empty_cache()
 
+    def _maybe_refresh_membership(self) -> None:
+        """--membership-refresh-every N: every N steps the frozen membership reference takes the
+        student's current weights and the stored memberships are dropped, so each prompt's
+        supernodes are re-selected on the new reference when it next comes up. Memberships of
+        later windows are kept in memory only (the disk cache is the untrained student's)."""
+        n = getattr(self.config, "membership_refresh_every", 0)
+        if not n or self._train_step % n or self._train_step >= self.config.steps:
+            return
+        adapter = self.graph_config.membership_adapter
+        if adapter is None:
+            return
+        self._flush_caches()  # keep this window's new untrained-student memberships, if any
+        with torch.no_grad():
+            adapter.model.load_state_dict(self.model.state_dict())
+        adapter.model.eval().requires_grad_(False)
+        self.graph_config.membership_cache = MembershipCache()
+        self.history.setdefault("membership_refresh_steps", []).append(self._train_step)
+        print(f"  step {self._train_step} | pinned membership re-anchored on the current weights")
+
+    def _lambda_graph_now(self) -> float:
+        """lambda_graph, or the linear ramp to --lambda-graph-final at the current step."""
+        final = getattr(self.config, "lambda_graph_final", None)
+        if final is None:
+            return self.config.lambda_graph
+        frac = min(max(self._train_step / max(self.config.steps, 1), 0.0), 1.0)
+        return self.config.lambda_graph + (final - self.config.lambda_graph) * frac
+
     def _maybe_refresh_student_mlp_cache(self) -> None:
         """--student-mlp-cache-refresh: re-capture the student's MLP inputs from its current weights."""
         n = self.config.student_mlp_cache_refresh
@@ -1034,7 +1078,7 @@ class GraphKDTrainer:
                     teacher_adapter=self.teacher_adapter,
                     config=self.graph_config,
                     device=_DEVICE,
-                    loss_scale=cfg.lambda_graph / grad_accum,
+                    loss_scale=self._lambda_graph_now() / grad_accum,
                     teacher_targets=teacher_targets,
                 )
             del teacher_targets
@@ -1192,6 +1236,7 @@ class GraphKDTrainer:
 
                 self._train_step += 1
                 self._maybe_refresh_student_mlp_cache()
+                self._maybe_refresh_membership()
                 self.history["train_step"].append(self._train_step)
                 self.history["step_kl_loss"].append(accum_kl)
                 self.history["step_tf_acc"].append(self._last_tf_acc)
@@ -1501,6 +1546,13 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Keep the teacher in host RAM except while computing its graph targets "
                             "and KD logits at the start of each step (identical results, lower peak "
                             "memory, two host<->GPU copies of the teacher per step).")
+    group.add_argument("--membership-refresh-every", type=int, default=0, dest="membership_refresh_every",
+                       help="With --pin-student-membership: every N steps re-anchor the frozen reference on "
+                            "the current weights and re-select each prompt's supernodes as it next comes up "
+                            "(0, the default: chosen once on the untrained student).")
+    group.add_argument("--lambda-graph-final", type=float, default=None, dest="lambda_graph_final",
+                       help="Ramp the graph weight linearly from --lambda-graph at step 0 to this at the "
+                            "last step (default: constant).")
     group.add_argument("--graph-gc", choices=["prompt", "step"], default="prompt", dest="graph_gc",
                        help="Python gc.collect + CUDA empty_cache after every graph prompt (default; bounded "
                             "peak memory) or once per step (~3.5 s a step faster on the 0.5B student; "
@@ -1770,6 +1822,8 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         n_graph_prompts=args.n_graph_prompts,
         offload_teacher=args.offload_teacher,
         graph_gc=args.graph_gc,
+        membership_refresh_every=args.membership_refresh_every,
+        lambda_graph_final=args.lambda_graph_final,
         graph_verbose=args.graph_verbose,
         track_grad_metrics=args.track_grad_metrics,
         track_flops=args.track_flops,
