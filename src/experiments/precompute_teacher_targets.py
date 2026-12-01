@@ -136,6 +136,11 @@ def build_parser() -> argparse.ArgumentParser:
                         "supernodes --graph-rows scores. The target then holds those rows alone and is "
                         "cached under its own key.")
     p.add_argument("--flush-every", type=int, default=100, dest="flush_every")
+    p.add_argument("--train-limit", type=int, default=None, dest="train_limit",
+                   help="Only the prompts of graph_kd's --train-limit subsets (union over --subset-seeds).")
+    p.add_argument("--subset-seeds", type=int, nargs="+", default=[1, 2, 3], dest="subset_seeds",
+                   help="Subset seeds whose --train-limit subsets are covered (graph_kd's default subset seed is "
+                        "the run seed).")
     return p
 
 
@@ -147,6 +152,13 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     train_data, _ = load_data(args.dataset)
+    if args.train_limit:
+        from training.utils import subset_train_data
+        keep = {}
+        for seed in args.subset_seeds:
+            keep.update(subset_train_data(train_data, args.train_limit, seed))
+        print(f"--train-limit {args.train_limit}, subset seeds {args.subset_seeds}: {len(keep)} prompts")
+        train_data = keep
     items = sorted(train_data.items())
     if args.graph_position == "final-answer":
         cut = [(p, split_final_answer(str(a))) for p, a in items]
