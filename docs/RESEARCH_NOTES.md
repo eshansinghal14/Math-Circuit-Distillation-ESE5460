@@ -1,6 +1,6 @@
 # Graph distillation: research notes
 
-State as of 2026-11-30. One file for everything we tried, what each run showed, and where the data is.
+State as of 2026-12-01. One file for everything we tried, what each run showed, and where the data is.
 Numbers are test accuracy unless marked otherwise. "seen / unseen" = in-distribution / held-out split.
 Every comparison is against a seed-matched knowledge-distillation (KD) run under the same protocol.
 
@@ -22,7 +22,8 @@ The graph term is always added to KD, never used on its own as the method.
 | SVAMP word problems (svamp_eq) | Llama-3-8B → 1B | 0.633 (150 steps) | 0.617–0.630 | Tie or slightly worse |
 | mix3 multi-step arithmetic | Llama 8B→1B, Qwen 7B→0.5B, Gemma 9B→2B | e.g. Llama 0.657 | e.g. Llama 0.663 | Tie in every model family |
 | mix3, factor supernodes + pinned full gradient (plateau test) | Qwen 1.5B → 0.5B | 0.664 | 0.669 | Tie (+0.005) at ~85× the compute |
-| **Tool calling, held-out tools (toolcall_ctx2)** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (mean 0.807) | **unseen 0.834 / 0.822 / 0.856 (mean 0.837)**; seen ties (+0.004) | **+0.031 ± 0.008 on held-out tools, 3 of 3 seeds (paired t, p ≈ 0.02). First graph variant to beat KD under the standard protocol.** Scrambled-teacher control: unseen 0.592 (−0.20), so the teacher's specific routing is what helps |
+| **Tool calling, held-out tools (toolcall_ctx2), 300-step schedule** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (mean 0.807) | **unseen 0.834 / 0.822 / 0.856 (mean 0.837)**; seen ties (+0.004) | +0.031 ± 0.008 on held-out tools, 3 of 3 seeds (p ≈ 0.02), reproduced on RTX 5090s (+0.032). Scrambled teacher graph: −0.18 to −0.20 (3 seeds). **But KD was undertrained at 300 steps** (next row) |
+| **Same, KD converged (lr 1e-5, 1200 steps)** | Qwen 1.5B → 0.5B | unseen 0.871 / 0.878 / 0.886 (mean of late evals) | graph variants within ±0.01 of KD (best: refresh + cap +0.004, 3 seeds) | **No held-out gain at convergence.** The graph term is a large early accelerator (+0.045 to +0.057 unseen at step 100, every variant and seed) that KD closes by step 200–300. Early-only graph (200 steps, then KD): seen tools +0.0045 ± 0.0013 (3 of 3 seeds, ~25% fewer errors). Data-efficiency test running (§4.9) |
 
 **What we learned (details in §5).**
 1. On most tasks the graph gradient is roughly orthogonal to the KD gradient, and KD alone already moves the
@@ -271,7 +272,7 @@ unseen 0.384 0.504 0.520 0.564 0.576 0.598 0.604 0.598 0.588 0.598 0.596 0.592.
   down to ≈0.027. A student pushed away from the teacher's routing loses held-out accuracy; one pulled toward
   it gains.
 - So the gain is not a generic regulariser from the second-order gradient: it needs the teacher's actual
-  graph. Seeds 2–3 of the control are running (2026-11-30).
+  graph. On RTX 5090s the control has 3 seeds: unseen 0.590 / 0.638 / 0.656 (mean 0.628, −0.175 vs KD).
 
 KD eval histories on toolcall_ctx2 (steps 25…300):
 - seen s1 0.652 0.700 0.762 0.820 0.880 0.890 0.904 0.918 0.924 0.926 0.924 0.928;
@@ -280,6 +281,56 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
 - unseen s1 0.392 0.574 0.624 0.712 0.742 0.772 0.774 0.780 0.790 0.792 0.800 0.796;
   s2 0.386 0.522 0.624 0.714 0.762 0.778 0.804 0.814 0.800 0.804 0.808 0.800;
   s3 0.396 0.528 0.652 0.738 0.772 0.796 0.810 0.814 0.826 0.820 0.820 0.824
+
+### 4.9 Tool calling at KD convergence (Nov 30 – Dec 1, RTX 5090s on Vast.ai)
+
+**Reproduction on new hardware (Phase 0).** n100 λ 3 vs KD at 300 steps, 3 seeds on RTX 5090s: unseen
++0.028 / +0.042 / +0.026 (mean +0.032, p ≈ 0.02), as on the L4.
+
+**KD was undertrained, and the schedule is the reason.** The cosine schedule decays to the floor by the last
+step, so a longer run is better at the *same* step: KD-600 is already at 0.857 unseen at its step 300 while
+KD-300 ends at 0.803. Learning-rate sweep (seed 1, final unseen): lr 1e-5 at 600 / 1200 / 2400 steps
+0.863 / 0.871 / 0.870; lr 3e-5 overfits the training tools (seen → 1.0, unseen 0.833 / 0.700 / 0.823 after
+an early peak of ~0.88); lr 1e-4 collapses (unseen 0.13). **KD converges at lr 1e-5 by 1200 steps**: mean of
+evals from step 400, unseen 0.871 / 0.874 / 0.884 (3 seeds); 2400 steps 0.870 / 0.881 / 0.893 (final-3).
+Teacher 0.962, so ~0.08 is never transferred.
+
+**Graph at 600 steps (3 seeds):** unseen last-3 vs KD-600 −0.004 / +0.033 / +0.005 (mean +0.011, n.s.). The
+lead is early (+0.016 to +0.023 at steps 50–150) and fades.
+
+**Graph at 1200 steps.** Unseen accuracy, graph − KD on the same seed, averaged over seeds:
+
+| step | 100 | 200 | 300 | 400 | 600 | 800 | 1000 | 1200 |
+|---|---|---|---|---|---|---|---|---|
+| stop-at-200 (3 seeds) | +0.046 | +0.001 | −0.005 | +0.000 | −0.006 | +0.002 | +0.005 | +0.002 |
+| refresh + cap (3) | +0.045 | −0.003 | −0.004 | +0.003 | −0.001 | +0.005 | +0.002 | +0.002 |
+| refresh (2) | +0.057 | +0.010 | −0.019 | +0.004 | −0.012 | −0.009 | −0.013 | −0.006 |
+| pinned (1) | +0.056 | +0.018 | −0.012 | −0.014 | −0.008 | +0.002 | −0.006 | −0.004 |
+
+Mean of evals 400–1200 vs KD: stop-at-200 unseen +0.002 (n.s.), seen **+0.0045 ± 0.0013** (positive in all
+3 seeds, ahead at 24–31 of 33 evals per seed, ~25% fewer seen-tool errors, ~59% of the KD–teacher seen gap);
+refresh + cap unseen +0.004 (t 0.8), seen +0.003; refresh alone unseen −0.008; pinned −0.004.
+
+- **Pinned neurons go stale** (`experiments/membership_check.py`, 48 test cuts): after 600 steps only
+  15–29% of the student's currently most influential neurons are the pinned ones, under KD as much as under
+  the graph term. Both students match the teacher better through fresh neurons than through the pinned ones
+  (graph-600 0.0216 vs 0.0262; KD-600 0.0296 vs 0.0396); the graph student is 27% closer than KD on fresh
+  neurons. Motivated `--membership-refresh-every` (re-anchor every N steps; d5aabd2).
+- **Refresh** lowers the measured graph loss ~20% (it drops at each re-anchor, never jumps), but the graph
+  gradient is unchanged: |g_graph| ≈ 2.2 throughout in both variants, cos(g_graph, g_KD) ≈ 0, while |g_KD|
+  falls 8.6 → 0.2, so late updates are 3–18× graph. A constant-size gradient on a slowly falling loss behaves
+  like noise around a floor.
+- **The cap is a soft early stop**: with `--graph-grad-cap 1` it binds on 1% of steps 1–100, 30–38% of
+  101–300, 83–87% of 301–600 and 94–98% after, scaling the graph gradient to 12–19% late. Late graph loss is
+  barely higher (0.0189 vs 0.0181), so the full-size late push was not training the graph objective.
+- **Noise and power**: KD's seed-to-seed SD (mean of late evals) is 0.006; paired graph − KD differences vary
+  by 0.007, so 3 seeds resolve ~±0.012 and a +0.005 effect needs ~17 seeds. A 500-example eval has SE 0.015;
+  same-seed reruns on different machines differed by up to 0.026.
+- **Compute**: a graph step costs ~8–12 s on a 5090 vs ~0.35 s for KD (~25×), so at equal compute KD wins.
+
+**Data-efficiency test (running).** `--train-limit N` (3eb084f; nested seeded subsets shared by both arms).
+Stage 1: KD at 100 / 300 / 1000 prompts × 3 seeds, 1200 steps. Stage 2: the graph arm on the same subsets
+(stop-at-200 if KD does not overfit at small N; a capped graph term throughout if it does).
 
 ---
 
@@ -303,7 +354,13 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
 6. **Graph share.** Shares above ~1 of the update (λ 8 at n10, λ 80 on mix3, λ 40 on tool calls) cost
    accuracy everywhere. The n100 positive ran at ~0.5.
 7. **Baselines.** Use argmax KD where the teacher's top-1 is reliable; train KD to convergence (mix3 needed
-   1200 steps, SVAMP 150); compare at equal steps with the same seed.
+   1200 steps, SVAMP 150, tool calls 1200); compare at equal steps with the same seed.
+8. **Short schedules flatter auxiliary losses.** With a cosine schedule decaying to the floor at the last
+   step, a short run's learning rate runs out before KD has learned; an auxiliary that speeds early learning
+   then looks like a gain. Every tool-call gain (+0.032 at 300 steps, +0.011 at 600) shrank to ~0 at 1200.
+9. **What the graph term does on tool calls**: a large, consistent early acceleration (+0.05 held-out at step
+   100), carried by the teacher's specific routing (scrambled: −0.18), which KD alone recovers within
+   ~200 steps. It is sample-efficient per step and compute-inefficient per FLOP.
 
 ---
 
@@ -328,7 +385,24 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
   nondeterminism (KL 1.2562 vs 1.2548). Colab reset the runtime repeatedly during the tool-call runs; seed 2
   finished through one reset by resuming from step 100.
 - Speed (L4): a KD-only run takes minutes (mix3: 0.5 s/step); graph n100 replay ~40 s/step (~3.4 h per
-  300-step run). An A100 is estimated ~2.5–3× faster per run at about the same Colab compute units.
+  300-step run).
+- **Rented RTX 5090s (Vast.ai, from 2026-11-30).** Graph steps are single-thread CPU bound (Python at 100%,
+  GPU ~45%): 5090 on an EPYC 9474F host 18–19 s/step, on an i7-14700K ~11 s/step, A100 SXM on an EPYC 7702
+  27.5 s/step; pick hosts with fast single cores. Peak ~22–26 GB, so one run per card. Setup recreates the
+  Drive root as a plain directory at the same path (teacher-cache keys include the teacher path) and ships
+  `src/` with `git -c core.autocrlf=false archive` (CRLF changes the cache digest). One host stopped two
+  instances by itself; another had a foreign process on the GPU (16 GB, 100%) that OOM'd our jobs.
+- **Speedups (d37d913), from a cProfile of the 5090 run:** `--graph-gc step` (a full gc.collect walked the
+  in-memory teacher cache, 0.43 s × 8 per step), pinned memberships on disk (`MembershipCache`, keyed on the
+  teacher key + student settings + GPU), a stable tensor sort for the DLA supernode, a vectorised
+  aggregation (one host sync and one matmul; equal to the old loop to 1e-16), and no `--offload-teacher` on
+  32 GB cards: 16.2 → 12.0 s/step on a 5090, ~8 s on fast-core hosts. Old vs new code on one GPU differed no
+  more than old vs old (KL 2.8% vs 2.7%, teacher targets 4/80 vs 5/80 outside tolerance), so the cache was
+  restamped rather than rebuilt. Building teacher targets is itself non-deterministic (~6% of entries flip a
+  near-tied neuron), so the 2-probe cache check can reject a valid cache across GPUs or by chance.
+- New flags: `--membership-refresh-every N`, `--lambda-graph-final L` (d5aabd2), `--keep-checkpoint-every K`
+  (0d4c67f; resumable `checkpoint-step<N>` copies for branching variants), `--train-limit N` /
+  `--train-subset-seed` (3eb084f).
 
 **Pipeline bugs that invalidated results (each found and fixed).**
 1. bf16 gradient accumulation rounded away the graph term (76074e9).
@@ -347,9 +421,11 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
 
 ## 7. Open items
 
-- Tool calls: scrambled-teacher control seeds 2–3 (running). Then a λ sweep at n100 (1, 3, 8), whether
-  100+ neurons per node helps on mix3 / SVAMP too, and KD at equal compute (a graph step costs ~40 s on the
-  L4; a KD-only run takes minutes).
+- Tool calls: the data-efficiency test (§4.9, running): KD vs graph at 100 / 300 / 1000 / 5000 prompts,
+  trained to convergence; the claim needs graph KD at N to match KD at ≥ 2N across seeds. Confirming the
+  seen-tool gain of early-only graph needs more seeds and a per-example (McNemar) test on the full 1000-
+  example test sets from saved final models. Refresh seed 3 is finishing.
+- Untested on tool calls: a λ sweep at n100 (1, 3, 8), 100+ neurons per node on mix3 / SVAMP.
 - 22_add paper: ANOVA graph seeds 2–3, scrambled ANOVA ×3, SFT under standard BOS as a second column,
   stretched-schedule KD at equal compute.
 - Write-up framing: what attribution-graph distillation transfers and when. The gradient gate is a cheap
@@ -361,6 +437,7 @@ KD eval histories on toolcall_ctx2 (steps 25…300):
 
 - **Code:** `src/training/` (trainers), `src/graph_loss/` (attribution graphs and loss),
   `src/experiments/` (diagnostics and paper plots), `src/generate_*_dataset.py` (datasets).
+- **Results on the laptop (not committed):** `results/toolcall_5090/` (every 5090 tool-call run: JSON histories, curves, `membership_check_s1.json`).
 - **Results in the repo:** `results/` (`anova_study`, `baselines`, `standard_kd`, `sft`, `bos_mechanism`,
   `swap_graph`, `mix3`, `flops`).
 - **Results on Drive** (`Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/`): `22_add`, `svamp_cot`,
