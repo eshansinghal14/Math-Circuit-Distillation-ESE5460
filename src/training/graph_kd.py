@@ -203,6 +203,9 @@ class GraphKDConfig:
     # current student's weights and every prompt's supernodes are re-selected on it as the
     # prompt next comes up (0, the default: chosen once, on the untrained student).
     membership_refresh_every: int = 0
+    # Keep a full copy of every periodic checkpoint whose step is a multiple of this
+    # (checkpoint-step<N>), for branching variants off it later (0: rolling pair only).
+    keep_checkpoint_every: int = 0
     # Linear ramp of the graph weight from lambda_graph (step 0) to this value (last step);
     # None, the default: constant lambda_graph.
     lambda_graph_final: Optional[float] = None
@@ -1419,6 +1422,7 @@ class GraphKDTrainer:
                     self._train_step, cfg.save_every_n_steps,
                     self._last_save_step, self.history,
                     optimizer=self.optimizer,
+                    keep_every=getattr(cfg, "keep_checkpoint_every", 0),
                 )
 
         self._flush_caches()
@@ -1546,6 +1550,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Keep the teacher in host RAM except while computing its graph targets "
                             "and KD logits at the start of each step (identical results, lower peak "
                             "memory, two host<->GPU copies of the teacher per step).")
+    group.add_argument("--keep-checkpoint-every", type=int, default=0, dest="keep_checkpoint_every",
+                       help="Also keep a resumable copy checkpoint-step<N> of each periodic checkpoint whose step "
+                            "is a multiple of this (needs --save-every-n-steps dividing it; ~3 GB each for the "
+                            "0.5B student with Adam). 0, the default: rolling pair only.")
     group.add_argument("--membership-refresh-every", type=int, default=0, dest="membership_refresh_every",
                        help="With --pin-student-membership: every N steps re-anchor the frozen reference on "
                             "the current weights and re-select each prompt's supernodes as it next comes up "
@@ -1823,6 +1831,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         offload_teacher=args.offload_teacher,
         graph_gc=args.graph_gc,
         membership_refresh_every=args.membership_refresh_every,
+        keep_checkpoint_every=args.keep_checkpoint_every,
         lambda_graph_final=args.lambda_graph_final,
         graph_verbose=args.graph_verbose,
         track_grad_metrics=args.track_grad_metrics,

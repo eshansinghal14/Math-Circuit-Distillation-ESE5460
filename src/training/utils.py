@@ -817,11 +817,15 @@ def maybe_save_periodic_checkpoint(
     history: Dict[str, Any] | None = None,
     optimizer=None,
     extra_state: Dict[str, Any] | None = None,
+    keep_every: int = 0,
 ) -> int:
     """Overwrite ``<save_dir>/checkpoint`` once ``every`` steps have passed since the last save.
 
     Passing ``optimizer`` makes the checkpoint resumable (see save_checkpoint);
-    ``extra_state`` rides along in the training state.
+    ``extra_state`` rides along in the training state. ``keep_every`` > 0 also keeps a
+    copy ``<save_dir>/checkpoint-step<N>`` of each save whose step is a multiple of it
+    (weights + optimizer + RNG + history, as resumable as the rolling one), so a variant
+    can later be branched off that step; the end-of-run cleanup leaves these alone.
     Returns the step of the most recent save (unchanged if nothing was written).
     """
     if every <= 0 or step - last_saved_step < every:
@@ -848,6 +852,12 @@ def maybe_save_periodic_checkpoint(
     if history is not None:
         save_history(history, save_dir)
     print(f"  Saved checkpoint at step {step} -> {os.path.join(save_dir, PERIODIC_CHECKPOINT_NAME)}")
+    if keep_every > 0 and step % keep_every == 0:
+        kept = os.path.join(save_dir, f"{PERIODIC_CHECKPOINT_NAME}-step{step}")
+        if os.path.isdir(kept):
+            shutil.rmtree(kept)
+        shutil.copytree(os.path.join(save_dir, PERIODIC_CHECKPOINT_NAME), kept)
+        print(f"  Kept a copy of the step-{step} checkpoint -> {kept}")
     return step
 
 
