@@ -136,6 +136,8 @@ def build_parser() -> argparse.ArgumentParser:
                         "supernodes --graph-rows scores. The target then holds those rows alone and is "
                         "cached under its own key.")
     p.add_argument("--flush-every", type=int, default=100, dest="flush_every")
+    p.add_argument("--check-key", type=str, default=None, dest="check_key",
+                   help="Abort unless the cache key equals this (the file the training runs use).")
     p.add_argument("--train-limit", type=int, default=None, dest="train_limit",
                    help="Only the prompts of graph_kd's --train-limit subsets (union over --subset-seeds).")
     p.add_argument("--subset-seeds", type=int, nargs="+", default=[1, 2, 3], dest="subset_seeds",
@@ -218,6 +220,8 @@ def main() -> None:
     if not os.path.isabs(cache_dir):
         cache_dir = os.path.join(DIR_ROOT, cache_dir)
     key = teacher_target_cache_key(config, args.teacher)
+    if args.check_key and key != args.check_key:
+        raise SystemExit(f"cache key {key} != --check-key {args.check_key}: teacher-side arguments differ from the runs")
     cache = TeacherTargetCache(os.path.join(cache_dir, f"{key}.pt"))
     print(f"Teacher target cache: {cache.path} ({len(cache)} prompts cached)")
 
