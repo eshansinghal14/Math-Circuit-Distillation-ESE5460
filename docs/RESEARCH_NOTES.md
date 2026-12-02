@@ -1,6 +1,6 @@
 # Graph distillation: research notes
 
-State as of 2026-12-01. One file for everything we tried, what each run showed, and where the data is.
+State as of 2026-12-02. One file for everything we tried, what each run showed, and where the data is.
 Numbers are test accuracy unless marked otherwise. "seen / unseen" = in-distribution / held-out split.
 Every comparison is against a seed-matched knowledge-distillation (KD) run under the same protocol.
 
@@ -23,7 +23,8 @@ The graph term is always added to KD, never used on its own as the method.
 | mix3 multi-step arithmetic | Llama 8B→1B, Qwen 7B→0.5B, Gemma 9B→2B | e.g. Llama 0.657 | e.g. Llama 0.663 | Tie in every model family |
 | mix3, factor supernodes + pinned full gradient (plateau test) | Qwen 1.5B → 0.5B | 0.664 | 0.669 | Tie (+0.005) at ~85× the compute |
 | **Tool calling, held-out tools (toolcall_ctx2), 300-step schedule** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (mean 0.807) | **unseen 0.834 / 0.822 / 0.856 (mean 0.837)**; seen ties (+0.004) | +0.031 ± 0.008 on held-out tools, 3 of 3 seeds (p ≈ 0.02), reproduced on RTX 5090s (+0.032). Scrambled teacher graph: −0.18 to −0.20 (3 seeds). **But KD was undertrained at 300 steps** (next row) |
-| **Same, KD converged (lr 1e-5, 1200 steps)** | Qwen 1.5B → 0.5B | unseen 0.871 / 0.878 / 0.886 (mean of late evals) | graph variants within ±0.01 of KD (best: refresh + cap +0.004, 3 seeds) | **No held-out gain at convergence.** The graph term is a large early accelerator (+0.045 to +0.057 unseen at step 100, every variant and seed) that KD closes by step 200–300. Early-only graph (200 steps, then KD): seen tools +0.0045 ± 0.0013 (3 of 3 seeds, ~25% fewer errors). Data-efficiency test running (§4.9) |
+| **Same, KD converged (lr 1e-5, 1200 steps)** | Qwen 1.5B → 0.5B | unseen 0.871 / 0.878 / 0.886 (mean of late evals) | graph variants within ±0.01 of KD (best: refresh + cap +0.004, 3 seeds) | **No held-out gain at convergence.** The graph term is a large early accelerator (+0.045 to +0.057 unseen at step 100, every variant and seed) that KD closes by step 200–300. Early-only graph (200 steps, then KD): seen tools +0.0045 ± 0.0013 (3 of 3 seeds, ~25% fewer errors) |
+| **Tool calling, low data (100 / 300 training prompts), 600 steps** | Qwen 1.5B → 0.5B | 100: seen 0.609, unseen 0.463; 300: unseen ~0.54 | 100: seen **0.659**, unseen **0.523**; gain +0.05 seen / +0.06–0.065 unseen at 100 and 300, **6 of 6 seeds** | **≈2× data efficiency** (GRAD at 100 prompts = KD at ~190; at 300 = KD at ~450). Fades with data: +0.025 at 1,000, tie at 5,000. Scrambled teacher graph at 100 prompts: unseen 0.191 (−0.27 vs KD, 3 seeds). KD at 1,200 steps = KD at 600 (0.463), so it is not more training (§4.10) |
 
 **What we learned (details in §5).**
 1. On most tasks the graph gradient is roughly orthogonal to the KD gradient, and KD alone already moves the
@@ -330,9 +331,40 @@ seeds by +0.008 / +0.021 / +0.023 unseen (mean +0.017, t ≈ 3.6).
   same-seed reruns on different machines differed by up to 0.026.
 - **Compute**: a graph step costs ~8–12 s on a 5090 vs ~0.35 s for KD (~25×), so at equal compute KD wins.
 
-**Data-efficiency test (running).** `--train-limit N` (3eb084f; nested seeded subsets shared by both arms).
-Stage 1: KD at 100 / 300 / 1000 prompts × 3 seeds, 1200 steps. Stage 2: the graph arm on the same subsets
-(stop-at-200 if KD does not overfit at small N; a capped graph term throughout if it does).
+**Data-efficiency test:** see §4.10.
+
+### 4.10 Tool calling with little data (Dec 1, RTX 5090s): the graph term is worth ~2× the data
+
+`--train-limit N` (3eb084f): nested seeded subsets of the 5,000 training prompts, shared by both arms (seed s
+uses the same N prompts in KD and graph runs). Graph arm = pinned membership, full gradient with replay,
+100 neurons/node, λ 3, uncapped, 600 steps. Metric = mean of the evals in the second half of training (500 test
+prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; figures and the poster from
+`src/experiments/plot_poster.py` (`CIS 6200 Poster/`).
+
+- **KD curve (1200 steps, converged, 3 seeds; unseen / seen):** N 50: 0.442 / 0.580; 100: 0.463 / 0.610;
+  200: 0.527 / 0.671; 300: 0.539 / 0.681; 500: 0.618 / 0.737; 1000: 0.755 / 0.845; 2000: 0.858 / 0.955;
+  5000: 0.878 / 0.982. At small N, KD's training KL reaches ~1e-3 by step 100 and accuracy stops rising;
+  KD-600 and KD-1200 at N 100 are identical (0.463 unseen), so KD has run out of signal, not steps.
+- **Graph − KD at matched steps (600) and prompts (seen / unseen):**
+
+  | N | seeds | seen | unseen | KD data to match (unseen / seen) |
+  |---|---|---|---|---|
+  | 100 | 3 | +0.046 / +0.061 / +0.042 → **+0.050** | +0.071 / +0.030 / +0.080 → **+0.061** | 1.9× / 1.7× |
+  | 300 | 3 | +0.050 / +0.064 / +0.037 → **+0.050** | +0.047 / +0.072 / +0.074 → **+0.065** | 1.5× / 1.6× |
+  | 1000 | 2 | +0.034 / +0.021 → +0.027 | +0.004 / +0.047 → +0.025 | 1.1× / 1.15× |
+  | 5000 | 3 | −0.007 | +0.009 | ≈1× (tie at 1200 steps, §4.9) |
+
+  Every seed at 100 and 300 prompts gains on both splits. The graph loss is still falling at step 600
+  (0.05 → 0.021) while KD's KL is ~3e-4.
+- **Scrambled teacher graph at 100 prompts (3 seeds, 600 steps):** seen 0.333, unseen 0.191 (0.177 / 0.176 /
+  0.220), vs KD 0.609 / 0.463 and graph 0.659 / 0.523. Accuracy falls as training goes on (unseen 0.26 at
+  step 100, 0.21 at 300), so the scrambled routing actively misleads. The gain needs the teacher's real routing.
+- **Cost:** ~9 s per graph step vs ~0.4 s per KD step on a 5090. The trade is data for compute: useful when
+  labelled examples are scarce, not when compute is.
+- Engineering: one 5090 host's GPU failed mid-run ("Failed to create GPU mapping"); the retry silently fell
+  back to CPU (200 s/step). The run was finished on another machine from its step-550 checkpoint with the
+  first machine's caches merged in (`g_merge.py`); new machines were seeded machine-to-machine from a running
+  one (code, models, HF cache, caches; ~7 GB, 10 minutes).
 
 ---
 
@@ -423,10 +455,10 @@ Stage 1: KD at 100 / 300 / 1000 prompts × 3 seeds, 1200 steps. Stage 2: the gra
 
 ## 7. Open items
 
-- Tool calls: the data-efficiency test (§4.9, running): KD vs graph at 100 / 300 / 1000 / 5000 prompts,
-  trained to convergence; the claim needs graph KD at N to match KD at ≥ 2N across seeds. Confirming the
-  seen-tool gain of early-only graph needs more seeds and a per-example (McNemar) test on the full 1000-
-  example test sets from saved final models. Refresh seed 3 is finishing.
+- Tool calls, data efficiency (§4.10): does it hold on other tasks (bind / chainlong / mix3 at 100 prompts)?
+  A third seed at 1,000 prompts; 50 and 200 prompts to fill in the curve. Confirming the seen-tool gain of
+  early-only graph at full data needs more seeds and a per-example (McNemar) test on the full 1000-example
+  test sets from saved final models.
 - Later, with the parameter sweeps that push the graph term to saturation: graph KD at 100 prompts on a
   1200-step schedule (the 600-step runs level off at ~0.51 held-out while the graph loss is still falling,
   0.038 → 0.021), to see whether a longer schedule extracts more from the same examples.
