@@ -262,7 +262,130 @@ def mechanism() -> None:
     save(fig, "fig_mechanism")
 
 
+# ── schematic: how one model's supergraph row is built ─────────────────────────
+def supergraph_schematic(width: float = 15.5, height: float = 4.75) -> None:
+    """Drawn at print size (inches = poster inches). Neuron scores and shares are illustrative, not measured.
+
+    Left: one transformer over five prompt tokens (3 layers: attention + MLP). MLP neurons are shaded in their
+    token's colour by |gradient x activation|; the top ones per token are ringed (the token's supernode). Neurons in
+    the last layer at the last position, shaded dark, are the output node. Arrows: attribution edges into it.
+    Right: that row of the supergraph as routing shares, teacher vs student, matched by JSD.
+    """
+    import numpy as np
+    from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
+
+    toks = ["Mei", "Delhi", "Raj’s", "manager", "city:"]
+    cols = ["#6250d6", "#008300", "#e87ba4", "#eda100", "#e34948"]   # palette slots 7, 6, 5, 4, 8
+    OUT = "#2b2b2b"
+    xs = [1.7, 3.3, 4.9, 6.5, 8.55]
+    layer_y = [0.85, 1.85, 2.85]             # base of each layer's attention block; the MLP sits 0.44 above it
+    n_neur, r = 6, 0.085
+    fig = plt.figure(figsize=(width, height))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, width); ax.set_ylim(0, height); ax.axis("off")
+    rng = np.random.default_rng(7)
+    score = rng.uniform(0.06, 0.42, size=(5, 3, n_neur))
+    top = {0: [(1, 2), (2, 4)], 1: [(1, 1), (2, 3), (0, 5)], 2: [(0, 1), (1, 4)], 3: [(1, 2), (2, 0)],
+           4: [(0, 3), (1, 1)]}
+    for c, picks in top.items():
+        for (l, k) in picks:
+            score[c, l, k] = rng.uniform(0.85, 1.0)
+    out_picks = [1, 3, 4]
+    score[4, 2] = rng.uniform(0.06, 0.3, size=n_neur)
+    for k in out_picks:
+        score[4, 2, k] = rng.uniform(0.85, 1.0)
+
+    def neuron_xy(c, l, k):
+        return xs[c] - 0.55 + k * 0.22, layer_y[l] + 0.68
+
+    for x in xs:                                         # residual stream
+        ax.plot([x, x], [0.55, layer_y[2] + 0.92], color="#d3d2cc", lw=2.2, zorder=0)
+    ax.text(7.52, 2.15, "…", ha="center", va="center", fontsize=26, color=INK2)
+    for l, y in enumerate(layer_y):
+        ax.text(0.05, y + 0.68, "layer " + ("L" if l == 2 else str(l + 1)), ha="left", va="center", fontsize=15,
+                color=INK2)
+        for c, x in enumerate(xs):
+            ax.add_patch(FancyBboxPatch((x - 0.45, y), 0.9, 0.26, boxstyle="round,pad=0.02,rounding_size=0.06",
+                                        fc="#ecebe6", ec="#9a998f", lw=1, zorder=2))
+            ax.text(x, y + 0.13, "attn", ha="center", va="center", fontsize=13, color=INK2, zorder=3)
+            ax.add_patch(FancyBboxPatch((x - 0.7, y + 0.44), 1.4, 0.48,
+                                        boxstyle="round,pad=0.02,rounding_size=0.08", fc="white", ec="#9a998f",
+                                        lw=1, zorder=2))
+            if c > 0 and c != 4:                         # attention reads the earlier tokens
+                ax.add_patch(FancyArrowPatch((xs[c - 1] + 0.47, y + 0.05), (x - 0.47, y + 0.2), arrowstyle="-|>",
+                                             mutation_scale=9, color="#a8a79f", lw=1.1, zorder=1))
+            for k in range(n_neur):
+                nx, ny = neuron_xy(c, l, k)
+                color = OUT if (c == 4 and l == 2) else cols[c]
+                ax.add_patch(Circle((nx, ny), r, fc=color, alpha=float(score[c, l, k]), ec="none", zorder=3))
+                ax.add_patch(Circle((nx, ny), r, fc="none", ec="#bdbcb5", lw=0.6, zorder=3))
+    ax.text(4.1, 0.7, "attention reads earlier tokens", ha="center", va="center", fontsize=13, color=INK2,
+            style="italic", bbox=dict(fc="white", ec="none", pad=1))
+    rings = {}
+    for c, picks in top.items():
+        for (l, k) in picks:
+            nx, ny = neuron_xy(c, l, k)
+            ax.add_patch(Circle((nx, ny), r + 0.045, fc="none", ec=cols[c], lw=2.2, zorder=4))
+            rings.setdefault(c, []).append((nx, ny))
+    for k in out_picks:
+        nx, ny = neuron_xy(4, 2, k)
+        ax.add_patch(Circle((nx, ny), r + 0.045, fc="none", ec=OUT, lw=2.4, zorder=4))
+    out_xy = neuron_xy(4, 2, 3)
+    for c, t in enumerate(toks):                         # prompt tokens
+        ax.add_patch(FancyBboxPatch((xs[c] - 0.55, 0.1), 1.1, 0.4, boxstyle="round,pad=0.02,rounding_size=0.08",
+                                    fc="white", ec=cols[c], lw=2.2, zorder=2))
+        ax.text(xs[c], 0.3, t, ha="center", va="center", fontsize=16, color=INK, zorder=3)
+    px, py = 9.6, layer_y[2] + 0.47                     # the prediction, beside the output node
+    ax.add_patch(FancyBboxPatch((px, py), 1.0, 0.42, boxstyle="round,pad=0.02,rounding_size=0.08", fc=OUT, ec=OUT,
+                                lw=2, zorder=2))
+    ax.text(px + 0.5, py + 0.21, "Delhi", ha="center", va="center", fontsize=16, color="white", fontweight="bold")
+    ax.text(px + 0.5, py + 0.64, "prediction", ha="center", va="center", fontsize=14, color=INK2)
+    ax.add_patch(FancyArrowPatch((xs[4] + 0.74, py + 0.21), (px - 0.02, py + 0.21), arrowstyle="-|>",
+                                 mutation_scale=12, color=OUT, lw=1.6))
+    for c, w in ((1, 4.6), (0, 2.8), (3, 1.7), (2, 1.0), (4, 2.2)):   # attribution edges, width = weight
+        sx, sy = max(rings[c], key=lambda q: q[1])
+        rad = {0: -0.2, 1: -0.24}.get(c, -0.3) if c < 4 else 0.45
+        ax.add_patch(FancyArrowPatch((sx, sy + 0.12), (out_xy[0] - 0.02, out_xy[1] + 0.13),
+                                     connectionstyle=f"arc3,rad={rad}", arrowstyle="-|>", mutation_scale=10 + 2 * w,
+                                     color=cols[c], lw=w, alpha=0.85, zorder=5))
+    ax.text(5.1, 4.6, "attribution edges into the output node (width = weight)", ha="center", va="center",
+            fontsize=15, color=INK2, style="italic")
+
+    # right: the row as routing shares, teacher vs student
+    lx, bx, bw = 10.95, 12.05, 3.3
+    ax.text(lx, 4.35, "That row of the supergraph:\nrouting shares into the output node", ha="left", va="center",
+            fontsize=17, fontweight="bold", color=INK)
+    rows = {"Teacher": [0.24, 0.42, 0.07, 0.15, 0.12], "Student": [0.21, 0.18, 0.2, 0.2, 0.21]}
+    for name, y in (("Teacher", 3.05), ("Student", 1.85)):
+        x0 = bx
+        for c, share in enumerate(rows[name]):
+            ax.add_patch(Rectangle((x0, y), bw * share, 0.48, fc=cols[c], ec="white", lw=2))
+            if bw * share >= 0.75:
+                ax.text(x0 + bw * share / 2, y + 0.24, toks[c], ha="center", va="center", fontsize=13,
+                        color="white", fontweight="bold")
+            x0 += bw * share
+        ax.text(bx - 0.1, y + 0.24, name, ha="right", va="center", fontsize=16, color=INK)
+    ax.annotate("", xy=(bx + 0.3, 2.36), xytext=(bx + 0.3, 3.02),
+                arrowprops=dict(arrowstyle="<|-|>", color=INK, lw=1.6, mutation_scale=14))
+    ax.text(bx + 0.48, 2.69, "λ · JSD pulls the student’s\nshares toward the teacher’s", ha="left",
+            va="center", fontsize=14, color=INK)
+    for k, (fc, ring, label) in enumerate(((cols[1], False, "MLP neuron, shaded by |grad × act|"),
+                                           (cols[1], True, "ring: the token’s supernode (top 100)"),
+                                           (OUT, True, "output node: last-layer neurons"))):
+        y = 1.42 - 0.36 * k
+        if not ring:
+            ax.add_patch(Circle((lx + 0.08, y), r, fc=fc, alpha=0.3, ec="none"))
+        ax.add_patch(Circle((lx + 0.33, y), r, fc=fc, ec="none"))
+        if ring:
+            ax.add_patch(Circle((lx + 0.33, y), r + 0.045, fc="none", ec=fc, lw=2.2))
+        ax.text(lx + 0.55, y, label, ha="left", va="center", fontsize=15, color=INK2)
+    ax.text(lx, 0.22, "Same for the row into the last token.\nValues are illustrative.", ha="left", va="center",
+            fontsize=13, color=INK2, style="italic")
+    save(fig, "fig_supergraph_schematic")
+
+
 if __name__ == "__main__":
+    supergraph_schematic()
     data_efficiency()
     scramble()
     scramble_low()
