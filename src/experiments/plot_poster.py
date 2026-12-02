@@ -594,6 +594,88 @@ def pipeline_diagram(width: float = 11.0, height: float = 4.45) -> None:
     save(fig, "fig_pipeline")
 
 
+def routing_example(width: float = 11.0) -> None:
+    """One cached teacher decision graph drawn on its prompt: each token shaded by its share of the routing into the
+    predicting (last-token) node, the facts the answer is looked up from underlined. Data:
+    results/graph_diag/toolcall_routing_example.json (scratchpad routing_examples.py, from the teacher-target cache)."""
+    import re
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from experiments.toolcall_routing_content import spans
+    from matplotlib.colors import to_rgb
+    d = json.load(open(os.path.join(ROOT, "results", "graph_diag", "toolcall_routing_example.json")))
+    prompt = d["prompt"]
+    sp = spans(prompt)
+    chain = [(s, t) for i, (_, s, t) in enumerate(sp["facts"]) if i in d["chain"]]
+    start = prompt.index("Context:")
+    toks = [t for t in d["tokens"] if t["start"] >= start]
+    vmax = 0.04
+    base, hot = to_rgb(SURF), to_rgb(GR_C)
+    fs, lh, x0 = 14.5, 0.36, 0.12
+    fig = plt.figure(figsize=(width, 4))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.axis("off")
+    r = fig.canvas.get_renderer()
+    sp_w = ax.text(0, 0, "a a", fontsize=fs).get_window_extent(r).width - ax.text(0, 0, "aa", fontsize=fs).get_window_extent(r).width
+    for t in list(ax.texts):
+        t.remove()
+    sp_w /= fig.dpi
+
+    def width_of(s):
+        t = ax.text(0, 0, s, fontsize=fs)
+        w = t.get_window_extent(r).width / fig.dpi
+        t.remove()
+        return w
+
+    # lay out once to get the height
+    placed, x, y = [], x0, 0.35
+    for t in toks:
+        txt = t["text"]
+        nl = "\n" in txt
+        core = txt.replace("\n", "").strip()
+        if txt.replace("\n", "").startswith(" "):
+            x += sp_w
+        if core:
+            w = width_of(core)
+            if x + w > width - 0.15 and not re.fullmatch(r"[.,:;)]+", core):  # punctuation stays on its line
+                x, y = x0, y + lh
+            mid = (t["start"] + t["end"]) / 2
+            placed.append((x, y, w, core, t["share"], any(s <= mid < e for s, e in chain)))
+            x += w
+        if nl:
+            x, y = x0, y + lh * 1.3
+    pred = f"→ {d['value']}"
+    pw = width_of(pred)
+    if x + sp_w + pw + 0.2 > width - 0.15:
+        x, y = x0, y + lh
+    height = y + 0.75
+    fig.set_size_inches(width, height)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    for x, y, w, core, share, in_chain in placed:
+        a = min(1.0, share / vmax) ** 0.8
+        col = tuple(b + (h - b) * a for b, h in zip(base, hot))
+        ax.add_patch(plt.Rectangle((x - 0.015, y - lh * 0.43), w + 0.03, lh * 0.84, color=col, lw=0, zorder=1))
+        ax.text(x, y, core, fontsize=fs, va="center", ha="left", color=INK, zorder=3)
+        if in_chain:
+            ax.plot([x - 0.015, x + w + 0.015], [y + lh * 0.47] * 2, color="#8a3512", lw=3.2, solid_capstyle="butt",
+                    zorder=2)
+    px = x + sp_w + 0.16
+    ax.text(px, y, pred, fontsize=fs, va="center", ha="left", color=SURF, fontweight="bold", zorder=4,
+            bbox=dict(boxstyle="round,pad=0.25", fc="#2b2b2b", ec="none"))
+    # colour key
+    kx, ky = width - 3.6, height - 0.22
+    for i in range(40):
+        a = (i / 39) ** 0.8
+        ax.add_patch(plt.Rectangle((kx + 1.6 * i / 40, ky - 0.08), 1.6 / 40 + 0.002, 0.16,
+                                   color=tuple(b + (h - b) * a for b, h in zip(base, hot)), lw=0))
+    ax.text(kx - 0.08, ky, "routing share  0", fontsize=12, va="center", ha="right", color=INK2)
+    ax.text(kx + 1.68, ky, f"≥{vmax:.0%}", fontsize=12, va="center", ha="left", color=INK2)
+    ax.plot([x0, x0 + 0.45], [ky] * 2, color="#8a3512", lw=3.2)
+    ax.text(x0 + 0.55, ky, "facts the answer is looked up from", fontsize=12, va="center", ha="left", color=INK2)
+    save(fig, "fig_routing_example")
+
+
 if __name__ == "__main__":
     pipeline_diagram()
     supergraph_schematic()

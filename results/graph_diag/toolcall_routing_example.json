@@ -1,0 +1,773 @@
+{
+ "prompt": "Tools: get_time(city); book_flight(origin, destination, day); set_light(room, color); order_taxi(destination, time)\nContext: Sol is free on Friday. Kim's manager is Ned. Ned lives in Bangkok. Val lives in Boston. Fay lives in Lima. Wes's manager is Fay. Wes lives in Dallas. Raj's manager is Yan. Yan lives in Seoul. Kim lives in Paris. Ben's manager is Val. Jon is free on Sunday.\nRequest: On the day Jon is free, get me from Wes's manager's city to Kim's manager's city by plane.\nCall: book_flight(origin:",
+ "answer_rest": " Lima, destination: Bangkok, day: Sunday)",
+ "value": "Lima",
+ "chain": [
+  4,
+  5
+ ],
+ "tokens": [
+  {
+   "text": "Tools",
+   "share": 0.025113916024565697,
+   "start": 0,
+   "end": 5
+  },
+  {
+   "text": ":",
+   "share": 0.019796965643763542,
+   "start": 5,
+   "end": 6
+  },
+  {
+   "text": " get",
+   "share": 0.005675874184817076,
+   "start": 6,
+   "end": 10
+  },
+  {
+   "text": "_time",
+   "share": 0.0066724298521876335,
+   "start": 10,
+   "end": 15
+  },
+  {
+   "text": "(city",
+   "share": 0.0083848861977458,
+   "start": 15,
+   "end": 20
+  },
+  {
+   "text": ");",
+   "share": 0.008002345450222492,
+   "start": 20,
+   "end": 22
+  },
+  {
+   "text": " book",
+   "share": 0.005941292736679316,
+   "start": 22,
+   "end": 27
+  },
+  {
+   "text": "_flight",
+   "share": 0.007312515750527382,
+   "start": 27,
+   "end": 34
+  },
+  {
+   "text": "(origin",
+   "share": 0.009161455556750298,
+   "start": 34,
+   "end": 41
+  },
+  {
+   "text": ",",
+   "share": 0.01051762979477644,
+   "start": 41,
+   "end": 42
+  },
+  {
+   "text": " destination",
+   "share": 0.004801567178219557,
+   "start": 42,
+   "end": 54
+  },
+  {
+   "text": ",",
+   "share": 0.003009362146258354,
+   "start": 54,
+   "end": 55
+  },
+  {
+   "text": " day",
+   "share": 0.0029796925373375416,
+   "start": 55,
+   "end": 59
+  },
+  {
+   "text": ");",
+   "share": 0.005653051659464836,
+   "start": 59,
+   "end": 61
+  },
+  {
+   "text": " set",
+   "share": 0.0018505125772207975,
+   "start": 61,
+   "end": 65
+  },
+  {
+   "text": "_light",
+   "share": 0.004055984318256378,
+   "start": 65,
+   "end": 71
+  },
+  {
+   "text": "(room",
+   "share": 0.0031440770253539085,
+   "start": 71,
+   "end": 76
+  },
+  {
+   "text": ",",
+   "share": 0.0028820347506552935,
+   "start": 76,
+   "end": 77
+  },
+  {
+   "text": " color",
+   "share": 0.001150893745943904,
+   "start": 77,
+   "end": 83
+  },
+  {
+   "text": ");",
+   "share": 0.0037833021488040686,
+   "start": 83,
+   "end": 85
+  },
+  {
+   "text": " order",
+   "share": 0.0025521221105009317,
+   "start": 85,
+   "end": 91
+  },
+  {
+   "text": "_tax",
+   "share": 0.002007062779739499,
+   "start": 91,
+   "end": 95
+  },
+  {
+   "text": "i",
+   "share": 0.005754551850259304,
+   "start": 95,
+   "end": 96
+  },
+  {
+   "text": "(destination",
+   "share": 0.006901452783495188,
+   "start": 96,
+   "end": 108
+  },
+  {
+   "text": ",",
+   "share": 0.0021827216260135174,
+   "start": 108,
+   "end": 109
+  },
+  {
+   "text": " time",
+   "share": 0.0027408709283918142,
+   "start": 109,
+   "end": 114
+  },
+  {
+   "text": ")\n",
+   "share": 0.011811226606369019,
+   "start": 114,
+   "end": 116
+  },
+  {
+   "text": "Context",
+   "share": 0.012568438425660133,
+   "start": 116,
+   "end": 123
+  },
+  {
+   "text": ":",
+   "share": 0.029586924239993095,
+   "start": 123,
+   "end": 124
+  },
+  {
+   "text": " Sol",
+   "share": 0.004396524280309677,
+   "start": 124,
+   "end": 128
+  },
+  {
+   "text": " is",
+   "share": 0.005937415175139904,
+   "start": 128,
+   "end": 131
+  },
+  {
+   "text": " free",
+   "share": 0.004375019576400518,
+   "start": 131,
+   "end": 136
+  },
+  {
+   "text": " on",
+   "share": 0.0029796224553138018,
+   "start": 136,
+   "end": 139
+  },
+  {
+   "text": " Friday",
+   "share": 0.003585115307942033,
+   "start": 139,
+   "end": 146
+  },
+  {
+   "text": ".",
+   "share": 0.004516997374594212,
+   "start": 146,
+   "end": 147
+  },
+  {
+   "text": " Kim",
+   "share": 0.008534313179552555,
+   "start": 147,
+   "end": 151
+  },
+  {
+   "text": "'s",
+   "share": 0.005177775863558054,
+   "start": 151,
+   "end": 153
+  },
+  {
+   "text": " manager",
+   "share": 0.010086813941597939,
+   "start": 153,
+   "end": 161
+  },
+  {
+   "text": " is",
+   "share": 0.0041614859364926815,
+   "start": 161,
+   "end": 164
+  },
+  {
+   "text": " Ned",
+   "share": 0.007428454700857401,
+   "start": 164,
+   "end": 168
+  },
+  {
+   "text": ".",
+   "share": 0.005686398595571518,
+   "start": 168,
+   "end": 169
+  },
+  {
+   "text": " Ned",
+   "share": 0.005592253524810076,
+   "start": 169,
+   "end": 173
+  },
+  {
+   "text": " lives",
+   "share": 0.00466989865526557,
+   "start": 173,
+   "end": 179
+  },
+  {
+   "text": " in",
+   "share": 0.0026228937786072493,
+   "start": 179,
+   "end": 182
+  },
+  {
+   "text": " Bangkok",
+   "share": 0.006770716980099678,
+   "start": 182,
+   "end": 190
+  },
+  {
+   "text": ".",
+   "share": 0.004683199804276228,
+   "start": 190,
+   "end": 191
+  },
+  {
+   "text": " Val",
+   "share": 0.01670122891664505,
+   "start": 191,
+   "end": 195
+  },
+  {
+   "text": " lives",
+   "share": 0.007918331772089005,
+   "start": 195,
+   "end": 201
+  },
+  {
+   "text": " in",
+   "share": 0.0031166779808700085,
+   "start": 201,
+   "end": 204
+  },
+  {
+   "text": " Boston",
+   "share": 0.007583622355014086,
+   "start": 204,
+   "end": 211
+  },
+  {
+   "text": ".",
+   "share": 0.007976111024618149,
+   "start": 211,
+   "end": 212
+  },
+  {
+   "text": " Fay",
+   "share": 0.03561735525727272,
+   "start": 212,
+   "end": 216
+  },
+  {
+   "text": " lives",
+   "share": 0.013113453984260559,
+   "start": 216,
+   "end": 222
+  },
+  {
+   "text": " in",
+   "share": 0.005355258006602526,
+   "start": 222,
+   "end": 225
+  },
+  {
+   "text": " Lima",
+   "share": 0.04118773341178894,
+   "start": 225,
+   "end": 230
+  },
+  {
+   "text": ".",
+   "share": 0.006757218856364489,
+   "start": 230,
+   "end": 231
+  },
+  {
+   "text": " Wes",
+   "share": 0.03072664514183998,
+   "start": 231,
+   "end": 235
+  },
+  {
+   "text": "'s",
+   "share": 0.009484061039984226,
+   "start": 235,
+   "end": 237
+  },
+  {
+   "text": " manager",
+   "share": 0.013393249362707138,
+   "start": 237,
+   "end": 245
+  },
+  {
+   "text": " is",
+   "share": 0.011437548324465752,
+   "start": 245,
+   "end": 248
+  },
+  {
+   "text": " Fay",
+   "share": 0.027491945773363113,
+   "start": 248,
+   "end": 252
+  },
+  {
+   "text": ".",
+   "share": 0.005233535077422857,
+   "start": 252,
+   "end": 253
+  },
+  {
+   "text": " Wes",
+   "share": 0.006625953130424023,
+   "start": 253,
+   "end": 257
+  },
+  {
+   "text": " lives",
+   "share": 0.007908404804766178,
+   "start": 257,
+   "end": 263
+  },
+  {
+   "text": " in",
+   "share": 0.0016094035236164927,
+   "start": 263,
+   "end": 266
+  },
+  {
+   "text": " Dallas",
+   "share": 0.0052547454833984375,
+   "start": 266,
+   "end": 273
+  },
+  {
+   "text": ".",
+   "share": 0.004799266811460257,
+   "start": 273,
+   "end": 274
+  },
+  {
+   "text": " Raj",
+   "share": 0.0036320204380899668,
+   "start": 274,
+   "end": 278
+  },
+  {
+   "text": "'s",
+   "share": 0.0018273345194756985,
+   "start": 278,
+   "end": 280
+  },
+  {
+   "text": " manager",
+   "share": 0.004085593856871128,
+   "start": 280,
+   "end": 288
+  },
+  {
+   "text": " is",
+   "share": 0.001264096237719059,
+   "start": 288,
+   "end": 291
+  },
+  {
+   "text": " Yan",
+   "share": 0.0011471458710730076,
+   "start": 291,
+   "end": 295
+  },
+  {
+   "text": ".",
+   "share": 0.0003732848272193223,
+   "start": 295,
+   "end": 296
+  },
+  {
+   "text": " Yan",
+   "share": 0.0004311990342102945,
+   "start": 296,
+   "end": 300
+  },
+  {
+   "text": " lives",
+   "share": 0.00040170716238208115,
+   "start": 300,
+   "end": 306
+  },
+  {
+   "text": " in",
+   "share": 0.00018879625713452697,
+   "start": 306,
+   "end": 309
+  },
+  {
+   "text": " Seoul",
+   "share": 0.0027073947712779045,
+   "start": 309,
+   "end": 315
+  },
+  {
+   "text": ".",
+   "share": 0.0003964483621530235,
+   "start": 315,
+   "end": 316
+  },
+  {
+   "text": " Kim",
+   "share": 0.003607940161600709,
+   "start": 316,
+   "end": 320
+  },
+  {
+   "text": " lives",
+   "share": 0.0021449739579111338,
+   "start": 320,
+   "end": 326
+  },
+  {
+   "text": " in",
+   "share": 0.0001544213155284524,
+   "start": 326,
+   "end": 329
+  },
+  {
+   "text": " Paris",
+   "share": 0.0018995788414031267,
+   "start": 329,
+   "end": 335
+  },
+  {
+   "text": ".",
+   "share": 0.0007611523615196347,
+   "start": 335,
+   "end": 336
+  },
+  {
+   "text": " Ben",
+   "share": 0.003915111999958754,
+   "start": 336,
+   "end": 340
+  },
+  {
+   "text": "'s",
+   "share": 0.0014074778882786632,
+   "start": 340,
+   "end": 342
+  },
+  {
+   "text": " manager",
+   "share": 0.004291915334761143,
+   "start": 342,
+   "end": 350
+  },
+  {
+   "text": " is",
+   "share": 0.0021438521798700094,
+   "start": 350,
+   "end": 353
+  },
+  {
+   "text": " Val",
+   "share": 0.006425549741834402,
+   "start": 353,
+   "end": 357
+  },
+  {
+   "text": ".",
+   "share": 0.0027421186678111553,
+   "start": 357,
+   "end": 358
+  },
+  {
+   "text": " Jon",
+   "share": 0.005433854181319475,
+   "start": 358,
+   "end": 362
+  },
+  {
+   "text": " is",
+   "share": 0.002434442052617669,
+   "start": 362,
+   "end": 365
+  },
+  {
+   "text": " free",
+   "share": 0.003913654945790768,
+   "start": 365,
+   "end": 370
+  },
+  {
+   "text": " on",
+   "share": 0.001498358091339469,
+   "start": 370,
+   "end": 373
+  },
+  {
+   "text": " Sunday",
+   "share": 0.0039369589649140835,
+   "start": 373,
+   "end": 380
+  },
+  {
+   "text": ".\n",
+   "share": 0.006189763080328703,
+   "start": 380,
+   "end": 382
+  },
+  {
+   "text": "Request",
+   "share": 0.008850355632603168,
+   "start": 382,
+   "end": 389
+  },
+  {
+   "text": ":",
+   "share": 0.01630910113453865,
+   "start": 389,
+   "end": 390
+  },
+  {
+   "text": " On",
+   "share": 0.0034165331162512302,
+   "start": 390,
+   "end": 393
+  },
+  {
+   "text": " the",
+   "share": 0.0003134539583697915,
+   "start": 393,
+   "end": 397
+  },
+  {
+   "text": " day",
+   "share": 0.003627444850280881,
+   "start": 397,
+   "end": 401
+  },
+  {
+   "text": " Jon",
+   "share": 0.006432825233787298,
+   "start": 401,
+   "end": 405
+  },
+  {
+   "text": " is",
+   "share": 0.0015377704985439777,
+   "start": 405,
+   "end": 408
+  },
+  {
+   "text": " free",
+   "share": 0.005475384648889303,
+   "start": 408,
+   "end": 413
+  },
+  {
+   "text": ",",
+   "share": 0.005252070724964142,
+   "start": 413,
+   "end": 414
+  },
+  {
+   "text": " get",
+   "share": 0.005310994107276201,
+   "start": 414,
+   "end": 418
+  },
+  {
+   "text": " me",
+   "share": 0.009244132786989212,
+   "start": 418,
+   "end": 421
+  },
+  {
+   "text": " from",
+   "share": 0.017142796888947487,
+   "start": 421,
+   "end": 426
+  },
+  {
+   "text": " Wes",
+   "share": 0.014871286228299141,
+   "start": 426,
+   "end": 430
+  },
+  {
+   "text": "'s",
+   "share": 0.008232147432863712,
+   "start": 430,
+   "end": 432
+  },
+  {
+   "text": " manager",
+   "share": 0.03760313242673874,
+   "start": 432,
+   "end": 440
+  },
+  {
+   "text": "'s",
+   "share": 0.0038749356754124165,
+   "start": 440,
+   "end": 442
+  },
+  {
+   "text": " city",
+   "share": 0.011713318526744843,
+   "start": 442,
+   "end": 447
+  },
+  {
+   "text": " to",
+   "share": 0.007563912775367498,
+   "start": 447,
+   "end": 450
+  },
+  {
+   "text": " Kim",
+   "share": 0.00368294445797801,
+   "start": 450,
+   "end": 454
+  },
+  {
+   "text": "'s",
+   "share": 0.0009247726993635297,
+   "start": 454,
+   "end": 456
+  },
+  {
+   "text": " manager",
+   "share": 0.007321236189454794,
+   "start": 456,
+   "end": 464
+  },
+  {
+   "text": "'s",
+   "share": 0.0011186654446646571,
+   "start": 464,
+   "end": 466
+  },
+  {
+   "text": " city",
+   "share": 0.005631808191537857,
+   "start": 466,
+   "end": 471
+  },
+  {
+   "text": " by",
+   "share": 0.0019131703302264214,
+   "start": 471,
+   "end": 474
+  },
+  {
+   "text": " plane",
+   "share": 0.005867660511285067,
+   "start": 474,
+   "end": 480
+  },
+  {
+   "text": ".\n",
+   "share": 0.005745647940784693,
+   "start": 480,
+   "end": 482
+  },
+  {
+   "text": "Call",
+   "share": 0.015850190073251724,
+   "start": 482,
+   "end": 486
+  },
+  {
+   "text": ":",
+   "share": 0.027531292289495468,
+   "start": 486,
+   "end": 487
+  },
+  {
+   "text": " book",
+   "share": 0.007084507495164871,
+   "start": 487,
+   "end": 492
+  },
+  {
+   "text": "_flight",
+   "share": 0.011045427992939949,
+   "start": 492,
+   "end": 499
+  },
+  {
+   "text": "(origin",
+   "share": 0.023133670911192894,
+   "start": 499,
+   "end": 506
+  },
+  {
+   "text": ":",
+   "share": 0.059478383511304855,
+   "start": 506,
+   "end": 507
+  }
+ ]
+}
