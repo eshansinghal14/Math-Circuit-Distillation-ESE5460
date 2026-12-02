@@ -253,6 +253,15 @@ def load_model(model_name, *, dtype: torch.dtype = torch.bfloat16):
             os.environ["TQDM_DISABLE"] = _prev_tqdm
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
+    # A tokenizer that declares a BOS token but never inserts it itself (SmolLM2: bos "<|im_start|>", which
+    # add_special_tokens does not add) is treated like Qwen's, which has none. Every path keys on bos_token_id -
+    # training sequences (tokenize_prompt_answer), eval, the graph adapter's prepend and position-0 masking - and
+    # with the declaration left in, eval ran without BOS while the adapter prepended one and the training check
+    # demanded one. Llama / Gemma insert their BOS and are unchanged; Qwen declares none.
+    if tokenizer.bos_token_id is not None:
+        probe = tokenizer("a", add_special_tokens=True)["input_ids"]
+        if not probe or probe[0] != tokenizer.bos_token_id:
+            tokenizer.bos_token = None
     return model, patch_tokenizer_no_special_tokens(tokenizer)
 
 
