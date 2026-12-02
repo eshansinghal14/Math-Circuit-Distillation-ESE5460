@@ -91,7 +91,7 @@ def data_efficiency() -> None:
         if runs:
             kd[n] = runs
     graph = {}
-    for n in (100, 300):
+    for n in (100, 300, 1000):
         runs = [run(os.path.join(LOW, f"toolcall_5090_n{n}"), f"toolcall_ctx2-pinfull-n100r-l3-st600-s{s}")
                 for s in (1, 2, 3)]
         runs = [h for h in runs if h and h["accuracy_step"][-1] == 600]
@@ -110,7 +110,7 @@ def data_efficiency() -> None:
             vals = [late(h, key) for h in graph[n]]
             m = st.mean(vals)
             ax.errorbar([n], [m], yerr=[[m - min(vals)], [max(vals) - m]], color=GR_C, marker="D",
-                        markersize=10, capsize=5, linewidth=2, label="Graph KD" if n == min(graph) else None,
+                        markersize=10, capsize=5, linewidth=2, label="GRAD" if n == min(graph) else None,
                         zorder=5)
             # KD-equivalent data size: log-linear interpolation of the KD mean curve
             eq = None
@@ -137,10 +137,10 @@ def data_efficiency() -> None:
 # ── scrambled-teacher control ──────────────────────────────────────────────────
 def scramble() -> None:
     arms = [("KD", KD_C, [run(FULL, f"toolcall_ctx2-kd-st300-s{s}") for s in (1, 2, 3)]),
-            ("Graph KD", GR_C, [run(FULL, f"toolcall_ctx2-pinfull-n100r-l3-st300-s{s}") for s in (1, 2, 3)]),
+            ("GRAD", GR_C, [run(FULL, f"toolcall_ctx2-pinfull-n100r-l3-st300-s{s}") for s in (1, 2, 3)]),
             ("Scrambled\nteacher graph", SCR_C,
              [run(FULL, f"toolcall_ctx2-pinfull-n100r-scr-l3-st300-s{s}") for s in (1, 2)] + [None])]
-    fig, ax = plt.subplots(figsize=(6.5, 5.2))
+    fig, ax = plt.subplots(figsize=(5.6, 4.8))
     for i, (name, color, runs) in enumerate(arms):
         vals = [h[UNSEEN][-1] for h in runs if h]
         if name.startswith("Scrambled"):
@@ -154,8 +154,37 @@ def scramble() -> None:
     ax.set_ylim(0.5, 0.9)
     ax.set_ylabel("Held-out tool accuracy")
     ax.grid(axis="x", visible=False)
-    ax.set_title("Full data, 300 steps (dots: seeds)", loc="left", fontsize=14, color=INK2)
+    ax.set_title("All 5,000 prompts, 300 steps (dots: seeds)", loc="left", fontsize=14, color=INK2)
     save(fig, "fig_scramble")
+
+
+def scramble_low() -> None:
+    """Scrambled-teacher control at 100 prompts (600 steps): late-training mean per seed, finished runs only."""
+    base = os.path.join(LOW, "toolcall_5090_n100")
+    arms = [("KD", KD_C, "kd-st600"), ("GRAD", GR_C, "pinfull-n100r-l3-st600"),
+            ("Scrambled\nteacher graph", SCR_C, "pinfull-n100r-scr-l3-st600")]
+    vals_by_arm = []
+    for _, _, kind in arms:
+        hs = [run(base, f"toolcall_ctx2-{kind}-s{s}") for s in (1, 2, 3)]
+        vals_by_arm.append([late(h, UNSEEN) for h in hs if h and h["accuracy_step"][-1] == 600])
+    if not vals_by_arm[2]:
+        print("scramble_low: no finished scrambled runs yet")
+        return
+    fig, ax = plt.subplots(figsize=(5.6, 4.8))
+    for i, ((name, color, _), vals) in enumerate(zip(arms, vals_by_arm)):
+        m = st.mean(vals)
+        ax.bar(i, m, width=0.6, color=color, edgecolor=SURF, linewidth=2)
+        ax.scatter([i] * len(vals), vals, color=INK, s=28, zorder=5)
+        ax.text(i, max(vals + [m]) + 0.015, f"{m:.3f}", ha="center", va="bottom", color=INK, fontweight="bold")
+    ax.set_xticks(range(len(arms)))
+    ax.set_xticklabels([a[0] for a in arms])
+    ax.set_ylim(0, 0.7)
+    ax.set_ylabel("Held-out tool accuracy")
+    ax.grid(axis="x", visible=False)
+    n = len(vals_by_arm[2])
+    ax.set_title(f"100 prompts, 600 steps ({n} seed{'s' if n > 1 else ''}; dots: seeds)", loc="left", fontsize=14,
+                 color=INK2)
+    save(fig, "fig_scramble_n100")
 
 
 def mean_curve(runs: list[dict], key: str) -> tuple[list[int], list[float]]:
@@ -170,7 +199,7 @@ def dynamics() -> None:
     kd, gr = [h for h in kd if h], [h for h in gr if h]
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 5.2))
     curves = {}
-    for runs, color, name in ((kd, KD_C, "KD"), (gr, GR_C, "Graph KD")):
+    for runs, color, name in ((kd, KD_C, "KD"), (gr, GR_C, "GRAD")):
         x, y = mean_curve(runs, UNSEEN)
         curves[name] = (x, y)
         ax.plot(x, y, color=color, label=name)
@@ -188,7 +217,7 @@ def dynamics() -> None:
     ax2.fill_between(steps, lo, hi, color=GR_C, alpha=0.15, linewidth=0)
     ax2.plot(steps, mean_d, color=GR_C, marker="o", markersize=6)
     ax2.set_xlabel("Training step")
-    ax2.set_ylabel("Graph KD − KD (held-out)")
+    ax2.set_ylabel("GRAD − KD (held-out)")
     ax2.set_title("Gap: large early, small at the end", loc="left", fontweight="bold")
     save(fig, "fig_dynamics")
 
@@ -209,14 +238,14 @@ def mechanism() -> None:
         return
     fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
     ax = axes[0]
-    for runs, color, name in ((kd, KD_C, "KD"), (gr, GR_C, "Graph KD")):
+    for runs, color, name in ((kd, KD_C, "KD"), (gr, GR_C, "GRAD")):
         x, y = mean_curve(runs, UNSEEN)
         ax.plot(x, y, color=color, marker="o", markersize=6, label=name)
     ax.set_title("Held-out accuracy", loc="left", fontweight="bold")
     ax.set_xlabel("Training step")
     ax.legend(loc="lower right", frameon=False)
     ax = axes[1]
-    for runs, color, name in ((kd, KD_C, "KD run"), (gr, GR_C, "Graph KD run")):
+    for runs, color, name in ((kd, KD_C, "KD run"), (gr, GR_C, "GRAD run")):
         n = min(len(h["step_kl_loss"]) for h in runs)
         y = smooth([st.mean(h["step_kl_loss"][i] for h in runs) for i in range(n)])
         ax.plot(range(1, n + 1), y, color=color, label=name)
@@ -228,7 +257,7 @@ def mechanism() -> None:
     n = min(len(h["step_graph_loss"]) for h in gr)
     y = smooth([st.mean(h["step_graph_loss"][i] for h in gr) for i in range(n)])
     ax.plot(range(1, n + 1), y, color=GR_C)
-    ax.set_title("Graph loss (graph KD run)", loc="left", fontweight="bold")
+    ax.set_title("Graph loss (GRAD run)", loc="left", fontweight="bold")
     ax.set_xlabel("Training step")
     save(fig, "fig_mechanism")
 
@@ -236,5 +265,6 @@ def mechanism() -> None:
 if __name__ == "__main__":
     data_efficiency()
     scramble()
+    scramble_low()
     dynamics()
     mechanism()
