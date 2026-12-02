@@ -236,7 +236,7 @@ def mechanism() -> None:
     if not kd or not gr:
         print("mechanism: missing runs")
         return
-    fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
+    fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.6))
     ax = axes[0]
     for runs, color, name in ((kd, KD_C, "KD"), (gr, GR_C, "GRAD")):
         x, y = mean_curve(runs, UNSEEN)
@@ -250,36 +250,39 @@ def mechanism() -> None:
         y = smooth([st.mean(h["step_kl_loss"][i] for h in runs) for i in range(n)])
         ax.plot(range(1, n + 1), y, color=color, label=name)
     ax.set_yscale("log")
-    ax.set_title("KD loss on the 100 prompts", loc="left", fontweight="bold")
+    ax.set_title("KD loss (train)", loc="left", fontweight="bold")
     ax.set_xlabel("Training step")
     ax.legend(loc="upper right", frameon=False)
     ax = axes[2]
     n = min(len(h["step_graph_loss"]) for h in gr)
     y = smooth([st.mean(h["step_graph_loss"][i] for h in gr) for i in range(n)])
     ax.plot(range(1, n + 1), y, color=GR_C)
-    ax.set_title("Graph loss (GRAD run)", loc="left", fontweight="bold")
+    ax.set_title("Graph loss (GRAD)", loc="left", fontweight="bold")
     ax.set_xlabel("Training step")
     save(fig, "fig_mechanism")
 
 
-# ── schematic: how one model's supergraph row is built ─────────────────────────
-def supergraph_schematic(width: float = 15.5, height: float = 4.75) -> None:
-    """Drawn at print size (inches = poster inches). Neuron scores and shares are illustrative, not measured.
+# ── method figures (drawn at print size for an 11-inch poster column; values illustrative) ──────────────────────
+TOK = ["Mei", "Delhi", "Raj’s", "manager", "city:"]
+TOK_C = ["#6250d6", "#008300", "#e87ba4", "#eda100", "#e34948"]   # palette slots 7, 6, 5, 4, 8 (1-3 = KD/GRAD/scr.)
+OUT_C = "#2b2b2b"
 
-    Left: one transformer over five prompt tokens (3 layers: attention + MLP). MLP neurons are shaded in their
-    token's colour by |gradient x activation|; the top ones per token are ringed (the token's supernode). Neurons in
-    the last layer at the last position, shaded dark, are the output node. Arrows: attribution edges into it.
-    Right: that row of the supergraph as routing shares, teacher vs student, matched by JSD.
-    """
+
+def supergraph_schematic(width: float = 11.0, height: float = 5.65) -> None:
+    """One transformer over five prompt tokens (3 layers: attention + MLP). MLP neurons are shaded in their token's
+    colour by |gradient x activation|; each token's top neurons are ringed and bundled into a badge above the column
+    (the token's supernode). The output node is late-layer neurons whose write matches the prediction; they can sit at
+    any token (measured on the student: ~7% at the last token, 94% in the last third of the layers). Arrows run
+    supernode to supernode, width = summed attribution."""
     import numpy as np
-    from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
+    from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
 
-    toks = ["Mei", "Delhi", "Raj’s", "manager", "city:"]
-    cols = ["#6250d6", "#008300", "#e87ba4", "#eda100", "#e34948"]   # palette slots 7, 6, 5, 4, 8
-    OUT = "#2b2b2b"
     xs = [1.7, 3.3, 4.9, 6.5, 8.55]
-    layer_y = [0.85, 1.85, 2.85]             # base of each layer's attention block; the MLP sits 0.44 above it
+    dy = 0.45                             # room for the legend row
+    layer_y = [0.85 + dy, 1.85 + dy, 2.85 + dy]
     n_neur, r = 6, 0.085
+    yb, rb = 4.3 + dy, 0.17
+    xo = 9.45
     fig = plt.figure(figsize=(width, height))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, width); ax.set_ylim(0, height); ax.axis("off")
@@ -287,20 +290,19 @@ def supergraph_schematic(width: float = 15.5, height: float = 4.75) -> None:
     score = rng.uniform(0.06, 0.42, size=(5, 3, n_neur))
     top = {0: [(1, 2), (2, 4)], 1: [(1, 1), (2, 3), (0, 5)], 2: [(0, 1), (1, 4)], 3: [(1, 2), (2, 0)],
            4: [(0, 3), (1, 1)]}
+    outs = [(3, 2, 4), (4, 2, 1), (4, 2, 3)]
     for c, picks in top.items():
         for (l, k) in picks:
             score[c, l, k] = rng.uniform(0.85, 1.0)
-    out_picks = [1, 3, 4]
-    score[4, 2] = rng.uniform(0.06, 0.3, size=n_neur)
-    for k in out_picks:
-        score[4, 2, k] = rng.uniform(0.85, 1.0)
+    for (c, l, k) in outs:
+        score[c, l, k] = rng.uniform(0.85, 1.0)
 
     def neuron_xy(c, l, k):
         return xs[c] - 0.55 + k * 0.22, layer_y[l] + 0.68
 
-    for x in xs:                                         # residual stream
-        ax.plot([x, x], [0.55, layer_y[2] + 0.92], color="#d3d2cc", lw=2.2, zorder=0)
-    ax.text(7.52, 2.15, "…", ha="center", va="center", fontsize=26, color=INK2)
+    for x in xs:
+        ax.plot([x, x], [0.55 + dy, layer_y[2] + 0.92], color="#d3d2cc", lw=2.2, zorder=0)
+    ax.text(7.52, 2.15 + dy, "…", ha="center", va="center", fontsize=26, color=INK2)
     for l, y in enumerate(layer_y):
         ax.text(0.05, y + 0.68, "layer " + ("L" if l == 2 else str(l + 1)), ha="left", va="center", fontsize=15,
                 color=INK2)
@@ -311,80 +313,136 @@ def supergraph_schematic(width: float = 15.5, height: float = 4.75) -> None:
             ax.add_patch(FancyBboxPatch((x - 0.7, y + 0.44), 1.4, 0.48,
                                         boxstyle="round,pad=0.02,rounding_size=0.08", fc="white", ec="#9a998f",
                                         lw=1, zorder=2))
-            if c > 0 and c != 4:                         # attention reads the earlier tokens
+            if c > 0 and c != 4:
                 ax.add_patch(FancyArrowPatch((xs[c - 1] + 0.47, y + 0.05), (x - 0.47, y + 0.2), arrowstyle="-|>",
                                              mutation_scale=9, color="#a8a79f", lw=1.1, zorder=1))
             for k in range(n_neur):
                 nx, ny = neuron_xy(c, l, k)
-                color = OUT if (c == 4 and l == 2) else cols[c]
+                color = OUT_C if (c, l, k) in outs else TOK_C[c]
                 ax.add_patch(Circle((nx, ny), r, fc=color, alpha=float(score[c, l, k]), ec="none", zorder=3))
                 ax.add_patch(Circle((nx, ny), r, fc="none", ec="#bdbcb5", lw=0.6, zorder=3))
-    ax.text(4.1, 0.7, "attention reads earlier tokens", ha="center", va="center", fontsize=13, color=INK2,
+    ax.text(4.1, 0.7 + dy, "attention reads earlier tokens", ha="center", va="center", fontsize=13, color=INK2,
             style="italic", bbox=dict(fc="white", ec="none", pad=1))
-    rings = {}
     for c, picks in top.items():
         for (l, k) in picks:
             nx, ny = neuron_xy(c, l, k)
-            ax.add_patch(Circle((nx, ny), r + 0.045, fc="none", ec=cols[c], lw=2.2, zorder=4))
-            rings.setdefault(c, []).append((nx, ny))
-    for k in out_picks:
-        nx, ny = neuron_xy(4, 2, k)
-        ax.add_patch(Circle((nx, ny), r + 0.045, fc="none", ec=OUT, lw=2.4, zorder=4))
-    out_xy = neuron_xy(4, 2, 3)
-    for c, t in enumerate(toks):                         # prompt tokens
-        ax.add_patch(FancyBboxPatch((xs[c] - 0.55, 0.1), 1.1, 0.4, boxstyle="round,pad=0.02,rounding_size=0.08",
-                                    fc="white", ec=cols[c], lw=2.2, zorder=2))
-        ax.text(xs[c], 0.3, t, ha="center", va="center", fontsize=16, color=INK, zorder=3)
-    px, py = 9.6, layer_y[2] + 0.47                     # the prediction, beside the output node
-    ax.add_patch(FancyBboxPatch((px, py), 1.0, 0.42, boxstyle="round,pad=0.02,rounding_size=0.08", fc=OUT, ec=OUT,
-                                lw=2, zorder=2))
-    ax.text(px + 0.5, py + 0.21, "Delhi", ha="center", va="center", fontsize=16, color="white", fontweight="bold")
-    ax.text(px + 0.5, py + 0.64, "prediction", ha="center", va="center", fontsize=14, color=INK2)
-    ax.add_patch(FancyArrowPatch((xs[4] + 0.74, py + 0.21), (px - 0.02, py + 0.21), arrowstyle="-|>",
-                                 mutation_scale=12, color=OUT, lw=1.6))
-    for c, w in ((1, 4.6), (0, 2.8), (3, 1.7), (2, 1.0), (4, 2.2)):   # attribution edges, width = weight
-        sx, sy = max(rings[c], key=lambda q: q[1])
-        rad = {0: -0.2, 1: -0.24}.get(c, -0.3) if c < 4 else 0.45
-        ax.add_patch(FancyArrowPatch((sx, sy + 0.12), (out_xy[0] - 0.02, out_xy[1] + 0.13),
-                                     connectionstyle=f"arc3,rad={rad}", arrowstyle="-|>", mutation_scale=10 + 2 * w,
-                                     color=cols[c], lw=w, alpha=0.85, zorder=5))
-    ax.text(5.1, 4.6, "attribution edges into the output node (width = weight)", ha="center", va="center",
-            fontsize=15, color=INK2, style="italic")
-
-    # right: the row as routing shares, teacher vs student
-    lx, bx, bw = 10.95, 12.05, 3.3
-    ax.text(lx, 4.35, "That row of the supergraph:\nrouting shares into the output node", ha="left", va="center",
-            fontsize=17, fontweight="bold", color=INK)
-    rows = {"Teacher": [0.24, 0.42, 0.07, 0.15, 0.12], "Student": [0.21, 0.18, 0.2, 0.2, 0.21]}
-    for name, y in (("Teacher", 3.05), ("Student", 1.85)):
-        x0 = bx
-        for c, share in enumerate(rows[name]):
-            ax.add_patch(Rectangle((x0, y), bw * share, 0.48, fc=cols[c], ec="white", lw=2))
-            if bw * share >= 0.75:
-                ax.text(x0 + bw * share / 2, y + 0.24, toks[c], ha="center", va="center", fontsize=13,
-                        color="white", fontweight="bold")
-            x0 += bw * share
-        ax.text(bx - 0.1, y + 0.24, name, ha="right", va="center", fontsize=16, color=INK)
-    ax.annotate("", xy=(bx + 0.3, 2.36), xytext=(bx + 0.3, 3.02),
-                arrowprops=dict(arrowstyle="<|-|>", color=INK, lw=1.6, mutation_scale=14))
-    ax.text(bx + 0.48, 2.69, "λ · JSD pulls the student’s\nshares toward the teacher’s", ha="left",
-            va="center", fontsize=14, color=INK)
-    for k, (fc, ring, label) in enumerate(((cols[1], False, "MLP neuron, shaded by |grad × act|"),
-                                           (cols[1], True, "ring: the token’s supernode (top 100)"),
-                                           (OUT, True, "output node: last-layer neurons"))):
-        y = 1.42 - 0.36 * k
-        if not ring:
-            ax.add_patch(Circle((lx + 0.08, y), r, fc=fc, alpha=0.3, ec="none"))
-        ax.add_patch(Circle((lx + 0.33, y), r, fc=fc, ec="none"))
-        if ring:
-            ax.add_patch(Circle((lx + 0.33, y), r + 0.045, fc="none", ec=fc, lw=2.2))
-        ax.text(lx + 0.55, y, label, ha="left", va="center", fontsize=15, color=INK2)
-    ax.text(lx, 0.22, "Same for the row into the last token.\nValues are illustrative.", ha="left", va="center",
-            fontsize=13, color=INK2, style="italic")
+            ax.add_patch(Circle((nx, ny), r + 0.045, fc="none", ec=TOK_C[c], lw=2.2, zorder=4))
+            ax.plot([nx, xs[c]], [ny + r + 0.045, yb - rb], color=TOK_C[c], lw=1.3, alpha=0.75, zorder=4.5)
+        ax.add_patch(Circle((xs[c], yb), rb, fc=TOK_C[c], ec="white", lw=1.5, zorder=6))
+    for (c, l, k) in outs:
+        nx, ny = neuron_xy(c, l, k)
+        ax.add_patch(Circle((nx, ny), r + 0.045, fc="none", ec=OUT_C, lw=2.4, zorder=4))
+        ax.plot([nx, xo], [ny + r + 0.045, yb - rb], color=OUT_C, lw=1.3, alpha=0.75, zorder=4.5)
+    ax.add_patch(Circle((xo, yb), rb, fc=OUT_C, ec="white", lw=1.5, zorder=6))
+    for c, t in enumerate(TOK):
+        ax.add_patch(FancyBboxPatch((xs[c] - 0.55, 0.1 + dy), 1.1, 0.4,
+                                    boxstyle="round,pad=0.02,rounding_size=0.08", fc="white", ec=TOK_C[c], lw=2.2,
+                                    zorder=2))
+        ax.text(xs[c], 0.3 + dy, t, ha="center", va="center", fontsize=16, color=INK, zorder=3)
+    px = xo + 0.42
+    ax.add_patch(FancyBboxPatch((px, yb - 0.21), 1.0, 0.42, boxstyle="round,pad=0.02,rounding_size=0.08", fc=OUT_C,
+                                ec=OUT_C, lw=2, zorder=2))
+    ax.text(px + 0.5, yb, "Delhi", ha="center", va="center", fontsize=16, color="white", fontweight="bold")
+    ax.text(px + 0.5, yb + 0.42, "prediction", ha="center", va="center", fontsize=14, color=INK2)
+    ax.add_patch(FancyArrowPatch((xo + rb, yb), (px - 0.02, yb), arrowstyle="-|>", mutation_scale=12, color=OUT_C,
+                                 lw=1.6, zorder=6))
+    for c, w, h in ((1, 4.6, 0.42), (0, 2.8, 0.5), (3, 1.7, 0.22), (2, 1.0, 0.32), (4, 2.2, 0.12)):
+        d = (xo - rb) - (xs[c] + rb)
+        ax.add_patch(FancyArrowPatch((xs[c] + rb, yb + 0.03), (xo - rb, yb + 0.03),
+                                     connectionstyle=f"arc3,rad={-2 * h / d:.4f}", arrowstyle="-|>",
+                                     mutation_scale=10 + 2 * w, color=TOK_C[c], lw=w, alpha=0.85, zorder=5))
+    ax.text(5.4, 5.03 + dy, "supergraph edges into the output node: summed attribution (width = weight)",
+            ha="center", va="center", fontsize=14, color=INK2, style="italic")
+    # legend row
+    x = 0.1
+    items = (("fade", TOK_C[1], "neuron shade = |grad × act|"), ("ring", TOK_C[1], "top-100 neurons at a token"),
+             ("badge", TOK_C[1], "supernode"), ("badge", OUT_C, "output node (late layers)"))
+    for kind, fc, label in items:
+        if kind == "fade":
+            ax.add_patch(Circle((x + 0.08, 0.2), r, fc=fc, alpha=0.3, ec="none"))
+            ax.add_patch(Circle((x + 0.32, 0.2), r, fc=fc, ec="none")); x += 0.5
+        elif kind == "ring":
+            ax.add_patch(Circle((x + 0.1, 0.2), r, fc=fc, ec="none"))
+            ax.add_patch(Circle((x + 0.1, 0.2), r + 0.045, fc="none", ec=fc, lw=2.2)); x += 0.28
+        else:
+            ax.add_patch(Circle((x + 0.13, 0.2), rb * 0.85, fc=fc, ec="white", lw=1.2)); x += 0.33
+        t = ax.text(x, 0.2, label, ha="left", va="center", fontsize=13, color=INK2)
+        x += 0.093 * len(label) + 0.35
     save(fig, "fig_supergraph_schematic")
 
 
+def pipeline_diagram(width: float = 11.0, height: float = 4.45) -> None:
+    """GRAD at a glance: the prompt goes through a frozen teacher and the trained student; each gives a supergraph
+    (token supernodes -> output node) and next-token probabilities. KL matches the outputs (KD, blue); lambda * JSD
+    matches the supergraph rows (the graph term, orange)."""
+    from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
+
+    fig = plt.figure(figsize=(width, height))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, width); ax.set_ylim(0, height); ax.axis("off")
+    GRAY_F, GRAY_E = "#ecebe6", "#9a998f"
+
+    def arrow(p0, p1, color=INK2, lw=1.6, style="-|>"):
+        ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle=style, mutation_scale=13, color=color, lw=lw, zorder=4))
+
+    def rbox(x, y, w, h, fc, ec, lw=1.2):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc=fc, ec=ec, lw=lw,
+                                    zorder=2))
+
+    yt, ys = 3.5, 0.95                                    # row centres: teacher, student
+    rbox(0.05, 1.62, 1.7, 1.16, "#f6f5f1", GRAY_E)
+    ax.text(0.9, 2.42, "prompt", ha="center", va="center", fontsize=15, fontweight="bold", color=INK)
+    ax.text(0.9, 2.0, "tools, context,\nrequest", ha="center", va="center", fontsize=12, color=INK2)
+    for yc, name, sub in ((yt, "Teacher 1.5B", "frozen"), (ys, "Student 0.5B", "trained")):
+        rbox(2.2, yc - 0.42, 1.65, 0.84, GRAY_F, GRAY_E)
+        ax.text(3.03, yc + 0.12, name, ha="center", va="center", fontsize=14, fontweight="bold", color=INK)
+        ax.text(3.03, yc - 0.2, sub, ha="center", va="center", fontsize=12, style="italic", color=INK2)
+    arrow((1.75, 2.45), (2.2, yt - 0.1)); arrow((1.75, 1.95), (2.2, ys + 0.1))
+    shares = {yt: [2.6, 4.4, 0.8, 1.6, 1.3], ys: [1.9] * 5}
+    probs = {yt: [0.92, 0.05, 0.02], ys: [0.55, 0.2, 0.15]}
+    bx = [4.6, 5.15, 5.7, 6.25, 6.8]
+    xo = 8.1
+    for yc in (yt, ys):
+        rbox(4.25, yc - 0.55, 4.3, 1.1, "#fbfbf9", "#d3d2cc", lw=1)
+        arrow((3.85, yc), (4.25, yc))
+        for k, (x, w) in enumerate(zip(bx, shares[yc])):
+            ax.add_patch(Circle((x, yc - 0.18), 0.13, fc=TOK_C[k], ec="white", lw=1.2, zorder=6))
+            h = 0.12 + 0.08 * (4 - k)
+            d = (xo - 0.13) - (x + 0.13)
+            ax.add_patch(FancyArrowPatch((x + 0.13, yc - 0.15), (xo - 0.13, yc - 0.15),
+                                         connectionstyle=f"arc3,rad={-2 * h / d:.4f}", arrowstyle="-|>",
+                                         mutation_scale=8 + 2 * w, color=TOK_C[k], lw=w, alpha=0.85, zorder=5))
+        ax.add_patch(Circle((xo, yc - 0.18), 0.13, fc=OUT_C, ec="white", lw=1.2, zorder=6))
+        # next-token probabilities
+        rbox(8.95, yc - 0.55, 2.0, 1.1, "#fbfbf9", "#d3d2cc", lw=1)
+        arrow((xo + 0.14, yc - 0.18), (8.95, yc - 0.18), color=OUT_C, lw=1.4)
+        for j, (tok, p) in enumerate(zip(("Delhi", "Madrid", "Quito"), probs[yc])):
+            yy = yc + 0.3 - 0.3 * j
+            ax.text(9.7, yy, tok, ha="right", va="center", fontsize=11, color=INK)
+            ax.add_patch(Rectangle((9.76, yy - 0.09), 1.1 * p, 0.18, fc=OUT_C if j == 0 else "#b8b7b0", ec="none",
+                                   zorder=5))
+    ax.text(6.4, yt + 0.72, "teacher’s supergraph: the target", ha="center", va="center", fontsize=13,
+            style="italic", color=INK2)
+    ax.text(6.4, ys - 0.72, "student’s supergraph", ha="center", va="center", fontsize=13, style="italic",
+            color=INK2)
+    ax.text(9.95, yt + 0.72, "next-token probabilities", ha="center", va="center", fontsize=13, style="italic",
+            color=INK2)
+    # the two losses
+    rbox(4.95, 1.9, 2.9, 0.65, "#fbe3d6", GR_C, lw=2)
+    ax.text(6.4, 2.33, "λ · JSD", ha="center", va="center", fontsize=15, fontweight="bold", color=INK)
+    ax.text(6.4, 2.04, "routing shares into each node", ha="center", va="center", fontsize=11, style="italic",
+            color=INK)
+    arrow((6.4, yt - 0.55), (6.4, 2.55), color=GR_C, lw=2.2); arrow((6.4, ys + 0.55), (6.4, 1.9), color=GR_C, lw=2.2)
+    ax.text(8.45, 2.22, "+", ha="center", va="center", fontsize=22, fontweight="bold", color=INK)
+    rbox(9.05, 1.9, 1.8, 0.65, "#dbe8f8", KD_C, lw=2)
+    ax.text(9.95, 2.33, "KL (KD)", ha="center", va="center", fontsize=15, fontweight="bold", color=INK)
+    ax.text(9.95, 2.04, "match outputs", ha="center", va="center", fontsize=11, style="italic", color=INK)
+    arrow((9.95, yt - 0.55), (9.95, 2.55), color=KD_C, lw=2.2); arrow((9.95, ys + 0.55), (9.95, 1.9), color=KD_C, lw=2.2)
+    save(fig, "fig_pipeline")
+
+
 if __name__ == "__main__":
+    pipeline_diagram()
     supergraph_schematic()
     data_efficiency()
     scramble()
