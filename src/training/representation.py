@@ -443,6 +443,21 @@ class RepKDConfig:
     track_grad_metrics: bool = False
     # Which sequences the representation term is computed on; see --rep-format.
     rep_format: str = "train"
+    # --train-limit subset (recorded so low-data runs are selectable by config, as in standard_kd)
+    train_limit: Optional[int] = None
+    train_subset_seed: Optional[int] = None
+
+
+def rep_train_subset(args: argparse.Namespace, train_data: Dict[str, Any], seed: int) -> Dict[str, Any]:
+    """--train-limit for the representation trainers: the same nested seeded subset standard_kd and graph_kd
+    draw (training.utils.subset_train_data), so a seed sees the same prompts under every method."""
+    from training.utils import subset_train_data
+
+    subset_seed = seed if args.train_subset_seed is None else args.train_subset_seed
+    run_train = subset_train_data(train_data, args.train_limit, subset_seed)
+    if args.train_limit:
+        print(f"Training subset: {len(run_train)} of {len(train_data)} prompts (subset seed {subset_seed})")
+    return run_train
 
 
 REP_FORMATS = ("train", "eval")
@@ -969,4 +984,7 @@ def base_config_kwargs(args: argparse.Namespace, dir_root: str, seed: int | None
         keep_first_position=args.keep_first_position,
         track_grad_metrics=args.track_grad_metrics,
         rep_format=args.rep_format,
+        train_limit=args.train_limit,
+        train_subset_seed=((args.seeds[0] if seed is None else seed) if args.train_subset_seed is None
+                           else args.train_subset_seed) if args.train_limit else None,
     )

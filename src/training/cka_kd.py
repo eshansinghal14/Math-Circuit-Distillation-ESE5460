@@ -36,6 +36,7 @@ from training.representation import (
     add_rep_args,
     base_config_kwargs,
     linear_cka,
+    rep_train_subset,
 )
 from training.utils import add_kd_args, add_standard_args, run_seeds, sweep_apply
 
@@ -93,7 +94,7 @@ def main() -> None:
     def build(seed: int, shared: Dict[str, Any]):
         return CKAKDTrainer(
             CKAKDConfig(**base_config_kwargs(args, DIR_ROOT, seed=seed)),
-            train_data,
+            rep_train_subset(args, train_data, seed),
             test_data,
             shared=shared,
         )

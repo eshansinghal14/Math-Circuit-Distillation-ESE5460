@@ -50,6 +50,7 @@ from training.representation import (
     fit_projector_least_squares,
     hidden_state_loss,
     matched_token_mask,
+    rep_train_subset,
 )
 from training.utils import add_kd_args, add_standard_args, run_seeds, sweep_apply
 
@@ -223,7 +224,7 @@ def main() -> None:
                 proj_init_batches=args.proj_init_batches,
                 proj_ridge=args.proj_ridge,
             ),
-            train_data,
+            rep_train_subset(args, train_data, seed),
             test_data,
             shared=shared,
         )
