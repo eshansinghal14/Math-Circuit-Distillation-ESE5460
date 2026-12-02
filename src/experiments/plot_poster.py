@@ -76,7 +76,7 @@ def save(fig, name: str) -> None:
 
 # ── data efficiency ────────────────────────────────────────────────────────────
 def data_efficiency() -> None:
-    ns = [50, 100, 200, 300, 500, 1000, 2000, 5000]
+    ns = [25, 50, 100, 200, 300, 500, 1000, 2000, 5000]
     kd = {}
     for n in ns:
         runs = []
@@ -86,17 +86,26 @@ def data_efficiency() -> None:
                                       f"toolcall_ctx2-kd-st1200-s{s}.json"))
             else:
                 h = run(os.path.join(LOW, f"toolcall_5090_n{n}"), f"toolcall_ctx2-kd-st1200-s{s}")
-            if h and h["accuracy_step"][-1] == 1200:
+            if not (h and h["accuracy_step"][-1] == 1200) and n <= 50:
+                # at 25-50 prompts KD has converged by 600 steps (50: 0.580 / 0.442 at 1,200 vs 0.581 / 0.437)
+                h = run(os.path.join(LOW, f"toolcall_5090_n{n}"), f"toolcall_ctx2-kd-st600-s{s}")
+            if h and h["accuracy_step"][-1] in (600, 1200):
                 runs.append(h)
         if runs:
             kd[n] = runs
-    graph = {}
-    for n in (100, 300, 1000):
+    graph, cka = {}, {}
+    for n in (25, 50, 100, 300, 1000):
         runs = [run(os.path.join(LOW, f"toolcall_5090_n{n}"), f"toolcall_ctx2-pinfull-n100r-l3-st600-s{s}")
                 for s in (1, 2, 3)]
         runs = [h for h in runs if h and h["accuracy_step"][-1] == 600]
         if runs:
             graph[n] = runs
+    for n in (25, 50, 100, 300, 1000, 5000):
+        d = os.path.join(LOW, "toolcall_5090_full" if n == 5000 else f"toolcall_5090_n{n}")
+        runs = [run(d, f"toolcall_ctx2-cka-l10-st600-s{s}") for s in (1, 2, 3)]
+        runs = [h for h in runs if h and h["accuracy_step"][-1] == 600]
+        if runs:
+            cka[n] = runs
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 6.3))
     for ax, key, title in ((axes[0], UNSEEN, "Held-out tools"), (axes[1], SEEN, "Seen tools")):
@@ -106,6 +115,12 @@ def data_efficiency() -> None:
         hi = [max(late(h, key) for h in kd[n]) for n in xs]
         ax.fill_between(xs, lo, hi, color=KD_C, alpha=0.15, linewidth=0)
         ax.plot(xs, means, color=KD_C, marker="o", markersize=8, label="KD (3 seeds)")
+        for n in sorted(cka):
+            vals = [late(h, key) for h in cka[n]]
+            m = st.mean(vals)
+            ax.errorbar([n * 0.86], [m], yerr=[[m - min(vals)], [max(vals) - m]], color=SCR_C, marker="s",
+                        markersize=8, markerfacecolor=SURF, markeredgewidth=2, capsize=4, linewidth=1.5,
+                        label="CKA (representation geometry)" if n == min(cka) else None, zorder=4)
         for n in sorted(graph):
             vals = [late(h, key) for h in graph[n]]
             m = st.mean(vals)
@@ -119,18 +134,20 @@ def data_efficiency() -> None:
                     eq = math.exp(math.log(x0) + (m - y0) / (y1 - y0) * (math.log(x1) - math.log(x0)))
                     break
             if eq is not None and eq > n:
-                ax.annotate("", xy=(eq, m), xytext=(n, m),
-                            arrowprops=dict(arrowstyle="->", color=INK2, lw=1.5, linestyle="--"))
-                ax.text(math.sqrt(n * eq), m + 0.028, f"≈{eq / n:.1f}× data", ha="center", va="bottom",
-                        color=INK, fontsize=13, fontweight="bold")
+                ax.text(n * 1.06, max(vals) + 0.012, f"{eq / n:.1f}×", ha="center", va="bottom",
+                        color="#8a3512", fontsize=15, fontweight="bold", zorder=6)
         ax.set_xscale("log")
-        ax.set_xticks(ns)
-        ax.set_xticklabels([str(n) for n in ns])
+        ticks = [25, 50, 100, 300, 1000, 5000]
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([f"{n:,}" for n in ticks])
         ax.minorticks_off()
         ax.set_xlabel("Training prompts (log scale)")
         ax.set_title(title, loc="left", fontweight="bold")
         ax.set_ylabel("Accuracy")
-    axes[0].legend(loc="lower right", frameon=False)
+    axes[0].legend(loc="upper left", frameon=False)
+    for ax in axes:
+        ax.text(0.98, 0.03, "N×: KD needs N× the prompts to match GRAD", transform=ax.transAxes, ha="right",
+                va="bottom", fontsize=12.5, color=INK2)
     save(fig, "fig_data_efficiency")
 
 
