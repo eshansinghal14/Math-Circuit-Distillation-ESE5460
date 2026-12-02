@@ -127,7 +127,7 @@ def data_efficiency() -> None:
         ax.set_xticks(ns)
         ax.set_xticklabels([str(n) for n in ns])
         ax.minorticks_off()
-        ax.set_xlabel("Training prompts")
+        ax.set_xlabel("Training prompts (log scale)")
         ax.set_title(title, loc="left", fontweight="bold")
         ax.set_ylabel("Accuracy")
     axes[0].legend(loc="lower right", frameon=False)
