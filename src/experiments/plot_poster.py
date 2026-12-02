@@ -268,7 +268,7 @@ TOK_C = ["#6250d6", "#008300", "#e87ba4", "#eda100", "#e34948"]   # palette slot
 OUT_C = "#2b2b2b"
 
 
-def supergraph_schematic(width: float = 11.0, height: float = 5.65) -> None:
+def supergraph_schematic(width: float = 11.0, height: float = 5.95) -> None:
     """One transformer over five prompt tokens (3 layers: attention + MLP). MLP neurons are shaded in their token's
     colour by |gradient x activation|; each token's top neurons are ringed and bundled into a badge above the column
     (the token's supernode). The output node is late-layer neurons whose write matches the prediction; they can sit at
@@ -346,12 +346,20 @@ def supergraph_schematic(width: float = 11.0, height: float = 5.65) -> None:
     ax.text(px + 0.5, yb + 0.42, "prediction", ha="center", va="center", fontsize=14, color=INK2)
     ax.add_patch(FancyArrowPatch((xo + rb, yb), (px - 0.02, yb), arrowstyle="-|>", mutation_scale=12, color=OUT_C,
                                  lw=1.6, zorder=6))
-    for c, w, h in ((1, 4.6, 0.42), (0, 2.8, 0.5), (3, 1.7, 0.22), (2, 1.0, 0.32), (4, 2.2, 0.12)):
+    tt = {(0, 1): 1.6, (0, 2): 0.7, (0, 3): 1.1, (0, 4): 0.6, (1, 2): 0.8, (1, 3): 0.6, (1, 4): 1.4, (2, 3): 2.2,
+          (2, 4): 0.9, (3, 4): 2.0}                    # illustrative weights, earlier token -> later token
+    for (a, b), w in tt.items():
+        h = 0.06 + 0.055 * (b - a)
+        d = (xs[b] - rb) - (xs[a] + rb)
+        ax.add_patch(FancyArrowPatch((xs[a] + rb, yb + 0.03), (xs[b] - rb, yb + 0.03),
+                                     connectionstyle=f"arc3,rad={-2 * h / d:.4f}", arrowstyle="-|>",
+                                     mutation_scale=8 + 2 * w, color=TOK_C[a], lw=w, alpha=0.6, zorder=5))
+    for c, w, h in ((1, 4.6, 0.52), (0, 2.8, 0.6), (3, 1.7, 0.38), (2, 1.0, 0.45), (4, 2.2, 0.31)):
         d = (xo - rb) - (xs[c] + rb)
         ax.add_patch(FancyArrowPatch((xs[c] + rb, yb + 0.03), (xo - rb, yb + 0.03),
                                      connectionstyle=f"arc3,rad={-2 * h / d:.4f}", arrowstyle="-|>",
                                      mutation_scale=10 + 2 * w, color=TOK_C[c], lw=w, alpha=0.85, zorder=5))
-    ax.text(5.4, 5.03 + dy, "supergraph edges into the output node: summed attribution (width = weight)",
+    ax.text(5.4, 5.33 + dy, "supergraph: edges between all supernodes, earlier to later (width = summed attribution)",
             ha="center", va="center", fontsize=14, color=INK2, style="italic")
     # legend row
     x = 0.1
@@ -407,12 +415,20 @@ def pipeline_diagram(width: float = 11.0, height: float = 4.45) -> None:
         arrow((3.85, yc), (4.25, yc))
         for k, (x, w) in enumerate(zip(bx, shares[yc])):
             ax.add_patch(Circle((x, yc - 0.18), 0.13, fc=TOK_C[k], ec="white", lw=1.2, zorder=6))
-            h = 0.12 + 0.08 * (4 - k)
+            h = 0.26 + 0.055 * (4 - k)
             d = (xo - 0.13) - (x + 0.13)
             ax.add_patch(FancyArrowPatch((x + 0.13, yc - 0.15), (xo - 0.13, yc - 0.15),
                                          connectionstyle=f"arc3,rad={-2 * h / d:.4f}", arrowstyle="-|>",
                                          mutation_scale=8 + 2 * w, color=TOK_C[k], lw=w, alpha=0.85, zorder=5))
         ax.add_patch(Circle((xo, yc - 0.18), 0.13, fc=OUT_C, ec="white", lw=1.2, zorder=6))
+        for a in range(5):                                # token -> token edges, forward only
+            for b in range(a + 1, 5):
+                w = (1.0 + 0.9 * ((a * 3 + b) % 3) / 2) if yc == yt else 1.0
+                h = 0.04 + 0.04 * (b - a)
+                d = (bx[b] - 0.13) - (bx[a] + 0.13)
+                ax.add_patch(FancyArrowPatch((bx[a] + 0.13, yc - 0.15), (bx[b] - 0.13, yc - 0.15),
+                                             connectionstyle=f"arc3,rad={-2 * h / d:.4f}", arrowstyle="-|>",
+                                             mutation_scale=6 + 2 * w, color=TOK_C[a], lw=w, alpha=0.55, zorder=5))
         # next-token probabilities
         rbox(8.95, yc - 0.55, 2.0, 1.1, "#fbfbf9", "#d3d2cc", lw=1)
         arrow((xo + 0.14, yc - 0.18), (8.95, yc - 0.18), color=OUT_C, lw=1.4)
@@ -430,7 +446,7 @@ def pipeline_diagram(width: float = 11.0, height: float = 4.45) -> None:
     # the two losses
     rbox(4.95, 1.9, 2.9, 0.65, "#fbe3d6", GR_C, lw=2)
     ax.text(6.4, 2.33, "λ · JSD", ha="center", va="center", fontsize=15, fontweight="bold", color=INK)
-    ax.text(6.4, 2.04, "routing shares into each node", ha="center", va="center", fontsize=11, style="italic",
+    ax.text(6.4, 2.04, "routing shares (supergraph rows)", ha="center", va="center", fontsize=11, style="italic",
             color=INK)
     arrow((6.4, yt - 0.55), (6.4, 2.55), color=GR_C, lw=2.2); arrow((6.4, ys + 0.55), (6.4, 1.9), color=GR_C, lw=2.2)
     ax.text(8.45, 2.22, "+", ha="center", va="center", fontsize=22, fontweight="bold", color=INK)
