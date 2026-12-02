@@ -98,7 +98,7 @@ def data_efficiency() -> None:
         if runs:
             graph[n] = runs
 
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5.6))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6.3))
     for ax, key, title in ((axes[0], UNSEEN, "Held-out tools"), (axes[1], SEEN, "Seen tools")):
         xs = sorted(kd)
         means = [st.mean(late(h, key) for h in kd[n]) for n in xs]
@@ -260,6 +260,117 @@ def mechanism() -> None:
     ax.set_title("Graph loss (GRAD)", loc="left", fontweight="bold")
     ax.set_xlabel("Training step")
     save(fig, "fig_mechanism")
+
+
+# ── why the graph loss helps: KD runs out of gradient, the graph term does not ─
+def why_graph() -> None:
+    """Gradient dynamics logged in every GRAD run (--track-grad-metrics): pre-clip norms of the KD and graph gradients
+    and their ratio. Left: the two norms at 100 prompts (3 seeds). Right: the graph term's share of each update,
+    |g_graph|^2 / (|g_graph|^2 + |g_KD|^2) (the two are ~orthogonal, cos ~ 0), for every data size."""
+    def ld(p):
+        return list(json.load(open(p))["runs"].values())[0] if os.path.exists(p) else None
+    runs = {}
+    for n in (100, 300, 1000):
+        for s in (1, 2, 3):
+            k = f"toolcall_ctx2-pinfull-n100r-l3-st600-s{s}"
+            h = ld(os.path.join(LOW, f"toolcall_5090_n{n}", k, f"{k}.json"))
+            if h and h["accuracy_step"][-1] == 600:
+                runs.setdefault(n, []).append(h)
+    for s in (1, 2, 3):
+        k = f"toolcall_ctx2-pinfull-n100r-l3-st600-s{s}"
+        h = ld(os.path.join(FULL, k, f"{k}.json"))
+        if h:
+            runs.setdefault(5000, []).append(h)
+
+    def mean_series(hs, key, fn=lambda v: v):
+        n = min(len(h[key]) for h in hs)
+        return [st.mean(fn(h[key][i]) for h in hs) for i in range(n)]
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.6, 5.3))
+    hs = runs[100]
+    for key, color, name in (("step_kl_gnorm", KD_C, "KD gradient"), ("step_graph_gnorm", GR_C, "graph gradient")):
+        y = smooth(mean_series(hs, key), 9)
+        a1.plot(range(1, len(y) + 1), y, color=color)
+        a1.text(len(y) + 8, y[-1], name, color=INK, va="center", fontsize=13)
+    a1.set_yscale("log")
+    a1.set_xlim(0, 760)
+    a1.set_xlabel("Training step")
+    a1.set_ylabel("Gradient norm (pre-clip)")
+    a1.set_title("100 prompts: KD’s gradient vanishes", loc="left", fontweight="bold")
+    shades = {100: "#8a3512", 300: "#c4501f", 1000: "#eb6834", 5000: "#f19a6a"}
+    for n in (100, 300, 1000, 5000):
+        if n not in runs:
+            continue
+        y = smooth(mean_series(runs[n], "step_grad_ratio", lambda r: r * r / (1 + r * r)), 25)
+        a2.plot(range(1, len(y) + 1), y, color=shades[n], label=f"{n:,}")
+    a2.legend(title="Training prompts", loc="lower right", frameon=False, fontsize=13, title_fontsize=13)
+    a2.set_ylim(0, 1.05)
+    a2.set_xlim(0, 620)
+    a2.set_xlabel("Training step")
+    a2.set_ylabel("Graph share of the update")
+    a2.set_title("The less data, the more the graph teaches", loc="left", fontweight="bold")
+    fig.tight_layout(w_pad=2.5)
+    save(fig, "fig_why")
+
+
+# ── what GRAD fixes: errors by lookups needed (50 prompts) ─────────────────────
+def error_analysis(src_dir: str | None = None):
+    """KD vs GRAD at 50 prompts, 3 seeds, seen + held-out test calls pooled (1,000 per model per seed): accuracy by
+    the number of lookups a call needs, and the kinds of errors on two-hop calls. Reads eb_s{1,2,3}.json written by
+    the scratchpad error_breakdown.py (keys "kd", "grad"; rows: split, hops, correct, error)."""
+    import collections
+    d = src_dir or os.path.join(LOW, "toolcall_5090_n50", "error_breakdown")
+    runs = [json.load(open(os.path.join(d, f"eb_s{s}.json"))) for s in (1, 2, 3)
+            if os.path.exists(os.path.join(d, f"eb_s{s}.json"))]
+    if not runs:
+        print("error_analysis: no data in", d)
+        return None
+    kinds = ["shortcut", "other person", "intermediate", "wrong tool"]
+    acc = {m: {h: [] for h in (0, 1, 2)} for m in ("kd", "grad")}
+    errs = {m: collections.defaultdict(list) for m in ("kd", "grad")}
+    for r in runs:
+        for m in ("kd", "grad"):
+            for h in (0, 1, 2):
+                rr = [x for x in r[m] if x["hops"] == h]
+                acc[m][h].append(sum(x["correct"] for x in rr) / len(rr))
+            two = [x for x in r[m] if x["hops"] == 2]
+            for k in kinds:
+                errs[m][k].append(100 * sum(1 for x in two if x["error"] == k) / len(two))
+            errs[m]["other"].append(100 * sum(1 for x in two if not x["correct"] and x["error"] not in kinds)
+                                    / len(two))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.6, 4.5), gridspec_kw={"width_ratios": [1, 1.2]})
+    w = 0.36
+    labels = {0: "none\n(in request)", 1: "1 lookup", 2: "2 lookups\n(via manager)"}
+    for j, (m, c, name) in enumerate((("kd", KD_C, "KD"), ("grad", GR_C, "GRAD"))):
+        for i, h in enumerate((0, 1, 2)):
+            xi = i + (j - 0.5) * w
+            a1.bar(xi, st.mean(acc[m][h]), width=w, color=c, edgecolor=SURF, linewidth=1.5,
+                   label=name if i == 0 else None)
+            a1.scatter([xi] * len(acc[m][h]), acc[m][h], color=INK, s=12, zorder=5)
+            a1.text(xi, max(acc[m][h]) + 0.02, f"{st.mean(acc[m][h]):.2f}", ha="center", va="bottom", fontsize=12)
+    a1.set_xticks(range(3)); a1.set_xticklabels([labels[h] for h in (0, 1, 2)])
+    a1.set_ylim(0, 1.08); a1.set_ylabel("Accuracy"); a1.grid(axis="x", visible=False)
+    a1.set_title("Accuracy by lookups needed", loc="left", fontweight="bold")
+    a1.legend(loc="upper right", frameon=False)
+    cats = kinds + ["other"]
+    names = {"shortcut": "asker’s own fact\n(the shortcut)", "other person": "another person’s fact",
+             "intermediate": "stopped at the manager", "wrong tool": "wrong tool", "other": "other"}
+    hh = 0.38
+    for j, (m, c, name) in enumerate((("kd", KD_C, "KD"), ("grad", GR_C, "GRAD"))):
+        for i, k in enumerate(cats):
+            yi = i + (j - 0.5) * hh
+            v = st.mean(errs[m][k])
+            a2.barh(yi, v, height=hh, color=c, edgecolor=SURF)
+            a2.text(v + 0.6, yi, f"{v:.0f}", va="center", fontsize=12)
+    a2.set_yticks(range(len(cats))); a2.set_yticklabels([names[k] for k in cats]); a2.invert_yaxis()
+    a2.set_xlabel("Errors per 100 two-hop calls"); a2.grid(axis="y", visible=False)
+    a2.set_title("Mistakes on two-hop calls", loc="left", fontweight="bold")
+    fig.tight_layout(w_pad=2.5)
+    save(fig, "fig_errors")
+    for m in ("kd", "grad"):
+        print(m, "acc by hops", {h: round(st.mean(acc[m][h]), 3) for h in (0, 1, 2)},
+              "two-hop errors /100", {k: round(st.mean(errs[m][k]), 1) for k in cats})
+    return acc, errs
 
 
 # ── method figures (drawn at print size for an 11-inch poster column; values illustrative) ──────────────────────
