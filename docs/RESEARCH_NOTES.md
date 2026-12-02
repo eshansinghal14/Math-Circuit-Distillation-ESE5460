@@ -361,6 +361,23 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   step 100, 0.21 at 300), so the scrambled routing actively misleads. The gain needs the teacher's real routing.
 - **Cost:** ~9 s per graph step vs ~0.4 s per KD step on a 5090. The trade is data for compute: useful when
   labelled examples are scarce, not when compute is.
+- **Why it helps (from the logged gradient metrics of every run; no new compute):**
+  1. *Outputs get memorized, routing does not.* In the 100-prompt GRAD runs the KD loss falls ~10,000× (2.2 →
+     3e-4; teacher-forced training accuracy 1.0, same as in the KD runs, 2.5e-4), while the routing loss only
+     halves (0.047 → 0.021) and plateaus. KD's gradient falls below the graph's by step 14–16; the graph gradient
+     stays ~2.5 at every N and is orthogonal to KD's (cos ≈ 0.00).
+  2. *Graph share of the update* (|g_g|² / (|g_g|² + |g_KD|²)), steps 100–600: 0.99 / 0.97 / 0.90 / 0.56 at
+     N 100 / 300 / 1000 / 5000 (steps 1–100: 0.74 / 0.50 / 0.17 / 0.13).
+  3. *An early lead at every size, kept only when KD stops learning.* GRAD − KD held-out at steps 75–125:
+     +0.049 / +0.044 / +0.034 / +0.024; late (300–600): +0.061 / +0.065 / +0.025 / +0.009. Held-out change after
+     step 100: KD +0.002 / +0.009 / +0.045 / +0.111, GRAD +0.018 / +0.026 / +0.042 / +0.088. With little data KD is
+     done by step 100 and the lead grows; with plenty, KD keeps learning and closes it.
+  4. *Content, not gradient volume.* The scrambled target at N 100 takes the same share (0.96 after step 100)
+     with a larger gradient (5.2 vs 2.4), pushes the student's distance to the real routing up (0.047 → 0.092;
+     GRAD 0.047 → 0.021), and held-out falls 0.26 → 0.19. Neither arm avoids memorizing the outputs.
+  Conclusion: GRAD helps when the student has memorized what KD can teach from its few examples; the teacher's
+  routing is a richer per-example target that keeps supplying useful, KD-orthogonal signal. Poster figure:
+  `plot_poster.why_graph()` (fig_why).
 - Engineering: one 5090 host's GPU failed mid-run ("Failed to create GPU mapping"); the retry silently fell
   back to CPU (200 s/step). The run was finished on another machine from its step-550 checkpoint with the
   first machine's caches merged in (`g_merge.py`); new machines were seeded machine-to-machine from a running

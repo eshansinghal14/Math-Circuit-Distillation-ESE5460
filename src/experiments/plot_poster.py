@@ -286,29 +286,55 @@ def why_graph() -> None:
         n = min(len(h[key]) for h in hs)
         return [st.mean(fn(h[key][i]) for h in hs) for i in range(n)]
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.6, 5.3))
-    hs = runs[100]
-    for key, color, name in (("step_kl_gnorm", KD_C, "KD gradient"), ("step_graph_gnorm", GR_C, "graph gradient")):
-        y = smooth(mean_series(hs, key), 9)
-        a1.plot(range(1, len(y) + 1), y, color=color)
-        a1.text(len(y) + 8, y[-1], name, color=INK, va="center", fontsize=13)
-    a1.set_yscale("log")
-    a1.set_xlim(0, 760)
-    a1.set_xlabel("Training step")
-    a1.set_ylabel("Gradient norm (pre-clip)")
-    a1.set_title("100 prompts: KD’s gradient vanishes", loc="left", fontweight="bold")
-    shades = {100: "#8a3512", 300: "#c4501f", 1000: "#eb6834", 5000: "#f19a6a"}
+    kd_runs = {}
     for n in (100, 300, 1000, 5000):
-        if n not in runs:
-            continue
-        y = smooth(mean_series(runs[n], "step_grad_ratio", lambda r: r * r / (1 + r * r)), 25)
-        a2.plot(range(1, len(y) + 1), y, color=shades[n], label=f"{n:,}")
-    a2.legend(title="Training prompts", loc="lower right", frameon=False, fontsize=13, title_fontsize=13)
-    a2.set_ylim(0, 1.05)
-    a2.set_xlim(0, 620)
-    a2.set_xlabel("Training step")
-    a2.set_ylabel("Graph share of the update")
-    a2.set_title("The less data, the more the graph teaches", loc="left", fontweight="bold")
+        for s in (1, 2, 3):
+            k = f"toolcall_ctx2-kd-st600-s{s}"
+            h = ld(os.path.join(FULL if n == 5000 else os.path.join(LOW, f"toolcall_5090_n{n}"), k, f"{k}.json"))
+            if h:
+                kd_runs.setdefault(n, {})[s] = h
+
+    def window(h, lo, hi):
+        return st.mean(v for a, v in zip(h["accuracy_step"], h[UNSEEN]) if lo <= a <= hi)
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.6, 5.3))
+    # left: in the same GRAD runs, the KD loss collapses (outputs memorized), the routing loss only halves
+    hs = runs[100]
+    for key, color, name in (("step_kl_loss", KD_C, "KD loss (outputs)"),
+                             ("step_graph_loss", GR_C, "graph loss (routing)")):
+        y = mean_series(hs, key)
+        y0 = st.mean(y[:5])
+        y = smooth([v / y0 for v in y], 9)
+        a1.plot(range(1, len(y) + 1), y, color=color)
+        a1.text(len(y) + 10, y[-1], name, color=INK, va="center", fontsize=13)
+    a1.set_yscale("log")
+    a1.set_xlim(0, 900)
+    a1.set_xticks([0, 200, 400, 600])
+    a1.set_xlabel("Training step")
+    a1.set_ylabel("Training loss / its start")
+    a1.set_title("100 prompts: outputs get memorized,\nthe routing target does not", loc="left", fontweight="bold")
+    # right: GRAD's held-out lead over KD (same seed, same prompts) early and at the end of training
+    ns = [n for n in (100, 300, 1000, 5000) if n in runs and n in kd_runs]
+    for label, lo, hi, color in (("at step 100", 75, 125, "#f19a6a"), ("end of training", 300, 600, "#8a3512")):
+        means = []
+        for i, n in enumerate(ns):
+            leads = []
+            for h in runs[n]:
+                s = int(h.get("config", {}).get("seed", 0)) if isinstance(h.get("config"), dict) else 0
+                k = kd_runs[n].get(s) if s in kd_runs[n] else list(kd_runs[n].values())[len(leads) % len(kd_runs[n])]
+                leads.append(window(h, lo, hi) - window(k, lo, hi))
+            means.append(st.mean(leads))
+            a2.scatter([n] * len(leads), leads, color=color, s=14, alpha=0.6, zorder=4)
+        a2.plot(ns, means, color=color, marker="o", markersize=8, label=label, zorder=5)
+    a2.axhline(0, color=INK2, linewidth=1.2)
+    a2.set_xscale("log")
+    a2.set_xticks(ns)
+    a2.set_xticklabels([f"{n:,}" for n in ns])
+    a2.minorticks_off()
+    a2.set_xlabel("Training prompts (log scale)")
+    a2.set_ylabel("GRAD − KD (held-out)")
+    a2.set_title("An early lead at every size,\nkept only when data is scarce", loc="left", fontweight="bold")
+    a2.legend(loc="upper right", frameon=False)
     fig.tight_layout(w_pad=2.5)
     save(fig, "fig_why")
 
