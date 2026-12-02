@@ -463,6 +463,10 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   1200-step schedule (the 600-step runs level off at ~0.51 held-out while the graph loss is still falling,
   0.038 → 0.021), to see whether a longer schedule extracts more from the same examples.
 - Untested on tool calls: a λ sweep at n100 (1, 3, 8), 100+ neurons per node on mix3 / SVAMP.
+- Check later: `--graph-rows last` vs all rows. Every tool-call run so far scores only two rows of the supergraph
+  (into the output node and into the last token's node; `--graph-restrict-rows` skips attributing the rest), so
+  token-to-token routing such as Raj's → manager is never trained. All rows costs roughly 10× per step; worth
+  testing at low data (100 prompts), where the graph term helps.
 - 22_add paper: ANOVA graph seeds 2–3, scrambled ANOVA ×3, SFT under standard BOS as a second column,
   stretched-schedule KD at equal compute.
 - Write-up framing: what attribution-graph distillation transfers and when. The gradient gate is a cheap
