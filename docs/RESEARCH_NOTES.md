@@ -580,6 +580,15 @@ teacher only because its benchmarks are general instruction following. Optional 
 plain tool-call set (`generate_tool_dataset.py` without `--context`), which teaches format and tool choice
 but no lookups.
 
+**Decisions (Dec 4, user).**
+- Build graphs only at real decision tokens: the first tool-name token plus the first token of each value.
+  Later, rank tokens by teacher–student KL instead (item 17).
+- Remove the candidate pools (item 14). Two member rules to compare:
+  - a fixed number of neurons per layer at each token, binned by relative depth so 24- and 28-layer models
+    match;
+  - the smallest set covering a fixed share of the token's total influence, capped for memory.
+- Test every output-node option in item 13 against the current node.
+
 *Graph construction trials (Dec 4):*
 11. **Full supernode adjacency.** Compare every supernode row, not just the output-node and last-token
     rows, so token→token routing (Raj's → manager → Mei) is trained. Clean the edges as MCD does: square
@@ -641,6 +650,32 @@ but no lookups.
     - Check first, offline on cached graphs: compare rows built with m ∈ {10, 20, 50} targets against
       m = 100 by JSD. If the gap is well below the teacher–student JSD (~0.02–0.03), use the smaller m.
     - Use the same m for every row, so rows are equally reliable in the loss mean.
+20. **Faster edges.** Each target neuron currently costs its own forward and backward pass. The graph
+    batch runs one copy of the sequence per target, and the full gradient replays it. The 100 members of a
+    supernode share everything except the final read direction. Options, largest saving first:
+    - **(a) Supernode-level targets.** Signed edges are linear in the target, so the raw-signed row of
+      supernode T comes exactly from one backward pass of f_T = mean of its members' f_i. That is 1
+      backward per row instead of 100, and the full K×K adjacency then costs about K backwards, fewer than
+      today's 2 rows. The current |edge| aggregation normalises each member separately and is not linear.
+    - **(a′) Squared edges without cancellation (MCD's squaring).** Backward-pass k random-sign
+      combinations f_r = Σ r_i f_i, with r_i = ±1. Then E[(g_r · v_s)²] = Σ_i A_is² for every source at
+      once.
+      - Cost is k backwards per row, with k ≈ 4–8 for the student; the teacher can use many probes, since
+        it is cached once.
+      - Each edge estimate is unbiased; the normalised-row loss on top is slightly biased, so measure the
+        variance offline first.
+      - The arithmetic-era signed target looked like sign noise, which is why (a′) matters.
+    - **(b) One shared forward.** Replace the per-target copies with batched vector–Jacobian products
+      (`torch.autograd.grad(..., is_grads_batched=True)`, i.e. vmap). This is exact and saves the repeated
+      forward, roughly a third of the first-order cost. Check that it works with `create_graph` / replay
+      and the math attention kernel.
+    - **(c) A linearised replacement for attribution.** Freeze attention patterns and norms, and treat MLP
+      outputs as leaves (items 15–16). The backward pass then has no MLP Jacobians, and the edges are
+      direct effects.
+    
+    With (a) / (a′), cost no longer scales with supernode size. The 100-member cap and the 300-member
+    out-of-memory error came from per-member targets, so larger or threshold-sized supernodes become
+    affordable. Teacher graphs are computed once and cached, so the speedups matter mainly for the student.
 
 **Methods testbed: `toolcall_ctx2`.** It stays the dataset for the graph-method trials:
 - It is the only task with a confirmed, scrambled-controlled GRAD gain.
