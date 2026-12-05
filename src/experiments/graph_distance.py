@@ -20,27 +20,23 @@ the answer tokens that carry a choice: every token of the tool name and the firs
 value (after "name: "). The rest of a call is copied from the listed signature. "Right" is the normalised
 exact match of the whole greedy call (as eval_model grades it).
 
---node-labels (e.g. the mix3 factor categories "x1 tens" ... "result units"
-"carry1"): ANOVA supernodes instead of position supernodes, labelled from MLP
-input caches over the first --anova-prompts training problems (one per model).
+Each model's nodes are chosen on that model, against the teacher's logit targets
+and reference logits (as an unpinned student's are in training).
 
-Questions it answers (mix3, 2026-11-18):
-  - Does KD alone already bring the student's graph to the teacher's? Score
-    KD students at several points of training next to a KD + graph student.
-  - Does the graph encode what makes the teacher right? Score the same 8B
-    before its fine-tune (0.46 accuracy) against the fine-tuned one (1.00):
-    same architecture, neurons correspond one to one.
+Questions it answers:
+  - Does KD alone already bring the student's graph to the teacher's? Score KD
+    students at several points of training next to a KD + graph student
+    (tool calls: KD alone moved the graph loss 0.046 -> 0.031).
   - Floor: the teacher scored against itself.
 
-    cd src && python -u -m experiments.graph_distance --teacher <ft 8B> --dataset mix3 --n 200 \\
-        --model self=<ft 8B>:0.01 --model base8b=meta-llama/Meta-Llama-3-8B-Instruct:0.01 \\
-        --model raw1b=meta-llama/Llama-3.2-1B-Instruct:0.03 --model kd150=<ckpt>:0.03
+    cd src && python -u -m experiments.graph_distance --teacher <sft teacher> --dataset toolcall_ctx2_unseen \\
+        --decision-tokens --n 100 --model self=<sft teacher> \\
+        --model raw=Qwen/Qwen2.5-0.5B-Instruct --model kd600=<ckpt>
 """
 
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import gc
 import json
 import os
@@ -58,7 +54,6 @@ from training.utils import load_student, student_autocast  # noqa: E402
 import graph_loss.training as GT  # noqa: E402
 from training.graph_kd import answer_token_cuts, decision_token_cuts  # noqa: E402
 from graph_loss.hf_adapter import HFLlamaGraphAdapter  # noqa: E402
-from graph_loss.precompute_mlp_inputs import build_mlp_input_cache  # noqa: E402
 
 
 def auc(pos: list[float], neg: list[float]) -> float:
@@ -70,48 +65,35 @@ def auc(pos: list[float], neg: list[float]) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--teacher", required=True)
-    ap.add_argument("--dataset", default="mix3")
+    ap.add_argument("--dataset", default="toolcall_ctx2_unseen")
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--nodes-per-label", type=int, default=100)
-    ap.add_argument("--teacher-prop", type=float, default=0.01)
-    ap.add_argument("--model", action="append", required=True, help="label=path:student_prop; repeatable")
+    ap.add_argument("--model", action="append", required=True, help="label=path; repeatable")
     ap.add_argument("--tag", default="default")
     ap.add_argument("--answer-tokens", action="store_true",
                     help="one graph per answer token, KD loss over all answer tokens, correctness by greedy decoding")
     ap.add_argument("--decision-tokens", action="store_true",
                     help="tool calls: graphs and KD loss only at the tool-name and argument-value tokens")
-    ap.add_argument("--node-labels", nargs="+", default=None, help="ANOVA / factor supernode categories")
-    ap.add_argument("--graph-rows", default=None, help="default: last (position nodes), all (labelled nodes)")
-    ap.add_argument("--anova-prompts", type=int, default=3000, help="training problems in each MLP-input cache")
+    ap.add_argument("--graph-rows", choices=["all", "last"], default="last")
     args = ap.parse_args()
 
     set_bos_mode("on")
     dev = torch.device("cuda")
-    train, test = load_data(args.dataset)
+    _, test = load_data(args.dataset)
     every = sorted(test.items())
-    labelled = bool(args.node_labels)
-    rows = args.graph_rows or ("all" if labelled else "last")
-    cache_data = dict(list(train.items())[: args.anova_prompts])
-    cache_key = f"{args.dataset}_gd{args.anova_prompts}"
+    rows = args.graph_rows
     items = every[::max(1, len(every) // args.n)][: args.n]
     K = args.nodes_per_label
-    base = GT.GraphAuxConfig(
-        graph_dtype=torch.bfloat16, teacher_prop_neurons_per_layer=args.teacher_prop,
-        student_prop_neurons_per_layer=0.03, top_k_logits=0.95, temperature=1.0,
-        teacher_graph_batch_size=16, student_graph_batch_size=32, student_nodes_per_label=K,
-        teacher_nodes_per_label=K, graph_loss_type="jsd", graph_node_labels=args.node_labels,
-        token_path_rows="weighted", dataset_name=args.dataset, graph_rows=rows, graph_edge_topk=0,
-        neuron_selection="influence", supernode_type="position", position_bands=1,
-        restrict_target_rows=rows in ("last", "answer"))
+    cfg = GT.GraphAuxConfig(
+        graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=1.0, teacher_graph_batch_size=16,
+        student_graph_batch_size=32, nodes_per_label=K, graph_loss_type="jsd", dataset_name=args.dataset,
+        graph_rows=rows, restrict_target_rows=rows == "last")
 
     teacher, tok = load_model(args.teacher)
     teacher.eval()
     for p_ in teacher.parameters():
         p_.requires_grad_(False)
     t_ad = HFLlamaGraphAdapter(teacher, tok, dev)
-    if labelled:
-        base = dataclasses.replace(base, teacher_mlp_input_cache=build_mlp_input_cache(
-            t_ad, cache_key, args.teacher, data_dict=cache_data, batch_size=64))
     generate = args.answer_tokens or args.decision_tokens
     text_answers = dataset_answer_type(args.dataset) in ("text", "call")
 
@@ -133,7 +115,7 @@ def main() -> None:
     for (prompt, answer), (cut_p, cut_a, ks) in zip(items, cuts):
         ent = []
         for cp, ca in zip(cut_p, cut_a):
-            t_sg, logit_ids, dla = GT._compute_teacher_target(cp, ca, t_ad, base, dev)
+            t_sg, logit_ids, dla = GT._compute_teacher_target(cp, ca, t_ad, cfg, dev)
             ent.append(GT._teacher_target_entry(t_sg, logit_ids, dla, answer=ca))
         entries.append(ent)
         ids, first, _ = answer_input(prompt, answer)
@@ -142,23 +124,17 @@ def main() -> None:
     print(f"teacher targets for {len(entries)} problems ({sum(len(e) for e in entries)} graphs) "
           f"in {time.perf_counter() - t0:.0f}s", flush=True)
     del t_ad, teacher
-    base = dataclasses.replace(base, teacher_mlp_input_cache=None)
     gc.collect()
     torch.cuda.empty_cache()
 
     out = {"teacher": args.teacher, "dataset": args.dataset, "n": len(items), "answer_tokens": args.answer_tokens,
            "decision_tokens": args.decision_tokens, "graphs": sum(len(c[0]) for c in cuts),
-           "node_labels": args.node_labels, "graph_rows": rows, "models": {}}
+           "nodes_per_label": K, "graph_rows": rows, "models": {}}
     for spec in args.model:
-        label, rest = spec.split("=", 1)
-        path, prop = rest.rsplit(":", 1)
-        cfg = dataclasses.replace(base, student_prop_neurons_per_layer=float(prop))
+        label, path = spec.split("=", 1)
         model, _ = load_student(path, "bfloat16")
         model.train()
         ad = HFLlamaGraphAdapter(model, tok, dev)
-        if labelled:
-            cfg = dataclasses.replace(cfg, mlp_input_cache=build_mlp_input_cache(
-                ad, cache_key, path, data_dict=cache_data, batch_size=64))
         losses, hits, preds, kls = [], [], [], []
         t0 = time.perf_counter()
         for (prompt, answer), ent, (cut_p, cut_a, ks), tl in zip(items, entries, cuts, t_logp):
@@ -200,7 +176,7 @@ def main() -> None:
         right = [l for l, h in zip(losses, hits) if h]
         wrong = [l for l, h in zip(losses, hits) if not h]
         mean = lambda v: sum(v) / len(v) if v else float("nan")  # noqa: E731
-        rec = {"path": path, "student_prop": float(prop), "accuracy": mean([float(h) for h in hits]),
+        rec = {"path": path, "accuracy": mean([float(h) for h in hits]),
                "graph_loss": mean(losses), "graph_loss_right": mean(right), "graph_loss_wrong": mean(wrong),
                "auc_wrong": auc(wrong, right),
                "auc_wrong_kl": auc([k for k, h in zip(kls, hits) if not h], [k for k, h in zip(kls, hits) if h]),

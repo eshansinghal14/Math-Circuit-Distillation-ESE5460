@@ -797,7 +797,7 @@ def resume_training_state(model, optimizer, save_dir: str) -> Tuple[int, Dict[st
 
 # Fields that legitimately differ between the original launch and a resume.
 _RESUME_CONFIG_IGNORED = {
-    "anova_cache_device", "teacher_target_cache_dir",
+    "teacher_target_cache_dir",
     "resume", "device", "torch_version", "transformers_version", "bitsandbytes_version",
 }
 
@@ -980,19 +980,24 @@ SWEEP_PARAMS = (
     "temperature", "dtype", "bos_mode", "kl_tokens",
     # graph KD only; absent on the other trainers and skipped there
     "lambda_graph", "lambda_kl", "graph_loss_type", "nodes_per_label",
+    "top_k_logits", "supergraph_aggregation",
+    "kd_target", "graph_position", "graph_rows", "graph_edge_topk", "graph_position_bands",
+    "graph_stop_step", "graph_grad_cap", "graph_share_floor", "output_node_positions",
+)
+
+# Options removed with the candidate pool and the token-path loss (2026-12-05). They
+# still enter the run digest, as absent, so the runs of the trainers that never had
+# them (standard KD, SFT, CKA, BERT) keep the keys they were recorded under.
+_RETIRED_SWEEP_PARAMS = (
     "teacher_prop_neurons_per_layer", "student_prop_neurons_per_layer",
-    "top_k_logits", "supergraph_aggregation", "token_path_rows",
-    "token_path_top_tokens", "bos_embedding", "graph_grad_projection", "kd_bos_fraction",
-    "graph_warmup_steps", "kd_target", "graph_position", "graph_rows", "graph_edge_topk",
-    "graph_neuron_selection", "graph_supernode_type", "graph_position_bands",
-    "graph_stop_step", "graph_grad_cap", "graph_share_floor",
+    "token_path_rows", "token_path_top_tokens",
 )
 
 # Parameters added after runs were already keyed. At these values (or absent, on
 # a trainer without them) they are left out of the run digest, so every run
 # recorded before they existed keeps its key; any other value is in the digest.
-_SIGNATURE_OMIT_AT = {"bos_embedding": "train", "graph_grad_projection": "none", "kd_bos_fraction": 0.0, "graph_warmup_steps": 0, "kd_target": "soft", "graph_position": "prompt-end", "graph_rows": "all", "graph_edge_topk": 0,
-                      "graph_neuron_selection": "norm", "graph_supernode_type": "arg", "graph_position_bands": 1,
+_SIGNATURE_OMIT_AT = {"kd_target": "soft", "graph_position": "prompt-end", "graph_rows": "all", "graph_edge_topk": 0,
+                      "graph_position_bands": 1, "output_node_positions": "all",
                       "graph_stop_step": 0, "graph_grad_cap": 0.0, "graph_share_floor": 0.0,
                       "rep_format": "train"}
 
@@ -1041,7 +1046,7 @@ def _sweep_signature(args: argparse.Namespace, params: Sequence[str]) -> str:
     rate matched the earlier points and every one was skipped as already done.
     The digest disambiguates them without putting nineteen parameters in the name.
     """
-    vals = [(name, getattr(args, name, None)) for name in sorted(params)
+    vals = [(name, getattr(args, name, None)) for name in sorted(tuple(params) + _RETIRED_SWEEP_PARAMS)
             if not (name in _SIGNATURE_OMIT_AT
                     and getattr(args, name, None) in (None, _SIGNATURE_OMIT_AT[name]))]
     blob = json.dumps(vals, sort_keys=True, default=str)

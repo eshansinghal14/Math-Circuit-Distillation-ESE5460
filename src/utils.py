@@ -69,8 +69,7 @@ def extract_leading_int(text: str) -> Optional[int]:
 
 
 # CoT datasets (answer_type "cot" in meta.json, e.g. svamp_cot) end every
-# response with this sentence; the number in it is the graded answer and the
-# token the graph term attributes from (--graph-position final-answer).
+# response with this sentence; the number in it is the graded answer.
 FINAL_ANSWER_RE = re.compile(r"The answer is\s*(-?\d+)")
 
 
@@ -82,8 +81,7 @@ def extract_cot_answer(text: str) -> Optional[int]:
 
 # Equation-only datasets (answer_type "eq", e.g. svamp_eq): the response is
 # "<expression> = N" and nothing else. The graded answer is the number after the
-# first "=" of the continuation, which is also the token the graph term
-# attributes from: there it is the arithmetic, not a copy of an earlier N.
+# first "=" of the continuation.
 EQ_ANSWER_RE = re.compile(r"=\s*(-?\d+)")
 
 
@@ -91,20 +89,6 @@ def extract_eq_answer(text: str) -> Optional[int]:
     """The integer after the first "=" of a continuation, else None."""
     m = EQ_ANSWER_RE.search(text or "")
     return int(m.group(1)) if m else None
-
-
-def split_final_answer(response: str) -> Tuple[str, str]:
-    """``(prefix, number)``: the response text before the final answer number, and
-    the number. ``prefix`` keeps the space before the number, so in the Llama-3
-    tokenisation ``prompt + prefix`` ends exactly where the number's token starts.
-    A response without "The answer is N" is cut at its last "= N" (answer_type eq)."""
-    matches = list(FINAL_ANSWER_RE.finditer(response or ""))
-    if not matches:
-        matches = list(EQ_ANSWER_RE.finditer(response or ""))
-    if not matches:
-        raise ValueError(f"no 'The answer is N' or '= N' in response {response!r:.120}")
-    m = matches[-1]
-    return response[: m.start(1)], m.group(1)
 
 
 def extract_gsm8k_answer(text: str) -> Optional[str]:

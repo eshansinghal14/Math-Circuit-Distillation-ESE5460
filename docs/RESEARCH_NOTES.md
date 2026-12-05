@@ -1,8 +1,14 @@
 # Graph distillation: research notes
 
-State as of 2026-12-02. One file for everything we tried, what each run showed, and where the data is.
+State as of 2026-12-05. One file for everything we tried, what each run showed, and where the data is.
 Numbers are test accuracy unless marked otherwise. "seen / unseen" = in-distribution / held-out split.
 Every comparison is against a seed-matched knowledge-distillation (KD) run under the same protocol.
+
+**Code note (2026-12-05).** `src/` now holds only the current method: tool-call data, position supernodes
+plus an output node, members chosen from every MLP neuron. The code for everything earlier (§4.1–4.7 and
+the pool-based tool-call runs of §4.8–4.10) was deleted from the tree. Nothing is lost: the last commit
+with all of it is `fb94db6`, and any file comes back with `git show fb94db6:src/<path>` or
+`git checkout fb94db6 -- src/<path>` (§8). Flags named in §4 exist at that commit, not necessarily today.
 
 ---
 
@@ -46,31 +52,44 @@ The graph term is always added to KD, never used on its own as the method.
 
 ## 2. Method
 
-**Attribution graph.** For a prompt and a target position we attribute the model's output to MLP neurons
-(per-layer candidate pool: top `prop` of units by `norm` = |act|·‖w_out‖, `influence` = |act · w_out ·
-∂target/∂mlp_out|, or `contrast` = |(act − mean act) · grad|). Edges are linearised attributions between
-kept neurons, the input tokens and the output logits ("DLA" = direct logit attribution node). Code:
-`src/graph_loss/` (`attribution/`, `create_graph.py`, `graph.py`, `hf_adapter.py`).
+This section describes the code as it is now (2026-12-05). Earlier constructions are listed at the end.
+
+**Scoring every neuron.** For a prompt, the graph attributes the prediction at its last token. One forward
+and one backward pass score every MLP neuron at every position (`attribution/attribute.py:score_neurons`):
+- *influence* = |act · (w_out · ∂target/∂mlp_out)|. The target is the probability-weighted sum of the
+  salient logits (the fewest top logits reaching 0.95 mass, at most 10) minus the mean logit. For the
+  student, the tokens and their weights are the teacher's.
+- *output score* = −KL(Q ‖ softmax(act · w_out · W_U)) over the reference's top 100 tokens, Q being the
+  teacher's next-token distribution on them: how closely the neuron's own direct effect on the logits
+  matches what the teacher predicts. When the teacher is confident this is the neuron's direct push toward
+  the teacher's top token.
 
 **Supernodes.** Teacher and student share no neurons, so neurons are grouped into labelled supernodes that
-both models have. The adjacency is aggregated to supernode level and each row is normalised to shares.
-Constructions tried:
-- **arg / DLA (prompt-derived):** neurons whose input weights align with an operand token's embedding.
-  Out of the paper; not position-anchored, so on SVAMP most nodes are function words.
-- **ANOVA (paper):** neurons labelled by which arithmetic quantity explains their activation over a probe
-  grid ("arg1 range/units", "sum range/units", …). `src/graph_loss/anova_node_labels.py`.
-- **position:** one node per token position, members = its top-k neurons (`--graph-supernode-type position`,
-  `--nodes-per-label k`).
-- **factor:** digit-level variables of an expression (x tens/units, partial sums, carries), ANOVA-labelled
-  per prompt.
-- **swap graph (set aside):** nodes = whole residual states; edges = effect on the output of swapping a node
-  for its state on a number-changed twin prompt (interchange intervention), compared in logit space.
-  `src/training/swap_graph.py`.
+both models have (`graph.py:select_membership`):
+- one **position node** per token: the `--nodes-per-label` (100) neurons at that position, over all layers,
+  with the highest influence. `--graph-position-bands b` splits each position into b depth bands by relative
+  layer, each with its own 100;
+- one **output node** (label `dla`): the 100 neurons anywhere in the prompt with the highest output score.
 
-**Loss.** JSD (or rel-MSE) between the teacher's and student's normalised supernode rows, at chosen
-positions: `--graph-position` (prompt-end, final-answer, operator, answer-tokens, decision-tokens) and rows
-(`--graph-rows all|answer|last`, `--graph-restrict-rows` computes only scored rows). Teacher targets are
-cached per prompt on Drive (`precompute_teacher_targets.py`).
+There is no candidate pool. Until 2026-12-05 each layer first kept its top `prop` of (token, neuron) cells
+(teacher 1%, student 3%) and both kinds of node were filled from that pool. A position with few pooled
+neurons then got a short node: in the saved toolcall_ctx2 graphs 30% of the teacher's nodes and 11% of the
+student's had fewer than 100 members (mean 82 and 95, minimum 1), while the two scored nodes (output, last
+token) were always full. The output node could only hold pooled neurons. Nodes now always have 100 members
+and the same rule applies to both models. The new code equals the old code run with the pool set to every
+neuron (§6).
+
+**Edges and aggregation.** Only the chosen members are materialised (`create_graph.py`). An edge is the
+linearised attribution of a target member's pre-activation to a source member's write (and to each token
+embedding). Each member's |inbound| row is divided by its sum, and rows are aggregated to a K × K supernode
+adjacency (`--supergraph-aggregation normalised`; `raw-signed` keeps sign and relative strength).
+
+**Loss.** JSD (or `kld`, `mse*`, `rel-mse`) between the teacher's and student's supernode rows
+(`loss.py`), at `--graph-position` prompt-end, answer-tokens or decision-tokens (tool calls: the tool-name
+tokens and the first token of each argument value). `--graph-rows all|last`: `last` scores the output
+node's row and the last token's row, and `--graph-restrict-rows` attributes only those. Teacher targets are
+cached per prompt (`experiments/precompute_teacher_targets.py`; cache version 2 since the pool removal, so
+targets and pinned memberships built before 2026-12-05 are not reused).
 
 **Membership and gradient (key late changes).**
 - *Free membership* (default): student supernodes re-selected every step. The gradient reaches the weights
@@ -82,6 +101,23 @@ cached per prompt on Drive (`precompute_teacher_targets.py`).
 
 **Trainer.** `src/training/graph_kd.py` (KD + graph). Baselines: `standard_kd.py` (soft or `--kd-target
 argmax`), `sft.py`, `bert_kd.py` (TinyBERT), `cka_kd.py`.
+
+**Earlier constructions (code removed, in commit `fb94db6`).**
+- **Candidate pool:** per-layer top `prop` of cells by `norm` = |act|·‖w_out‖, `influence`, or `contrast` =
+  |(act − mean act) · grad|.
+- **arg / DLA (prompt-derived):** neurons whose input weights align with an operand token's embedding.
+  Out of the paper; not position-anchored, so on SVAMP most nodes are function words.
+- **ANOVA (paper):** neurons labelled by which arithmetic quantity explains their activation over a probe
+  grid ("arg1 range/units", "sum range/units", …). `src/graph_loss/anova_node_labels.py`.
+- **factor:** digit-level variables of an expression (x tens/units, partial sums, carries), ANOVA-labelled
+  per prompt.
+- **swap graph:** nodes = whole residual states; edges = effect on the output of swapping a node for its
+  state on a number-changed twin prompt (interchange intervention), compared in logit space.
+  `src/training/swap_graph.py`.
+- **Other removed options:** token-path and compare-tokens losses, token-embedding source columns, constant
+  node weighting, `--graph-position final-answer|operator`, `--graph-rows answer`, the BOS-embedding and
+  gradient-projection probes of §4.3, `--graph-warmup-steps` (a graph-only phase, which the rule "always
+  KD + graph" excludes), the arithmetic / SVAMP / context dataset generators, the paper's plot scripts.
 
 ---
 
@@ -454,6 +490,30 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
 - New flags: `--membership-refresh-every N`, `--lambda-graph-final L` (d5aabd2), `--keep-checkpoint-every K`
   (0d4c67f; resumable `checkpoint-step<N>` copies for branching variants), `--train-limit N` /
   `--train-subset-seed` (3eb084f).
+- **Pool removal and code cleanup (2026-12-05).** `src/` went from 79 Python files (30,750 lines) to 30
+  (10,807); `graph_kd.py` from 1,912 lines to 1,314 and `graph_loss/` from 10,606 to 2,425. What changed in the method: members
+  are chosen from every neuron (§2), so `--teacher-prop-neurons` / `--student-prop-neurons`,
+  `--graph-neuron-selection` and `--graph-supernode-type` no longer exist (a launch line that still passes
+  them stops with "unrecognized arguments"), and one `--nodes-per-label` serves both models. Checks, all on
+  tiny Qwen2-architecture models on the laptop CPU:
+  - New code against the old code run with the pool set to every neuron (`prop` 1.0): identical memberships;
+    teacher adjacency within 3e-8; graph loss within 1e-7 relative and gradient direction within 2e-13 of
+    cosine 1 for pinned replay / full / partial gradients, unpinned, scrambled, top-5 KLD, all rows and two
+    depth bands.
+  - The old and new `graph_kd.py` end to end with an fp32 teacher: KD and graph loss equal to four digits
+    over three optimizer steps. Resume reproduced the uninterrupted run's next step exactly.
+  - Not checked locally (no GPU): the bf16-autocast student path on CUDA (simulated with CPU autocast: loss
+    within 6e-4, gradient cosine ≥ 0.994 of fp32), and `dump_decision_graphs.py`, `graph_distance.py`,
+    `membership_check.py`, which need a GPU. Read step 1 of the first GPU run before trusting a long one.
+  
+  Three things were dropped that changed no number: logit rows were attributed for every graph and never
+  read by the loss; the student's supernode adjacency was aggregated twice per graph; a per-graph summary
+  forced host syncs. One thing changes numbers at rounding level only: the teacher's reference logits now
+  come from the forward its nodes are chosen on (one teacher forward less per prompt). With a bf16 teacher
+  they sit within one bf16 unit of the old ones, which on a near-flat tiny model moved a few boundary
+  neurons; before, the token set handed to the student could also differ from the one the teacher's own
+  nodes were scored on when logits tied at bf16 precision. Both now come from one selection.
+  Run keys of the other trainers (standard KD, SFT, CKA, TinyBERT) are unchanged.
 
 **Bookkeeping (from 2026-12-04, user rule).** Every result must trace to the code that made it.
 1. **Before any run:** if code changed, commit and push it first. The run records that commit.
@@ -492,7 +552,7 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
 6. Run keys were not identities; result files were overwritten by re-issued sweeps.
 7. A resumed λ 0.3 run loaded weights and optimizer state from different saves (now fingerprinted).
 8. `generate()` under gradient checkpointing in train mode decoded without context (e52fc6e).
-9. Stale student MLP cache for factor labels (`--student-mlp-cache-refresh`).
+9. Stale student MLP cache for factor labels (`--student-mlp-cache-refresh`; removed with the ANOVA code).
 10. Changing the eval frequency changes the training trajectory (KD-1200: 0.676 vs 0.660).
 
 ---
@@ -512,7 +572,15 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   token-to-token routing such as Raj's → manager is never trained. All rows costs roughly 10× per step; worth
   testing at low data (100 prompts), where the graph term helps.
 - 22_add paper: ANOVA graph seeds 2–3, scrambled ANOVA ×3, SFT under standard BOS as a second column,
-  stretched-schedule KD at equal compute.
+  stretched-schedule KD at equal compute. The ANOVA code is no longer in the tree; these need a checkout of
+  `fb94db6`.
+- Temperature also sets the graph target. `--temperature` is passed to the graph term, where the salient
+  logits and their weights are taken at τ. On the 433 saved toolcall_ctx2_unseen teacher cuts, τ = 1
+  attributes a single token in 423; at τ = 4 the top token is below 0.95 mass in all 433, so every graph
+  attributes the 10-token cap; at τ = 2 at least 45 attribute more than one (a lower bound, from the saved
+  top-256 logits). The tuned-τ GRAD runs (§7.1 baseline) therefore changed the graph target along with the
+  KD temperature, on separate teacher caches. Decide whether the graph should keep τ = 1 whatever KD uses
+  (a method change; not made).
 - Write-up framing: what attribution-graph distillation transfers and when. The gradient gate is a cheap
   pre-run check; the held-out tool-call gain (if it replicates) is the positive.
 
@@ -570,7 +638,9 @@ signal. The τ = 1 data-efficiency curve in §4.10 is therefore against a weak K
 4. **Periodic re-anchoring at low data** (`--membership-refresh-every 100` / `200`). MCD's periodic
    transcoder retraining was its largest ablation effect: without it, results fall below the base. Ours tied
    at full data (§4.9) and is untested at 100 prompts.
-5. **Graph warm-up** (`--graph-warmup-steps 100`; MCD ramps its loss in over 100 steps). This is low
+5. **Graph ramp** (MCD ramps its loss in over 100 steps). Ours is `--lambda-graph 0 --lambda-graph-final L`,
+   a linear ramp over the whole run. An earlier version of this item named `--graph-warmup-steps 100`; that
+   flag was a graph-only phase with no KD backward, the opposite of a ramp, and is removed. This is low
    priority: GRAD's lead appears earliest (steps 75–125), so a ramp may cost more than it gives.
 6. **Transcoder features as nodes** inside our position supernodes: the top 100 features per token instead
    of neurons. This needs transcoders at every layer of both models; MCD trains each in about one epoch, and
@@ -613,10 +683,12 @@ but no lookups.
 **Decisions (Dec 4, user).**
 - Build graphs only at real decision tokens: the first tool-name token plus the first token of each value.
   Later, rank tokens by teacher–student KL instead (item 17).
-- Remove the candidate pools (item 14). Two member rules to compare:
-  - a fixed number of neurons per layer at each token, binned by relative depth so 24- and 28-layer models
-    match;
-  - the smallest set covering a fixed share of the token's total influence, capped for memory.
+- Remove the candidate pools (item 14). **Done 2026-12-05:** a position node is the top 100 neurons at its
+  token over all layers, the output node the top 100 over all neurons. Two member rules still to compare
+  against that:
+  - a fixed number of neurons per depth band at each token, binned by relative depth so 24- and 28-layer
+    models match (exists: `--graph-position-bands b`, 100 per band);
+  - the smallest set covering a fixed share of the token's total influence, capped for memory (not built).
 - Test every output-node option in item 13 against the current node.
 
 *Graph construction trials (Dec 4):*
@@ -642,13 +714,14 @@ but no lookups.
     - (c) One logit node per teacher top token, or a contrast node logit(gold) − logit(strongest
       distractor). This shows which supernodes push toward Delhi rather than Dallas.
     - (d) No output node: the last-token row only.
-14. **Symmetric source pools.** The two sides are normalised over different source sets, so a member's
-    inbound shares are not comparable:
-    - the student's graph contains only its pinned members (forced locations);
-    - the teacher's graph contains its whole 1% pool, about 25× more sources per position.
-    
-    Variant: one-step selection on both sides. Take the top 100 per token directly from the influence
-    scores, with no pool, and build both graphs over members only. The teacher cache must then be rebuilt.
+14. **Symmetric member selection. Done 2026-12-05; the premise written here before was wrong.** This item
+    said the teacher's graph contained its whole 1% pool as sources, about 25× more per position than the
+    student's. It did not: both graphs always held supernode members only. The real asymmetry was node
+    size. Nodes were filled from the pools (teacher 1%, student 3%), so 30% of the teacher's nodes and 11%
+    of the student's were short of 100 members (§2), and a short source node carries less column mass for
+    a reason that has nothing to do with routing. Both sides now take the top 100 per token from every
+    neuron in one step, and every node has 100 members. Teacher targets and pinned memberships are rebuilt
+    (cache version 2).
 15. **Direct-effect edges.** Today an edge is a *total* effect: the gradient runs through attention
     patterns, norms and every intermediate MLP, so s→u→t is counted in both s→t and u→t.
     - Stop the first-order gradient through intermediate MLP blocks, so edges are direct effects as in
@@ -735,7 +808,7 @@ card or memory work.
 | Neurons per supernode | 100 | 300+ | 300 ran out of memory at student-graph batch 6 on 32 GB (Dec 2). Going 10 → 100 raised the captured effect from ~7% to ~29% |
 | Graphs per step | 4 decision tokens of ~125 in the batch (~3%) | More | 16 per step (seed 1) was not better: +0.038 / +0.045 vs +0.046 / +0.071, so this may not bind |
 | GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
-| Candidate pools | Teacher: top 1% of (token, neuron) per layer, also the source set of its graph. Student: top 3%, used once to pick its pinned members; its training graph holds only those members | One-step top 100 per token on both sides (§7.1 item 14) | Reason not recorded; the two sides are normalised over different source sets |
+| Member selection | Top 100 per token over all layers by influence; output node top 100 by direct logit match; chosen from every neuron on both sides (no pool since 2026-12-05) | Depth-banded or coverage-sized nodes (§7.1 Decisions); output-node variants (item 13) | Until Dec 5 nodes were filled from per-layer pools (teacher 1%, student 3%), which left 30% / 11% of nodes short of 100. Not a compute limit: scoring every neuron costs one forward and backward |
 | Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
 | Graph-setting screens | 1 seed | 3 | Cost |
 | Eval | 500 test prompts per split (±~0.015) | 1000 | Eval time |
@@ -752,8 +825,18 @@ Settings that save memory or time without changing results:
 
 ## 8. Where things are
 
-- **Code:** `src/training/` (trainers), `src/graph_loss/` (attribution graphs and loss),
-  `src/experiments/` (diagnostics and paper plots), `src/generate_*_dataset.py` (datasets).
+- **Code:** `src/training/` (trainers: `graph_kd.py` and the baselines), `src/graph_loss/` (attribution
+  graphs and loss), `src/experiments/` (diagnostics for the current method; see its README),
+  `src/generate_tool_dataset.py` (tool-call datasets).
+- **Removed code (2026-12-05).** The tree keeps only the current iteration, because old commits keep the
+  rest: delete what is not needed and fetch it from git when it is. The last commit with every earlier
+  construction, generator, diagnostic and plot script is **`fb94db6`**.
+  - Read a file: `git show fb94db6:src/graph_loss/anova_node_labels.py`.
+  - Bring one back: `git checkout fb94db6 -- src/<path>`.
+  - Reproduce an old run: check out the commit in its `code_commit` (runs before 2026-12-04 show
+    `pre-provenance`; use `fb94db6` or the commit dated just before the run).
+  - The dataset loader and graders for the older datasets (integer, CoT, equation answers) are still in
+    `src/utils.py`, so the baselines and evals still run on them.
 - **Run index (committed):** `results/index.jsonl`, one line per run with config, commit and headline
   numbers. Rebuild it with `src/experiments/build_run_index.py` (§6 Bookkeeping).
 - **Results on the laptop (not committed):**
@@ -767,4 +850,5 @@ Settings that save memory or time without changing results:
   directory has `<name>.json` (full history: per-step losses, gradient metrics, evals, config) and
   `training_curves.png`.
 - **Teacher target caches:** Drive `cache/`. **Datasets:** Drive `datasets/`.
-- **Paper:** `latex/graph_distillation/paper.tex` (22_add result).
+- **Paper:** `latex/graph_distillation/paper.tex` (22_add result; outdated, and its plot scripts are among
+  the removed code).

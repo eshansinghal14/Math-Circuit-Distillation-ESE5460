@@ -2,16 +2,16 @@
 
 For every listed model and every --n test prompt of a tool-call dataset, builds the supergraph at each decision token
 (tool-name tokens and the first token of each argument value; graph_kd's decision_token_cuts) exactly as graph_kd
-builds the teacher's target - position supernodes, influence selection, --nodes-per-label neurons per node, only the
-scored rows (output node, last token) attributed - with the model's own neuron pre-selection fraction, and records the
-model's greedy call and whether it is right (eval_model's normalised exact match). One file per model:
+builds the teacher's target - position supernodes and the output node, --nodes-per-label neurons per node chosen
+on that model, only the scored rows (output node, last token) attributed - and records the model's greedy call and
+whether it is right (eval_model's normalised exact match). One file per model:
     <out-dir>/<label>.pt = {"__meta__": {...,"calls": {prompt: {"pred", "right"}}, "cut_of": {cut: prompt}},
                             "entries": {cut prompt: entry}}
 so experiments/toolcall_routing_content.py reads it like a teacher cache, and the rows of two models can be compared
 cut by cut (same tokeniser, same labels).
 
     cd src && python -u -m experiments.dump_decision_graphs --dataset toolcall_ctx2_unseen --n 100 --out-dir <dir> \\
-        --model teacher=<sft teacher>:0.01 --model untrained=Qwen/Qwen2.5-0.5B-Instruct:0.03 --model kd=<ckpt>:0.03
+        --model teacher=<sft teacher> --model untrained=Qwen/Qwen2.5-0.5B-Instruct --model kd=<ckpt>
 """
 from __future__ import annotations
 
@@ -38,7 +38,8 @@ def main() -> None:
     ap.add_argument("--dataset", default="toolcall_ctx2_unseen")
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--nodes-per-label", type=int, default=100)
-    ap.add_argument("--model", action="append", required=True, help="label=path:prop_neurons; repeatable")
+    ap.add_argument("--model", action="append", required=True,
+                    help="label=path; repeatable. The label 'teacher' loads the model as graph_kd loads its teacher.")
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
 
@@ -49,16 +50,12 @@ def main() -> None:
     items = every[::max(1, len(every) // args.n)][: args.n]
     K = args.nodes_per_label
     os.makedirs(args.out_dir, exist_ok=True)
+    cfg = GT.GraphAuxConfig(
+        graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=1.0, teacher_graph_batch_size=16,
+        student_graph_batch_size=16, nodes_per_label=K, graph_loss_type="jsd", dataset_name=args.dataset,
+        graph_rows="last", restrict_target_rows=True)
     for spec in args.model:
-        label, rest = spec.split("=", 1)
-        path, prop = rest.rsplit(":", 1)
-        cfg = GT.GraphAuxConfig(
-            graph_dtype=torch.bfloat16, teacher_prop_neurons_per_layer=float(prop),
-            student_prop_neurons_per_layer=float(prop), top_k_logits=0.95, temperature=1.0,
-            teacher_graph_batch_size=16, student_graph_batch_size=16, student_nodes_per_label=K,
-            teacher_nodes_per_label=K, graph_loss_type="jsd", graph_node_labels=None, token_path_rows="weighted",
-            dataset_name=args.dataset, graph_rows="last", graph_edge_topk=0, neuron_selection="influence",
-            supernode_type="position", position_bands=1, restrict_target_rows=True)
+        label, path = spec.split("=", 1)
         if label == "teacher":
             model, tok = load_model(path)
         else:
@@ -87,7 +84,7 @@ def main() -> None:
                              "right": extract_text_answer(text) == normalize_answer_text(str(answer)),
                              "answer": str(answer)}
         acc = sum(c["right"] for c in calls.values()) / len(calls)
-        meta = {"model": path, "label": label, "prop": float(prop), "dataset": args.dataset, "n": len(items),
+        meta = {"model": path, "label": label, "nodes_per_label": K, "dataset": args.dataset, "n": len(items),
                 "accuracy": acc, "calls": calls, "cut_of": cut_of}
         out = os.path.join(args.out_dir, f"{label}.pt")
         torch.save({"__meta__": meta, "entries": entries}, out)
