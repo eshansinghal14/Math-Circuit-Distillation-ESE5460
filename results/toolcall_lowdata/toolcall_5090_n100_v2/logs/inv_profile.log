@@ -1,0 +1,138 @@
+8 cuts, tokens 51-103 (mean 72)
+
+=== row chunk 8: seconds per graph (mean over 8 cuts), peak 11.7 GB
+  TOTAL loss.backward (replay)                 1.672s   calls/graph   1.0
+  TOTAL build (forward side)                   0.626s   calls/graph   1.0
+  attribute_edges (first pass)                 0.562s   calls/graph   1.0
+  compute_neuron_rows[first pass]              0.561s   calls/graph  25.0
+  compute_neuron_rows[replay]                  0.557s   calls/graph  25.0
+  expanded forward                             0.529s   calls/graph  50.0
+  edge dot products                            0.063s   calls/graph  50.0
+  choose membership (cached in training)       0.046s   calls/graph   1.0
+  setup forward                                0.010s   calls/graph   1.0
+  aggregate to supernodes                      0.003s   calls/graph   1.0
+
+=== row chunk 16: seconds per graph (mean over 8 cuts), peak 15.5 GB
+  TOTAL loss.backward (replay)                 0.997s   calls/graph   1.0
+  TOTAL build (forward side)                   0.381s   calls/graph   1.0
+  compute_neuron_rows[replay]                  0.326s   calls/graph  13.0
+  attribute_edges (first pass)                 0.317s   calls/graph   1.0
+  compute_neuron_rows[first pass]              0.316s   calls/graph  13.0
+  expanded forward                             0.306s   calls/graph  26.0
+  choose membership (cached in training)       0.046s   calls/graph   1.0
+  edge dot products                            0.036s   calls/graph  26.0
+  setup forward                                0.010s   calls/graph   1.0
+  aggregate to supernodes                      0.003s   calls/graph   1.0
+
+=== row chunk 24: seconds per graph (mean over 8 cuts), peak 20.2 GB
+  TOTAL loss.backward (replay)                 0.863s   calls/graph   1.0
+  TOTAL build (forward side)                   0.349s   calls/graph   1.0
+  compute_neuron_rows[replay]                  0.279s   calls/graph   9.0
+  attribute_edges (first pass)                 0.270s   calls/graph   1.0
+  compute_neuron_rows[first pass]              0.269s   calls/graph   9.0
+  expanded forward                             0.265s   calls/graph  18.0
+  choose membership (cached in training)       0.046s   calls/graph   1.0
+  edge dot products                            0.028s   calls/graph  18.0
+  setup forward                                0.010s   calls/graph   1.0
+  aggregate to supernodes                      0.003s   calls/graph   1.0
+=== first pass only (no replay), row chunk 16: attribute_edges 0.264s per graph, of which expanded forward 0.124s; peak 10.3 GB
+=== first pass only (no replay), row chunk 64: attribute_edges 0.208s per graph, of which expanded forward 0.095s; peak 17.1 GB
+[W1205 20:28:09.499735037 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 6946816, total: 33766572032).
+[W1205 20:28:09.586438115 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 17432576, total: 33766572032).
+[W1205 20:28:09.588087147 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 17432576, total: 33766572032).
+Traceback (most recent call last):
+  File "/content/graph_profile.py", line 200, in <module>
+    main()
+  File "/content/graph_profile.py", line 151, in main
+    one(i, cfg(batch, full=False))
+  File "/content/graph_profile.py", line 119, in one
+    loss, _ = GT.compute_prompt_graph_loss(prompt=p, student_adapter=s_ad, config=c, teacher_supergraph=sg,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/training.py", line 591, in compute_prompt_graph_loss
+    result = create_graph(
+             ^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/create_graph.py", line 151, in create_graph
+    graph = attribute_edges(ctx, batch_size=batch_size, create_graph=build_create_graph,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/graph_profile.py", line 36, in wrap
+    return fn(*a, **k)
+           ^^^^^^^^^^^
+  File "/content/graph_profile.py", line 99, in attr_with_mask
+    graph = orig_attr(*a, **k)
+            ^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py", line 383, in attribute_edges
+    chunks.append(ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/graph_profile.py", line 36, in wrap
+    return fn(*a, **k)
+           ^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py", line 170, in compute_neuron_rows
+    mlp_inputs, mlp_outputs, embed = self._expanded_forward(
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/graph_profile.py", line 36, in wrap
+    return fn(*a, **k)
+           ^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py", line 109, in _expanded_forward
+    adapter.model(
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 444, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 380, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 288, in forward
+    hidden_states = self.mlp(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1889, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1837, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 46, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 36.00 MiB. GPU 0 has a total capacity of 31.45 GiB of which 36.62 MiB is free. Including non-PyTorch memory, this process has 31.36 GiB memory in use. Of the allocated memory 30.31 GiB is allocated by PyTorch, and 424.79 MiB is reserved by PyTorch but unallocated.
+PROFILE rc=1

@@ -1,1 +1,84 @@
 40 problems, 120 cuts (part A); 31 cuts with every row (part B); tau 2, 100 members per node
+  A: 20/120 cuts, 42s
+  A: 40/120 cuts, 73s
+  A: 60/120 cuts, 106s
+  A: 80/120 cuts, 142s
+  A: 100/120 cuts, 172s
+  A: 120/120 cuts, 207s
+
+A. output-node and last-token rows: top m members as targets, against all 100  (120 cuts)
+model         m  row shift  T-S loss  at full  pearson  spearman
+teacher       5     0.0511
+teacher      10     0.0310
+teacher      20     0.0148
+teacher      50     0.0037
+teacher     100     0.0000
+untrained     5     0.0476    0.1178   0.0392     0.19      0.22
+untrained    10     0.0267    0.0861   0.0392     0.36      0.32
+untrained    20     0.0124    0.0624   0.0392     0.55      0.50
+untrained    50     0.0032    0.0464   0.0392     0.88      0.86
+untrained   100     0.0000    0.0392   0.0392     1.00      1.00
+kd            5     0.0509    0.0993   0.0259     0.10      0.17
+kd           10     0.0289    0.0741   0.0259     0.24      0.30
+kd           20     0.0137    0.0498   0.0259     0.49      0.51
+kd           50     0.0033    0.0328   0.0259     0.83      0.83
+kd          100     0.0000    0.0259   0.0259     1.00      1.00
+grad          5     0.0475    0.0921   0.0182     0.26      0.36
+grad         10     0.0265    0.0634   0.0182     0.31      0.38
+grad         20     0.0125    0.0403   0.0182     0.48      0.50
+grad         50     0.0031    0.0244   0.0182     0.80      0.80
+grad        100     0.0000    0.0182   0.0182     1.00      1.00
+mean T-S loss by model at each m (is the order of the models kept?)
+  m=5    untrained 0.1178  kd 0.0993  grad 0.0921
+  m=10   untrained 0.0861  kd 0.0741  grad 0.0634
+  m=20   untrained 0.0624  kd 0.0498  grad 0.0403
+  m=50   untrained 0.0464  kd 0.0328  grad 0.0244
+  m=100  untrained 0.0392  kd 0.0259  grad 0.0182
+  B: 5/31 cuts, 49s
+[W1205 20:02:35.142429371 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 4849664, total: 33766572032).
+[W1205 20:02:35.161201374 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 17432576, total: 33766572032).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/Math-Circuit-Distillation-ESE5460/src/experiments/row_targets_check.py", line 271, in <module>
+    main()
+  File "/content/Math-Circuit-Distillation-ESE5460/src/experiments/row_targets_check.py", line 211, in main
+    s_res = build(label, cp, "all", M, logit_ids, dla, timer=f"all rows, {M} targets")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/experiments/row_targets_check.py", line 119, in build
+    res = create_graph(
+          ^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/create_graph.py", line 151, in create_graph
+    graph = attribute_edges(ctx, batch_size=batch_size, create_graph=build_create_graph,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py", line 383, in attribute_edges
+    chunks.append(ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py", line 170, in compute_neuron_rows
+    mlp_inputs, mlp_outputs, embed = self._expanded_forward(
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py", line 109, in _expanded_forward
+    adapter.model(
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 456, in forward
+    logits = self.lm_head(hidden_states)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.02 GiB. GPU 0 has a total capacity of 31.45 GiB of which 776.62 MiB is free. Including non-PyTorch memory, this process has 30.63 GiB memory in use. Of the allocated memory 29.70 GiB is allocated by PyTorch, and 305.94 MiB is reserved by PyTorch but unallocated.
+RTCHECK_DONE rc=1 20:02:36

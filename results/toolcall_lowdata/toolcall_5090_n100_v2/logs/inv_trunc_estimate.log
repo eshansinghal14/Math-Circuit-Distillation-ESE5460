@@ -1,0 +1,24 @@
+
+untrained: 58 cuts, 24 layers, unembedding = 9.1 layers of work
+  target layer quantiles 10/25/50/75/90%: 7, 16, 22, 23, 23 | mean position / prompt length 0.74 | targets at the last position 51%
+  scored rows (200 targets), chunk 16: forward work 54% of today's, backward 74%, both (backward counted twice) 66%
+  scored rows (200 targets), chunk 32: forward work 60% of today's, backward 83%, both (backward counted twice) 74%
+  scored rows (200 targets), chunk 64: forward work 67% of today's, backward 92%, both (backward counted twice) 82%
+  every node's members as targets, chunk 16: forward 13%, backward 17%, both 15%
+  every node's members as targets, chunk 64: forward 16%, backward 20%, both 18%
+
+grad: 58 cuts, 24 layers, unembedding = 9.1 layers of work
+  target layer quantiles 10/25/50/75/90%: 13, 17, 22, 23, 23 | mean position / prompt length 0.75 | targets at the last position 51%
+  scored rows (200 targets), chunk 16: forward work 58% of today's, backward 79%, both (backward counted twice) 70%
+  scored rows (200 targets), chunk 32: forward work 63% of today's, backward 87%, both (backward counted twice) 77%
+  scored rows (200 targets), chunk 64: forward work 68% of today's, backward 94%, both (backward counted twice) 83%
+  every node's members as targets, chunk 16: forward 15%, backward 19%, both 17%
+  every node's members as targets, chunk 64: forward 17%, backward 22%, both 20%
+
+teacher: 58 cuts, 28 layers, unembedding = 5.0 layers of work
+  target layer quantiles 10/25/50/75/90%: 18, 21, 25, 27, 27 | mean position / prompt length 0.74 | targets at the last position 51%
+  scored rows (200 targets), chunk 16: forward work 69% of today's, backward 81%, both (backward counted twice) 77%
+  scored rows (200 targets), chunk 32: forward work 74% of today's, backward 87%, both (backward counted twice) 82%
+  scored rows (200 targets), chunk 64: forward work 80% of today's, backward 94%, both (backward counted twice) 89%
+  every node's members as targets, chunk 16: forward 19%, backward 21%, both 20%
+  every node's members as targets, chunk 64: forward 22%, backward 25%, both 24%

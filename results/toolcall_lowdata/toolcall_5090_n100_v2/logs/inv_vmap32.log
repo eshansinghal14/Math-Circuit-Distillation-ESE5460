@@ -1,0 +1,67 @@
+last cut 1: done
+last cut 2: done
+last cut 3: done
+
+=== student, 2 scored rows: 3 graphs, 199 targets each
+  expanded 16                                     0.4239s  (min 0.3860, max 0.4940)
+  expanded 8                                      0.5526s  (min 0.5189, max 0.6123)
+  diff expanded 8 vs expanded 16                  0.0000  (min 0.0000, max 0.0000)
+  shared 16                                       0.2722s  (min 0.2524, max 0.3050)
+  diff 16                                         0.0000  (min 0.0000, max 0.0000)
+  shared 32                                       0.2540s  (min 0.2292, max 0.2958)
+  diff 32                                         0.0000  (min 0.0000, max 0.0000)
+  shared 64                                       0.2714s  (min 0.2433, max 0.3192)
+  diff 64                                         0.0000  (min 0.0000, max 0.0000)
+  shared 100                                      0.2869s  (min 0.2538, max 0.3365)
+  diff 100                                        0.0000  (min 0.0000, max 0.0000)
+  replay16 expanded                               0.1466s  (min 0.1295, max 0.1691)
+  replay16 shared                                 0.1148s  (min 0.1090, max 0.1257)
+  replay16 cos                                    1.0000  (min 1.0000, max 1.0000)
+  replay16 cos expanded vs expanded(chunk 8)      1.0000  (min 1.0000, max 1.0000)
+
+=== teacher, 2 scored rows: 3 graphs, 197 targets each
+  expanded 16                                     0.5007s  (min 0.4100, max 0.5878)
+  expanded 8                                      0.6133s  (min 0.5207, max 0.7056)
+  diff expanded 8 vs expanded 16                  0.0772  (min 0.0680, max 0.0904)
+  shared 16                                       0.5029s  (min 0.2868, max 0.8359)
+  diff 16                                         0.1127  (min 0.0898, max 0.1334)
+  shared 32                                       0.3016s  (min 0.2614, max 0.3653)
+  diff 32                                         0.1125  (min 0.0895, max 0.1333)
+  shared 64                                       0.3164s  (min 0.2734, max 0.3811)
+  diff 64                                         0.1126  (min 0.0895, max 0.1333)
+  shared 100                                      0.3393s  (min 0.2757, max 0.4125)
+  diff 100                                        0.1126  (min 0.0897, max 0.1332)
+
+dtype float32. 'expanded N' = a forward copy per target, chunks of N (today, truncated); 'shared N' = one forward, batched backward in chunks of N; diff = sum|shared - expanded| / sum|expanded|
+
+=== student, 2 scored rows: 3 graphs, 199 targets each
+  expanded 16                                     0.4239s  (min 0.3860, max 0.4940)
+  expanded 8                                      0.5526s  (min 0.5189, max 0.6123)
+  diff expanded 8 vs expanded 16                  0.0000  (min 0.0000, max 0.0000)
+  shared 16                                       0.2722s  (min 0.2524, max 0.3050)
+  diff 16                                         0.0000  (min 0.0000, max 0.0000)
+  shared 32                                       0.2540s  (min 0.2292, max 0.2958)
+  diff 32                                         0.0000  (min 0.0000, max 0.0000)
+  shared 64                                       0.2714s  (min 0.2433, max 0.3192)
+  diff 64                                         0.0000  (min 0.0000, max 0.0000)
+  shared 100                                      0.2869s  (min 0.2538, max 0.3365)
+  diff 100                                        0.0000  (min 0.0000, max 0.0000)
+  replay16 expanded                               0.1466s  (min 0.1295, max 0.1691)
+  replay16 shared                                 0.1148s  (min 0.1090, max 0.1257)
+  replay16 cos                                    1.0000  (min 1.0000, max 1.0000)
+  replay16 cos expanded vs expanded(chunk 8)      1.0000  (min 1.0000, max 1.0000)
+
+=== teacher, 2 scored rows: 3 graphs, 197 targets each
+  expanded 16                                     0.5007s  (min 0.4100, max 0.5878)
+  expanded 8                                      0.6133s  (min 0.5207, max 0.7056)
+  diff expanded 8 vs expanded 16                  0.0772  (min 0.0680, max 0.0904)
+  shared 16                                       0.5029s  (min 0.2868, max 0.8359)
+  diff 16                                         0.1127  (min 0.0898, max 0.1334)
+  shared 32                                       0.3016s  (min 0.2614, max 0.3653)
+  diff 32                                         0.1125  (min 0.0895, max 0.1333)
+  shared 64                                       0.3164s  (min 0.2734, max 0.3811)
+  diff 64                                         0.1126  (min 0.0895, max 0.1333)
+  shared 100                                      0.3393s  (min 0.2757, max 0.4125)
+  diff 100                                        0.1126  (min 0.0897, max 0.1332)
+VMAP_CHECK_DONE
+VMAP32 rc=0

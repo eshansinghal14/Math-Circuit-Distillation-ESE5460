@@ -1,0 +1,91 @@
+
+=== smoke-allrows  20:02:36
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/d8f6b27bdd853d21-mecbe62844a.pt (0 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/d8f6b27bdd853d21.pt (0 prompts cached)
+Student: bfloat16 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | top 10 members of a node as row targets | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 2.4% | norm gains changed: 0.1%
+  step 1 | WARN: most parameter entries did not change on the first step. The update is being rounded away: the student is not in fp32, or the lr is far below the weight precision. Nothing downstream of this is trustworthy.
+  step 1 | KL=12.7105 | Graph=0.0322 | |g_KL|=408.2440 | |g_graph|=0.7154 | ratio=0.0018 | cos=+0.0614 | signflip=0.001 | clip=408.000 | dtheta=2.774e-04 | graph 33s (teacher 13s, student 19s, cache hits 0/4) | mem peak 22.5G resident 6.6G
+  step 2 | KL=12.4378 | Graph=0.0372 | |g_KL|=382.0111 | |g_graph|=0.8622 | ratio=0.0023 | cos=+0.0228 | signflip=0.001 | clip=382.000 | dtheta=6.265e-04 | graph 28s (teacher 11s, student 16s, cache hits 0/4) | mem peak 22.0G resident 6.6G
+  step 3 | KL=12.5404 | Graph=0.0291 | |g_KL|=344.7046 | |g_graph|=1.0773 | ratio=0.0031 | cos=+0.0406 | signflip=0.001 | clip=344.000 | dtheta=8.098e-04 | graph 22s (teacher 9s, student 13s, cache hits 0/4) | mem peak 21.8G resident 6.6G
+  step 4 | KL=12.8351 | Graph=0.0373 | |g_KL|=399.3951 | |g_graph|=1.0504 | ratio=0.0026 | cos=+0.0107 | signflip=0.001 | clip=400.000 | dtheta=1.315e-03 | graph 40s (teacher 16s, student 24s, cache hits 0/4) | mem peak 29.4G resident 6.6G
+  [eval] step 4/4 | Acc=0.0020 | toolcall_ctx2_unseen=0.0000
+--save-every-n-steps is 0; not writing the trained model
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-allrows-st4-s1
+=== rc=0  20:04:54
+
+=== smoke-allcuts  20:04:54
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/aa680b6a6dec5d33-mecbe62844a.pt (0 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/aa680b6a6dec5d33.pt (0 prompts cached)
+Student: bfloat16 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph rows: last (only those rows attributed) | top 10 members of a node as row targets | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 2.4% | norm gains changed: 0.1%
+  step 1 | WARN: most parameter entries did not change on the first step. The update is being rounded away: the student is not in fp32, or the lr is far below the weight precision. Nothing downstream of this is trustworthy.
+  step 1 | KL=12.7105 | Graph=0.0790 | |g_KL|=408.2440 | |g_graph|=14.9405 | ratio=0.0366 | cos=+0.1663 | signflip=0.002 | clip=412.000 | dtheta=2.775e-04 | graph 42s (teacher 17s, student 25s, cache hits 0/89) | mem peak 24.0G resident 6.6G
+  step 2 | KL=12.4145 | Graph=0.0802 | |g_KL|=379.1549 | |g_graph|=10.1760 | ratio=0.0268 | cos=+0.0039 | signflip=0.002 | clip=380.000 | dtheta=6.264e-04 | graph 44s (teacher 17s, student 27s, cache hits 0/91) | mem peak 22.8G resident 6.6G
+  step 3 | KL=12.5281 | Graph=0.0851 | |g_KL|=342.4859 | |g_graph|=12.4028 | ratio=0.0362 | cos=+0.0547 | signflip=0.002 | clip=344.000 | dtheta=8.104e-04 | graph 46s (teacher 19s, student 27s, cache hits 0/92) | mem peak 25.4G resident 6.6G
+  step 4 | KL=12.8209 | Graph=0.1011 | |g_KL|=399.1970 | |g_graph|=29.9124 | ratio=0.0749 | cos=-0.0403 | signflip=0.004 | clip=400.000 | dtheta=1.317e-03 | graph 6s (teacher 3s, student 4s, cache hits 0/12) | mem peak 25.1G resident 6.6G
+  [eval] step 4/4 | Acc=0.0020 | toolcall_ctx2_unseen=0.0000
+--save-every-n-steps is 0; not writing the trained model
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-allcuts-st4-s1
+=== rc=0  20:07:30
+
+=== smoke-m10  20:07:30
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/aa680b6a6dec5d33-mecbe62844a.pt (284 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/aa680b6a6dec5d33.pt (284 prompts cached)
+Student: bfloat16 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph rows: last (only those rows attributed) | top 10 members of a node as row targets | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 2.4% | norm gains changed: 0.1%
+  step 1 | WARN: most parameter entries did not change on the first step. The update is being rounded away: the student is not in fp32, or the lr is far below the weight precision. Nothing downstream of this is trustworthy.
+  step 1 | KL=12.7105 | Graph=0.0694 | |g_KL|=408.2440 | |g_graph|=31.1692 | ratio=0.0763 | cos=+0.3486 | signflip=0.006 | clip=420.000 | dtheta=2.775e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.1G resident 6.6G
+  step 2 | KL=12.4246 | Graph=0.0872 | |g_KL|=393.1819 | |g_graph|=27.2014 | ratio=0.0692 | cos=+0.1246 | signflip=0.005 | clip=398.000 | dtheta=6.257e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.7G resident 6.6G
+  step 3 | KL=12.5658 | Graph=0.0929 | |g_KL|=346.8777 | |g_graph|=33.0589 | ratio=0.0953 | cos=+0.1763 | signflip=0.007 | clip=354.000 | dtheta=8.097e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.8G resident 6.6G
+  step 4 | KL=12.7950 | Graph=0.0719 | |g_KL|=402.6089 | |g_graph|=32.3289 | ratio=0.0803 | cos=+0.0491 | signflip=0.004 | clip=406.000 | dtheta=1.317e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.6G resident 6.6G
+  [eval] step 4/4 | Acc=0.0020 | toolcall_ctx2_unseen=0.0000
+--save-every-n-steps is 0; not writing the trained model
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-m10-st4-s1
+=== rc=0  20:07:50
+SMOKE_DONE

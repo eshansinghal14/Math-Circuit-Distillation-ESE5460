@@ -1,0 +1,12 @@
+20 problems, 58 cuts
+  10/58 cuts, 16s
+  20/58 cuts, 34s
+  30/58 cuts, 51s
+  40/58 cuts, 68s
+  50/58 cuts, 85s
+wrote teacher 58
+wrote untrained 58
+wrote kd 58
+wrote grad 58
+DUMP_DONE
+DUMP rc=0

@@ -1,0 +1,26 @@
+=== teacher target (2 scored rows), bf16
+  seconds per graph: old 1.193, new 0.439
+  same member neurons: True | largest change of a row share: mean 1.4e-02, max 4.7e-02
+
+=== float32 student, old vs new path (2 scored rows, every row replayed)
+  cut 1: loss 0.02978913 vs 0.02978919 (diff 5.8e-08) | gradient cos 1.0000000, |diff|/|g| 9.7e-05
+  cut 2: loss 0.05314829 vs 0.05314826 (diff 2.6e-08) | gradient cos 1.0000000, |diff|/|g| 4.3e-05
+  cut 3: loss 0.05227409 vs 0.05227415 (diff 5.6e-08) | gradient cos 1.0000000, |diff|/|g| 7.8e-05
+  cut 4: loss 0.03320608 vs 0.03320607 (diff 7.5e-09) | gradient cos 1.0000000, |diff|/|g| 6.8e-05
+
+=== bf16 student: seconds per graph (2 scored rows x 100 targets; mean over cuts), peak memory, loss
+  OLD, every row replayed                   1.365s  peak  15.5 GB  mean loss 0.04068
+  NEW, every row replayed                   1.177s  peak  15.5 GB  mean loss 0.04091
+  NEW, 64 rows replayed                     0.565s  peak  15.5 GB  mean loss 0.04091
+  NEW, 32 rows replayed                     0.405s  peak  15.5 GB  mean loss 0.04091
+  NEW, 16 rows replayed                     0.327s  peak  14.6 GB  mean loss 0.04091
+  NEW, 16 rows replayed, replay chunk 32    0.344s  peak  14.6 GB  mean loss 0.04091
+  NEW, 8 rows replayed                      0.319s  peak   9.9 GB  mean loss 0.04091
+
+=== every supernode's row (--graph-rows all), NEW path
+  teacher target:   4.48s per graph (58 rows), peak   6.3 GB
+  student, 64 rows replayed                  2.73s per graph  peak  14.3 GB  loss 0.02600, 0.02494, 0.02291
+  student, 128 rows replayed                 2.82s per graph  peak  15.5 GB  loss 0.02600, 0.02494, 0.02291
+  student, 256 rows replayed                 3.17s per graph  peak  15.5 GB  loss 0.02600, 0.02494, 0.02291
+FINAL_CHECK_DONE
+FINAL rc=0

@@ -25,3 +25,15 @@
 2026-12-05T19:46:36Z START bash /content/fresh_eval.sh
 2026-12-05T19:53:31Z END rc=0 bash /content/fresh_eval.sh
 2026-12-05T19:57:51Z START bash /content/rtcheck.sh
+2026-12-05T20:02:36Z END rc=0 bash /content/rtcheck.sh
+2026-12-05T20:02:36Z START bash /content/smoke.sh
+2026-12-05T20:07:50Z END rc=0 bash /content/smoke.sh
+2026-12-05T20:09:10Z START bash /content/clean.sh
+2026-12-05T20:09:10Z END rc=0 bash /content/clean.sh
+2026-12-05T20:09:10Z START bash /content/kg.sh grad-choice-m10 1 2 600 --graph-row-targets 10
+2026-12-05T20:27:03Z END rc=0 bash /content/kg.sh grad-choice-m10 1 2 600 --graph-row-targets 10
+2026-12-05T20:27:03Z START bash /content/hold.sh
+2026-12-05T21:18:29Z END rc=0 bash /content/hold.sh
+2026-12-05T21:18:29Z START bash /content/clean.sh
+2026-12-05T21:18:29Z END rc=0 bash /content/clean.sh
+2026-12-05T21:18:29Z START bash /content/kg.sh grad-choice-allcuts-r16 1 2 600 --graph-replay-rows 16 --n-graph-prompts 100000

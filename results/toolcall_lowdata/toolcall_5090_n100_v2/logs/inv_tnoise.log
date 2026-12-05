@@ -1,0 +1,9 @@
+bf16 a: 12 targets
+bf16 b: 12 targets
+fp32: 12 targets
+  bf16 a vs bf16 b: row JSD mean 0.00000 (max 0.00000)
+  bf16 a vs fp32: row JSD mean 0.00155 (max 0.00531)
+  bf16 b vs fp32: row JSD mean 0.00155 (max 0.00531)
+for scale: teacher-student loss is 0.039 untrained, 0.026 after KD, 0.019 after GRAD
+TEACHER_NOISE_DONE
+TNOISE rc=0

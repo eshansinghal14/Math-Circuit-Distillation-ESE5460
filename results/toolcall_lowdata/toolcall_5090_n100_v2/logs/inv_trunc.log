@@ -1,0 +1,56 @@
+=== float32 student: truncation on vs off (2 scored rows, full replay)
+  cut 1: loss 0.02995850 vs 0.02995848 (diff 1.9e-08) | gradient cos 1.0000000, |diff|/|g| 7.8e-05
+  cut 2: loss 0.05261739 vs 0.05261745 (diff 6.0e-08) | gradient cos 0.9999999, |diff|/|g| 2.8e-05
+  cut 3: loss 0.04621315 vs 0.04621309 (diff 6.0e-08) | gradient cos 0.9999999, |diff|/|g| 7.1e-05
+
+=== bf16 student: truncation on vs off, and the same setting run twice (rounding floor)
+  cut 1: loss off 0.03106 on 0.03149 (diff 4.3e-04; off at another chunk size 1.8e-03) | gradient cos on/off 0.9084 (off at another chunk size 0.7379)
+  cut 2: loss off 0.05342 on 0.05396 (diff 5.3e-04; off at another chunk size 5.5e-04) | gradient cos on/off 0.9843 (off at another chunk size 0.9955)
+  cut 3: loss off 0.04832 on 0.04859 (diff 2.7e-04; off at another chunk size 1.0e-03) | gradient cos on/off 0.6894 (off at another chunk size 0.5653)
+  cut 4: loss off 0.03370 on 0.03396 (diff 2.6e-04; off at another chunk size 2.6e-04) | gradient cos on/off 0.9701 (off at another chunk size 0.8967)
+
+=== bf16: sampled replay (uniform, truncated) against the full gradient
+    8 rows: cos mean 0.529 (min 0.043, max 0.814)
+   16 rows: cos mean 0.629 (min 0.215, max 0.924)
+   32 rows: cos mean 0.696 (min 0.384, max 0.939)
+   64 rows: cos mean 0.742 (min 0.217, max 0.964)
+
+=== seconds per student graph (2 scored rows x 100 targets; mean over cuts) and peak memory
+  today: untruncated, all rows replayed         1.376s  peak  16.4 GB
+  truncated, all rows replayed                  1.284s  peak  15.5 GB
+  truncated, 64 rows replayed                   0.655s  peak  15.5 GB
+  truncated, 32 rows replayed                   0.524s  peak  15.5 GB
+  truncated, 16 rows replayed                   0.426s  peak  15.5 GB
+  truncated, 16 rows replayed, chunk 32         0.377s  peak  15.5 GB
+  truncated, no gradient (first pass only)      0.327s  peak   9.8 GB
+
+=== every supernode's row (--graph-rows all)
+  teacher target, truncation off:  21.67s per graph
+  teacher target, truncation on :   9.40s per graph
+  teacher supergraph comparison skipped: SuperGraph: new(): invalid data type 'str'
+[W1205 20:52:35.147555123 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 6946816, total: 33766572032).
+[W1205 20:52:35.208484388 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19529728, total: 33766572032).
+[W1205 20:52:35.209687634 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19529728, total: 33766572032).
+[W1205 20:52:35.318195744 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 4849664, total: 33766572032).
+[W1205 20:52:35.344700305 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 17432576, total: 33766572032).
+[W1205 20:52:35.354859417 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19529728, total: 33766572032).
+[W1205 20:52:35.354905312 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19529728, total: 33766572032).
+Traceback (most recent call last):
+  File "/content/trunc_check.py", line 190, in main
+    ls = [one(i, c, tg_all) for i in range(2)]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/trunc_check.py", line 190, in <listcomp>
+    ls = [one(i, c, tg_all) for i in range(2)]
+          ^^^^^^^^^^^^^^^^^
+  File "/content/trunc_check.py", line 72, in one
+    loss.backward()
+  File "/opt/conda/lib/python3.11/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 130.00 MiB. GPU 0 has a total capacity of 31.45 GiB of which 18.62 MiB is free. Including non-PyTorch memory, this process has 31.37 GiB memory in use. Of the allocated memory 30.24 GiB is allocated by PyTorch, and 513.06 MiB is reserved by PyTorch but unallocated.
+TRUNC_CHECK_DONE
+TRUNC rc=0

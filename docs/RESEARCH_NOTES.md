@@ -421,6 +421,116 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   first machine's caches merged in (`g_merge.py`); new machines were seeded machine-to-machine from a running
   one (code, models, HF cache, caches; ~7 GB, 10 minutes).
 
+### 4.11 Pool-free graphs at N = 100, and the graph made 4× cheaper (Dec 5, one RTX 5090)
+
+Setting: `toolcall_ctx2`, N = 100 training problems, τ = 2, Qwen2.5-1.5B → 0.5B, 600 steps, nodes chosen from
+every neuron (no pool, 41cfac8). Numbers are held-out accuracy (`toolcall_ctx2_unseen`), mean of the evals at
+steps 300–600 (500 test prompts each) unless stated. Results: `results/toolcall_lowdata/toolcall_5090_n100_v2/`.
+
+**Screen (seeds 1 / 2 / 3, mean).**
+
+| Arm | Held-out | Mean |
+|---|---|---|
+| KD, 1200 steps | 0.5431 / 0.5523 / 0.5488 | 0.5481 |
+| KD, 600 steps | 0.5323 / 0.5402 / 0.5394 | 0.5373 |
+| GRAD, pool-based nodes (Dec 4) | | 0.5754 |
+| GRAD, pool-free, JSD, λ 3 | 0.5655 / 0.5595 / 0.5958 | 0.5736 |
+| GRAD, pool-free, KL distance | 0.5726 / 0.5677 / 0.6031 | 0.5811 |
+
+- GRAD − KD-600 per seed: +0.033 / +0.019 / +0.057; GRAD is above KD-600 at 71 of 75 matched evals.
+- Seed 1 only: output node from the last token 0.5654, top-10 teacher edges per row 0.5542, λ 8 0.5691,
+  scrambled teacher 0.3797.
+- **Fresh problems.** Final students on all 1000 held-out problems: KD-600 0.548, GRAD 0.587, KL distance 0.592.
+  On the 500 problems no training eval ever used: KD 0.559, GRAD 0.599, KL distance 0.599 (GRAD − KD per seed
+  +0.028 / +0.040 / +0.052). Seen tools, 1000 problems: 0.639 / 0.648 / 0.659.
+- **Graph distance to the teacher** (held-out, τ = 2 target): teacher against itself 0.0001, untrained 0.0389,
+  KD 0.0275, GRAD 0.0197, λ 8 0.0195, KL distance 0.0194, scrambled 0.0673.
+- **Pinned vs fresh membership** (loss with the training-time members / with members re-chosen now): untrained
+  0.0379 / 0.0379, KD 0.0303 / 0.0256, GRAD 0.0196 / 0.0180. Fresh and pinned members overlap 0.30 (Jaccard)
+  for GRAD and KD alike.
+
+**Decision tokens that carry a choice** (`--decision-name-tokens choice`, ebcd2f2, now the default). A graph is
+built at the first tool-name token, at a later name token only while another listed tool still matches what
+has been written, and at the first token of each value: 284 / 288 / 282 cuts on seeds 1–3 instead of 393 / 408
+/ 396. The literal "first name token only" rule would miss the real tool choice in 13% of calls.
+
+**Fewer targets per row is not faithful** (`row_targets_check.py`, 120 held-out cuts). A row built from a
+node's top m members, against all 100:
+
+| m | Row shift (JSD, teacher) | T–S loss untrained / KD / GRAD | Corr. with the full-row loss |
+|---|---|---|---|
+| 100 | 0 | 0.039 / 0.026 / 0.018 | 1 |
+| 50 | 0.004 | 0.046 / 0.033 / 0.024 | 0.80–0.88 |
+| 20 | 0.015 | 0.062 / 0.050 / 0.040 | 0.5 |
+| 10 | 0.031 | 0.086 / 0.074 / 0.063 | 0.24–0.36 |
+
+Trained anyway as a control (`grad-choice-m10`, seed 1, choice tokens, top 10 targets, 4 graphs per step):
+held-out 0.5577, seen 0.6454, against 0.5655 / 0.6378 for exact rows under the old token rule and 0.5323 /
+0.6288 for KD-600. The graph share of the update was 3.6 at step 300 (exact rows: 0.69).
+
+**Cheaper ways to merge neuron edges into a supernode row, emulated offline** (`edge_dump.py`,
+`edge_merge_analysis.py`: exact neuron-level rows of the two scored nodes, 58 held-out cuts, teacher and three
+students). A signed combination of target rows is exactly what one backward pass from the combined target
+returns, so every scheme can be scored from the exact edges without running it.
+
+| Scheme | Backward passes per row | Row vs current (JSD) | T–S loss untr. / KD / GRAD | Rank corr. with current loss | KD > GRAD on a cut |
+|---|---|---|---|---|---|
+| Current: per-member \|edge\|, normalised | 100 | 0 | 0.040 / 0.026 / 0.019 | 1.00 | 97% |
+| Signed sum over members (item 20a) | 1 | 0.03–0.05 | 0.084 / 0.077 / 0.064 | 0.24 | 74% |
+| Sign-aligned sum (sign of d output / d activation) | 1 | 0.05–0.06 | 0.114 / 0.080 / 0.070 | 0.41 | 81% |
+| Signed over each source node's members (forward mode) | K forward | 0.016–0.017 | 0.056 / 0.045 / 0.036 | 0.53 | 88% |
+| Signed over both | 1 | 0.11–0.12 | 0.207 / 0.190 / 0.181 | 0.04 | 60% |
+| Squared edges (item 20a′), exact | 100 | 0.30–0.34 | 0.113 / 0.102 / 0.118 | 0.37 | 47% |
+| Weighted L1 sketch, 16 Cauchy probes | 16 | 0.003 | 0.043 / 0.029 / 0.022 | 0.87 | 97% |
+| Top 10 members | 10 | 0.027–0.033 | 0.090 / 0.078 / 0.068 | 0.28 | 76% |
+| 10 random members | 10 | 0.019 | 0.058 / 0.044 / 0.036 | 0.60 | 71% |
+| 20 members, spread over layers | 20 | 0.009 | 0.048 / 0.036 / 0.027 | 0.77 | 88% |
+| 50 random members | 50 | 0.002–0.003 | 0.043 / 0.029 / 0.020 | 0.93 | 95% |
+
+- Summing members with sign cancels most of the row: 24% of the |edge| mass survives a signed sum over a
+  row's 100 targets and 14% over a source node's members. No one-pass merge reproduces the current row, and
+  squared edges do not even order KD and GRAD students.
+- If targets are to be dropped, random or layer-spread members beat the top m at equal cost (the top members
+  are not representative of the node); 50 random members is close to exact.
+- The Cauchy sketch is the only few-pass scheme near the exact row, but it needs each member's own weight
+  (external share / row mass), which costs the passes it is meant to save, or a stale cache.
+
+**The same graph, about 4× faster** (668fd49; `attribution_path_check.py`). Where the time went, per student
+graph of 2 scored rows × 100 targets (72 tokens): first pass 0.38 s, of which the forward of one copy per
+target is half; double-backward replay 1.0 s.
+
+| Change | Exact? | Effect |
+|---|---|---|
+| First pass from one forward of the sequence, backward batched over targets (`is_grads_batched`) | yes | student first pass 0.31 → 0.19 s; teacher target 1.19 → 0.44 s |
+| Each chunk's forward stops at the highest layer and last token its targets read; no unembedding | yes | ~10% on the 2 scored rows (their targets sit in layers 22–23), 2.3× on all-rows graphs |
+| First pass no longer keeps its [targets, sources, d] products | yes | exact all-rows graphs fit: ~175 GB of kept products (computed) → 14 GB peak (measured) |
+| Replay on n sampled rows, weighted up (`--graph-replay-rows n`) | loss exact, gradient unbiased | replay 1.0 s → ~0.1 s at n = 16 |
+
+- float32 check, old against new path, every row replayed: loss equal to 6e-8, parameter-gradient cosine
+  1.0000000.
+- Per student graph: 1.37 s → 1.18 s (every row replayed) → 0.41 s (32 rows) → 0.33 s (16 rows). In training,
+  4 graphs per step: student 5 s → ~2 s; a graph at every decision token of the batch (≈ 90): ~26 s per step
+  with exact rows, the cost the top-10 approximation had.
+- Every supernode's row, exact: student 2.7 s per graph at 14 GB (64 rows replayed), teacher 4.5 s, cached.
+- Which rows to replay (`replay_row_sampling.py`, per-row parameter gradients): uniform sampling without
+  replacement is as good as anything computable (cosine with the full gradient 0.65 / 0.77 / 0.87 / 0.94 at
+  8 / 16 / 32 / 64 rows); sampling by |dL/dA| of a row is worse (0.60 / 0.72 / 0.82 / 0.91), and by the row's
+  true gradient norm, which is not known in advance, only slightly better (0.70 / 0.81 / 0.91 / 0.96). Rows'
+  gradients are positively correlated (mean pairwise cosine +0.07 to +0.14), so few rows carry the direction.
+  For scale: the full graph gradients of two different cuts have cosine 0.23.
+- **bf16 rounding is the noise floor.** The same quantity computed with a different chunk size differs by
+  8–11% of the summed |edge| at the neuron level, by 3e-4 to 2e-3 in the loss, and the replayed parameter
+  gradients have cosine 0.57–0.99 (the |edge| has a kink at zero, and many edges are tiny). The teacher's bf16
+  rows are JSD 0.0016 (max 0.005) from its float32 rows, against a teacher–student loss of 0.019–0.039. A
+  32-row replay (cosine ~0.70 with the full bf16 gradient) is already at this floor. Float32 teacher targets
+  would cost a few minutes once and remove the target-side part; not done.
+- What is left of a graph's cost is the backward itself, ~0.9 ms per top-layer target. Going below it means
+  fewer targets (50 random members: 2×, row shift 0.002), which changes the row estimate.
+
+**Runs on the new path** (seed 1, started Dec 5 4:18 pm EST): a graph at every decision token of the batch
+(exact rows, 16-row replay); every supernode's row (exact, λ 60, 512-row replay); 4 graphs per step with a
+32-row replay; 4 graphs per step with every row replayed. Results to be added here.
+
 ---
 
 ## 5. Cross-cutting findings
@@ -461,6 +571,14 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   recomputes each chunk with a graph and backprops sum(rows · dL/dA). By the chain rule this is the same
   gradient (synthetic check 1e-16), at the memory of one chunk. Chunks halve on OOM and the retry is exact.
   100 neurons/node then fits in 10–21 GB.
+- **Attribution cost (668fd49, Dec 5).** Same edges, ~4× less time per student graph (§4.11): the first
+  pass forwards the sequence once and batches only the backward over targets; chunks are sorted by (layer,
+  position) and their forward stops where their targets stop reading; a pass nothing is backpropagated through
+  keeps no autograd products; `--graph-replay-rows n` replays the double backward on n sampled rows. Traps:
+  (i) never truncate a forward to one token: torch 2.14 routes the resulting outer-product `bmm` to a Triton
+  kernel that needs a C compiler; (ii) an expanded first pass on a student keeps 0.4 GB per 16 targets
+  through the source vectors unless it is detached as it goes; (iii) in bf16 the same graph computed with a
+  different chunk size is a different graph at the 10% per-edge level, so equality checks belong in float32.
 - `--offload-teacher` (3202f43): teacher targets and KD logits first, teacher to host RAM for the student
   phase; bit-identical.
 - `--graph-restrict-rows`: only scored rows are attributed (~10× faster).
@@ -778,7 +896,12 @@ but no lookups.
     - Check first, offline on cached graphs: compare rows built with m ∈ {10, 20, 50} targets against
       m = 100 by JSD. If the gap is well below the teacher–student JSD (~0.02–0.03), use the smaller m.
     - Use the same m for every row, so rows are equally reliable in the loss mean.
-20. **Faster edges.** Each target neuron currently costs its own forward and backward pass. The graph
+    - **Measured Dec 5 (§4.11): not faithful below m = 50**, and the top members are the wrong ones to keep:
+      random or layer-spread members give a closer row at equal cost.
+20. **Faster edges.** *Status Dec 5 (§4.11): (b) is built, with truncated chunks and a sampled replay, ~4×
+    per graph with the same edges. (a) and (a′) were scored offline from exact neuron edges and do not
+    reproduce the current row: a signed sum keeps 24% of the |edge| mass, and squared edges do not order KD
+    and GRAD students. (c) is untested.* Each target neuron currently costs its own forward and backward pass. The graph
     batch runs one copy of the sequence per target, and the full gradient replays it. The 100 members of a
     supernode share everything except the final read direction. Options, largest saving first:
     - **(a) Supernode-level targets.** Signed edges are linear in the target, so the raw-signed row of
@@ -829,9 +952,9 @@ card or memory work.
 
 | Setting | Current | Unconstrained | Why / evidence |
 |---|---|---|---|
-| Rows scored | 2 (output node + last token), and only those rows attributed (`--graph-rows last --graph-restrict-rows`) | All rows, i.e. token→token edges such as Raj's → manager | All rows cost ~10× per step and ran out of memory at student-graph batch 4 on 32 GB (Dec 2); estimated ~2 min/step |
+| Rows scored | 2 (output node + last token), and only those rows attributed (`--graph-rows last --graph-restrict-rows`) | All rows, i.e. token→token edges such as Raj's → manager | No longer a memory limit (668fd49): exact all-rows graphs cost 2.7 s per student graph at 14 GB, ~15 s per step at 4 graphs. First run Dec 5 (§4.11) |
 | Neurons per supernode | 100 | 300+ | 300 ran out of memory at student-graph batch 6 on 32 GB (Dec 2). Going 10 → 100 raised the captured effect from ~7% to ~29% |
-| Graphs per step | 4 decision tokens of ~125 in the batch (~3%) | More | 16 per step (seed 1) was not better: +0.038 / +0.045 vs +0.046 / +0.071, so this may not bind |
+| Graphs per step | 4 decision tokens of ~90 choice tokens in the batch | Every one | 16 per step (seed 1) was not better: +0.038 / +0.045 vs +0.046 / +0.071. Every decision token costs ~26 s per step with exact rows and a 16-row replay; first run Dec 5 (§4.11) |
 | GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
 | Member selection | Top 100 per token over all layers by influence; output node top 100 by direct logit match; chosen from every neuron on both sides (no pool since 2026-12-05) | Depth-banded or coverage-sized nodes (§7.1 Decisions); output-node variants (item 13) | Until Dec 5 nodes were filled from per-layer pools (teacher 1%, student 3%), which left 30% / 11% of nodes short of 100. Not a compute limit: scoring every neuron costs one forward and backward |
 | Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
@@ -840,6 +963,8 @@ card or memory work.
 
 Settings that save memory or time without changing results:
 - Replay full gradient: the same gradient to 1e-16.
+- Shared-forward first pass and truncated chunks (668fd49): the same edges (float32: loss to 6e-8, gradient
+  cosine 1.0000000).
 - Row chunking (student-graph batch 16, teacher 8), halving on out-of-memory.
 - Teacher targets cached and reused across runs.
 - Pinned memberships cached on disk.
