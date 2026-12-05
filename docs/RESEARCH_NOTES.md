@@ -595,10 +595,14 @@ but no lookups.
       positions (item 3).
 13. **Output node.** It is chosen by direct-logit match (DLA) from candidates at *any* position. On the
     untrained student, 88% of its neurons sat at earlier tokens, where their write cannot reach the logits
-    directly.
-    - Variant (a): restrict it to the last position (true direct logit attribution).
-    - Variant (b): replace it with the logit nodes, i.e. rows into the teacher's top logits, as circuit
-      tracing does. The graph already attributes logits (`skip_logit_attribution=False`).
+    directly. Variants:
+    - (a) DLA neurons at the last position only.
+    - (b) One logit node equal to the attribution target itself (the teacher-probability-weighted top
+      logits minus the mean). Its row is every supernode's edge into the output, as in circuit tracing.
+      The graph already attributes logits (`skip_logit_attribution=False`), and it costs one target.
+    - (c) One logit node per teacher top token, or a contrast node logit(gold) − logit(strongest
+      distractor). This shows which supernodes push toward Delhi rather than Dallas.
+    - (d) No output node: the last-token row only.
 14. **Symmetric source pools.** The two sides are normalised over different source sets, so a member's
     inbound shares are not comparable:
     - the student's graph contains only its pinned members (forced locations);
@@ -618,6 +622,42 @@ but no lookups.
     edge mass onto BOS, so that one is low priority.
 17. **Choose the 4 graphed decision tokens by teacher–student disagreement** (KL at that token) instead of
     uniformly at random.
+18. **Graph every decision token in the batch** (user, Dec 4). This means about 130 graphs per step instead
+    of 4. At today's ~1.55 s per student graph (median 6.2 s per step for 4 graphs, 5090, seed-1 N=100 run)
+    that is ~200 s per step, about 33 h per 600-step run. Cost controls:
+    - Count only real choices: the first token of the tool name plus the first token of each value
+      (~2.7 per call instead of 4.1). Later tool-name tokens are fixed once the first is chosen.
+    - Fewer target neurons per scored supernode (item 19).
+    - Run the graph term on all decision tokens of a subset of the batch's prompts.
+    
+    With the first two, the estimate is ~26 s per step (~4 h per run). Compare against 4 random tokens with
+    everything else equal. A 16-per-step screen (seed 1) was not better than 4.
+19. **Keep every member as a source but only the top m as targets.** Cost scales with targets: one backward
+    pass per target, and a second one for the full gradient. Each source adds only a dot product, since one
+    backward pass from a target gives the gradient at every earlier layer and token.
+    - A row then averages the inbound routing of T's top-m members instead of all 100. That is noisier and
+      biased toward T's most influential neurons.
+    - The rule is identical for teacher and student, so the comparison stays consistent.
+    - Check first, offline on cached graphs: compare rows built with m ∈ {10, 20, 50} targets against
+      m = 100 by JSD. If the gap is well below the teacher–student JSD (~0.02–0.03), use the smaller m.
+    - Use the same m for every row, so rows are equally reliable in the loss mean.
+
+**Methods testbed: `toolcall_ctx2`.** It stays the dataset for the graph-method trials:
+- It is the only task with a confirmed, scrambled-controlled GRAD gain.
+- Prompts are short: Qwen tokens median 61, 10th–90th percentile 50–108, with ~4.1 decision tokens per call.
+- The fine-tuned teacher (0.99 / 0.96) and the teacher caches already exist.
+- Test prompts are unlimited, and difficulty is a generator flag.
+
+The bottleneck for method screening is statistical power, not compute: the margin over tuned KD (~+0.02)
+is about the size of seed noise. Remedies:
+- Evaluate on 1000 test prompts per split instead of 500.
+- Compare arms paired on the same prompts and seed (McNemar).
+- Track lower-noise readouts: two-hop accuracy and routing distance to the teacher.
+- Screen at N = 50, where the τ = 1 gain was largest.
+- If the margin is still too small to separate methods, generate a harder sibling: every lookup two-hop,
+  more distractor facts. It needs one teacher fine-tune plus the §7 gate.
+
+Public routing benchmarks (CLUTRR, entity tracking) come after the recipe is fixed.
 
 ### 7.2 Settings chosen under compute limits (current tool-call config)
 
