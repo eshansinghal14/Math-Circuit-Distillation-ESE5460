@@ -75,6 +75,8 @@ def main() -> None:
     ap.add_argument("--decision-tokens", action="store_true",
                     help="tool calls: graphs and KD loss only at the tool-name and argument-value tokens")
     ap.add_argument("--graph-rows", choices=["all", "last"], default="last")
+    ap.add_argument("--temperature", type=float, default=1.0,
+                    help="temperature of the graph target (its salient logits and their weights); pass the training run's --temperature to score the target that run was trained on")
     args = ap.parse_args()
 
     set_bos_mode("on")
@@ -85,7 +87,7 @@ def main() -> None:
     items = every[::max(1, len(every) // args.n)][: args.n]
     K = args.nodes_per_label
     cfg = GT.GraphAuxConfig(
-        graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=1.0, teacher_graph_batch_size=16,
+        graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=args.temperature, teacher_graph_batch_size=16,
         student_graph_batch_size=32, nodes_per_label=K, graph_loss_type="jsd", dataset_name=args.dataset,
         graph_rows=rows, restrict_target_rows=rows == "last")
 
@@ -129,7 +131,7 @@ def main() -> None:
 
     out = {"teacher": args.teacher, "dataset": args.dataset, "n": len(items), "answer_tokens": args.answer_tokens,
            "decision_tokens": args.decision_tokens, "graphs": sum(len(c[0]) for c in cuts),
-           "nodes_per_label": K, "graph_rows": rows, "models": {}}
+           "nodes_per_label": K, "graph_rows": rows, "temperature": args.temperature, "models": {}}
     for spec in args.model:
         label, path = spec.split("=", 1)
         model, _ = load_student(path, "bfloat16")

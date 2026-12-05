@@ -41,6 +41,8 @@ def main() -> None:
     ap.add_argument("--model", action="append", required=True,
                     help="label=path; repeatable. The label 'teacher' loads the model as graph_kd loads its teacher.")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--temperature", type=float, default=1.0,
+                    help="temperature of the graph target (its salient logits and their weights); pass the training run's --temperature to score the target that run was trained on")
     args = ap.parse_args()
 
     set_bos_mode("on")
@@ -51,7 +53,7 @@ def main() -> None:
     K = args.nodes_per_label
     os.makedirs(args.out_dir, exist_ok=True)
     cfg = GT.GraphAuxConfig(
-        graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=1.0, teacher_graph_batch_size=16,
+        graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=args.temperature, teacher_graph_batch_size=16,
         student_graph_batch_size=16, nodes_per_label=K, graph_loss_type="jsd", dataset_name=args.dataset,
         graph_rows="last", restrict_target_rows=True)
     for spec in args.model:
@@ -84,7 +86,8 @@ def main() -> None:
                              "right": extract_text_answer(text) == normalize_answer_text(str(answer)),
                              "answer": str(answer)}
         acc = sum(c["right"] for c in calls.values()) / len(calls)
-        meta = {"model": path, "label": label, "nodes_per_label": K, "dataset": args.dataset, "n": len(items),
+        meta = {"model": path, "label": label, "nodes_per_label": K, "temperature": args.temperature,
+                "dataset": args.dataset, "n": len(items),
                 "accuracy": acc, "calls": calls, "cut_of": cut_of}
         out = os.path.join(args.out_dir, f"{label}.pt")
         torch.save({"__meta__": meta, "entries": entries}, out)
