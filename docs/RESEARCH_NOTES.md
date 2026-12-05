@@ -455,6 +455,33 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   (0d4c67f; resumable `checkpoint-step<N>` copies for branching variants), `--train-limit N` /
   `--train-subset-seed` (3eb084f).
 
+**Bookkeeping (from 2026-12-04, user rule).** Every result must trace to the code that made it.
+1. **Before any run:** if code changed, commit and push it first. The run records that commit.
+2. **Every trainer records code provenance** in its history config (`run_config_record` → `src/provenance.py`):
+   - `code_commit`;
+   - `code_dirty`: src/ differs from the commit;
+   - `code_hash`: sha256 of every .py under src/, with CRLF folded to LF;
+   - `code_source`: git or build_info;
+   - `code_on_remote`.
+   
+   A dirty, unknown or unpushed state prints a warning at run start. Provenance is not part of the run key,
+   so old runs keep their keys. `python src/provenance.py show` prints it for any checkout or machine.
+3. **Machines without .git (Vast)** get code from `scripts/ship_src.sh | ssh <host> 'tar x -C <repo>'`.
+   - It refuses if src/ has uncommitted changes or HEAD is not pushed.
+   - It ships `git archive HEAD src` plus `src/BUILD_INFO.json` (commit, code hash, pushed flag).
+   - If files on the machine no longer match the shipped hash, the run is marked dirty.
+   - Colab clones use git directly.
+4. **Run index: `results/index.jsonl`** (committed). One line per run:
+   - trainer, dataset, N, steps, seed, lr, τ, λ and the graph settings;
+   - commit, hash, dirty flag, laptop file and Drive `save_dir`;
+   - per eval split: final, best (and step) and late = mean of the evals in the second half.
+   
+   Rebuild it after pulling results, then commit it: `python src/experiments/build_run_index.py`. Query it
+   with `--where trainer=grad train_limit=100 temperature=2`. Runs recorded before this date show
+   `code_commit: "pre-provenance"`; 372 were indexed at creation.
+5. **Full history JSONs stay on Drive** (source of truth) **and the laptop mirror.** They are about 0.7 MB
+   per run and not in git. The notes cite run folders and commits.
+
 **Pipeline bugs that invalidated results (each found and fixed).**
 1. bf16 gradient accumulation rounded away the graph term (76074e9).
 2. bf16 weights drop updates at low lr (only ~2% of parameters move per step at 1e-5); check
@@ -513,6 +540,9 @@ objective. Paper: `Meta Circuit Distillation.pdf` in the repo root. Code: github
 - λ, K and the retraining interval were swept on the reported test benchmarks.
 - The theorem subtracts 4096-d teacher MLP outputs from 2048-d student ones.
 - The paper does not cite Circuit Tracing (Ameisen et al. 2025) or Biology (Lindsey et al. 2025).
+
+**Every run in this plan follows the §6 bookkeeping rule.** Code is committed and pushed before the run, the
+run records its commit, and `results/index.jsonl` is rebuilt and committed after results are pulled.
 
 **Baseline for every trial below.** Both GRAD and KD run at their own best temperature. At 100 prompts
 (3 seeds, held-out):
@@ -724,7 +754,11 @@ Settings that save memory or time without changing results:
 
 - **Code:** `src/training/` (trainers), `src/graph_loss/` (attribution graphs and loss),
   `src/experiments/` (diagnostics and paper plots), `src/generate_*_dataset.py` (datasets).
-- **Results on the laptop (not committed):** `results/toolcall_5090/` (every 5090 tool-call run: JSON histories, curves, `membership_check_s1.json`).
+- **Run index (committed):** `results/index.jsonl`, one line per run with config, commit and headline
+  numbers. Rebuild it with `src/experiments/build_run_index.py` (§6 Bookkeeping).
+- **Results on the laptop (not committed):**
+  - `results/toolcall_5090/`: every 5090 tool-call run (JSON histories, curves, `membership_check_s1.json`).
+  - `results/toolcall_lowdata/`: low-data runs, baselines, temperature runs and screens.
 - **Results in the repo:** `results/` (`anova_study`, `baselines`, `standard_kd`, `sft`, `bos_mechanism`,
   `swap_graph`, `mix3`, `flops`).
 - **Results on Drive** (`Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/`): `22_add`, `svamp_cot`,

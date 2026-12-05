@@ -196,7 +196,26 @@ def run_config_record(config, model, optimizer) -> Dict[str, Any]:
     except Exception:
         pass
     record["device"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    record.update(_code_provenance())
     return record
+
+
+def _code_provenance() -> Dict[str, Any]:
+    """Commit, uncommitted-change flag and src/ hash of the code running now (src/provenance.py).
+
+    Recorded in every run's config so each result traces to its code. Imported by path
+    because the trainers are started both as ``training.utils`` and as ``utils``.
+    """
+    import sys
+    src_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+    try:
+        from provenance import code_provenance
+        return code_provenance()
+    except Exception as exc:  # provenance must never stop a run
+        print(f"WARNING code provenance unavailable: {exc!r}", flush=True)
+        return {"code_commit": None, "code_dirty": None, "code_source": "error"}
 
 
 def describe_run_setup(record: Dict[str, Any]) -> str:

@@ -17,3 +17,5 @@ latex/**/*.synctex.gz
 latex/**/*.blg
 datasets/
 .claude/
+# written by scripts/ship_src.sh into the shipped tarball only
+src/BUILD_INFO.json
