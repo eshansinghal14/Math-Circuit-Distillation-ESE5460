@@ -1,0 +1,7 @@
+
+B. 6bdfc81dd7f5f4f6-mecbe62844a.pt: 284 cuts
+   100 prompts, 100 with more than one cut (2.84 cuts each)
+   rows=last: 56353 targets over all cuts, 53010 distinct per prompt -> 5.9% of the backward passes are repeats of a neuron already attributed in another cut of the same prompt (a cut shares 6.0% of its targets with the previous cut)
+   rows=all: 2144438 targets over all cuts, 1600388 distinct per prompt -> 25.4% of the backward passes are repeats of a neuron already attributed in another cut of the same prompt (a cut shares 29.7% of its targets with the previous cut)
+   scored-node members at the cut's own last position: 51%
+CPU_CHECKS_DONE

@@ -524,6 +524,19 @@ target is half; double-backward replay 1.0 s.
   rows are JSD 0.0016 (max 0.005) from its float32 rows, against a teacher–student loss of 0.019–0.039. A
   32-row replay (cosine ~0.70 with the full bf16 gradient) is already at this floor. Float32 teacher targets
   would cost a few minutes once and remove the target-side part; not done.
+- **bf16 master weights: most of the student never moves** (`inv_cpu_checks.log`; final checkpoints against the
+  base model). Every tool-call run passes `--dtype bfloat16` at lr 1e-5. After 600 steps 18.7% (KD) / 17.4%
+  (GRAD) of weight entries differ from the base model at all. Among attention and MLP weights: all of those
+  with |w| < 0.001 moved, 72% of those in [0.001, 0.004), and none of the 292M (82%) with |w| ≥ 0.004; no
+  norm gain moved. That is the threshold arithmetic gives: for a bf16 weight ≥ 2⁻⁸ half a unit in the last
+  place is ≥ 1.5e-5, above an Adam step of 1e-5. It is pipeline bug 2 of §6 measured over a whole run rather
+  than one step (`params_changed_step1` is 0.02 in these runs, 0.05 at lr 3e-5, 0.18 at 1e-4, 0.995 with
+  float32 weights), and it holds for the SVAMP, mix3 and 22_add runs at this setting too. KD and GRAD share
+  it, so their comparison is matched; what is not known is how either changes when every weight can move.
+  Float32 master weights are the trainer's default (+4 GB with bf16 autocast). Not yet run.
+- Sharing backward passes between the cuts of one prompt (a neuron at a shared prefix position has the same
+  inbound edges in every cut): 5.9% of the scored-row targets repeat across a prompt's cuts, 25% with all
+  rows. Not built.
 - What is left of a graph's cost is the backward itself, ~0.9 ms per top-layer target. Going below it means
   fewer targets (50 random members: 2×, row shift 0.002), which changes the row estimate.
 

@@ -1,0 +1,21 @@
+
+B. 6bdfc81dd7f5f4f6-mecbe62844a.pt: 284 cuts
+   100 prompts, 100 with more than one cut (2.84 cuts each)
+Traceback (most recent call last):
+  File "/content/cpu_checks.py", line 122, in <module>
+    part_b()
+  File "/content/cpu_checks.py", line 102, in part_b
+    print(f"   rows={rows}: {tot} targets over all cuts, {uniq} distinct per prompt -> {1 - uniq / tot:.1%} of the "
+                                                                                            ~~~~~^~~~~
+ZeroDivisionError: division by zero
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 21000.12it/s]
+A. share of weight entries that differ from the base model after 600 steps (bf16 weights, lr 1e-5)
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 21897.64it/s]
+   kd-ckpt-st600-s1: 18.7% of 630M entries changed | attention 17%, embedding 24%, mlp 14%, norm 0%, other 24%
+      attention+mlp weights by |w| of the base: [0, 0.001): 100% moved (17M), [0.001, 0.004): 72% moved (49M), [0.004, 0.016): 0% moved (157M), [0.016, 0.064): 0% moved (133M), >= 0.064: 0% moved (2M)
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 21524.48it/s]
+   grad-all-st600-s1: 17.4% of 630M entries changed | attention 17%, embedding 21%, mlp 14%, norm 0%, other 21%
+      attention+mlp weights by |w| of the base: [0, 0.001): 100% moved (17M), [0.001, 0.004): 72% moved (49M), [0.004, 0.016): 0% moved (157M), [0.016, 0.064): 0% moved (133M), >= 0.064: 0% moved (2M)
+   kd-st1200-s1: no final_checkpoint
+CPU_CHECKS_DONE
