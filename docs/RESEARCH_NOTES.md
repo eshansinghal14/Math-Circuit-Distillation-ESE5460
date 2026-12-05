@@ -540,9 +540,29 @@ target is half; double-backward replay 1.0 s.
 - What is left of a graph's cost is the backward itself, ~0.9 ms per top-layer target. Going below it means
   fewer targets (50 random members: 2×, row shift 0.002), which changes the row estimate.
 
-**Runs on the new path** (seed 1, started Dec 5 4:18 pm EST): a graph at every decision token of the batch
-(exact rows, 16-row replay); every supernode's row (exact, λ 60, 512-row replay); 4 graphs per step with a
-32-row replay; 4 graphs per step with every row replayed. Results to be added here.
+**Float32 master weights** (`--dtype float32`, forward still under bf16 autocast; seed 1, τ 2, 600 steps,
+started Dec 5 after the measurement above; held-out / seen, mean of evals at steps 300–600).
+
+| Run | Held-out | Seen | Entries moved at step 1 |
+|---|---|---|---|
+| KD, bf16 weights, 600 steps | 0.5323 | 0.6288 | 2.4% |
+| KD, bf16 weights, 1200 steps | 0.5431 | 0.6343 | 2.4% |
+| GRAD, bf16 weights (exact rows, old token rule) | 0.5655 | 0.6378 | 2.4% |
+| **KD, float32 weights, 600 steps** | **0.5585** | **0.6720** | 100% |
+
+- Float32 KD converges within ~150 steps (held-out 0.566 at step 50, peak 0.576 at step 225, then flat to
+  slightly falling), in 3 minutes of GPU. On held-out it sits where bf16 GRAD did; on seen tools it is 0.03
+  above every bf16 run.
+- So on this seed most of the bf16 KD → GRAD gap is recovered by letting every weight train. Whether the
+  graph term adds anything on top is the float32 GRAD run (`grad-choice-fp32`, 4 graphs per step, exact rows,
+  every row replayed), in progress; KD float32 seeds 2 and 3 are queued behind it. Results to be added here.
+
+**Runs on the new attribution path, bf16 weights** (seed 1). A graph at every decision token of the batch
+(exact rows, 16-row replay) was started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524,
+seen 0.610; KD bf16 at step 125: 0.510 / 0.604) to run the float32 pair first; it resumes from that checkpoint
+after them. Queued behind it: every supernode's row (exact, λ 60, 512-row replay); 4 graphs per step with a
+32-row replay; 4 graphs per step with every row replayed. Whether these stay in bf16 depends on the float32
+result.
 
 ---
 

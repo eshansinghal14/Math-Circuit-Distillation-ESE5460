@@ -37,3 +37,7 @@
 2026-12-05T21:18:29Z START bash /content/clean.sh
 2026-12-05T21:18:29Z END rc=0 bash /content/clean.sh
 2026-12-05T21:18:29Z START bash /content/kg.sh grad-choice-allcuts-r16 1 2 600 --graph-replay-rows 16 --n-graph-prompts 100000
+2026-12-05T22:06:58Z END rc=0 bash /content/kg.sh grad-choice-allcuts-r16 1 2 600 --graph-replay-rows 16 --n-graph-prompts 100000
+2026-12-05T22:06:58Z START bash /content/kd.sh kd-fp32 1 2 600 --dtype float32
+2026-12-05T22:10:12Z END rc=0 bash /content/kd.sh kd-fp32 1 2 600 --dtype float32
+2026-12-05T22:10:12Z START bash /content/kg.sh grad-choice-fp32 1 2 600 --dtype float32
