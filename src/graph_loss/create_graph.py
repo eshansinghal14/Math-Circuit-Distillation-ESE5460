@@ -95,6 +95,8 @@ def create_graph(
     freeze_rms_norm: bool = False,
     target_rows: str = "all",
     row_targets: int = 0,
+    replay_rows: int = 0,
+    first_pass_batch_size: int | None = None,
     verbose: bool = False,
 ) -> GraphPipelineResult:
     """The attribution graph of ``prompt`` over its supernodes' members, and its supernode adjacency.
@@ -114,6 +116,9 @@ def create_graph(
     only its top m members (a membership lists them best first) and the supernode's
     row is the average over those m; every member is still a source column. Each
     target costs a backward pass and sources come free, so this sets a graph's cost.
+
+    ``replay_rows`` / ``first_pass_batch_size``: see attribute_edges. The first leaves the graph exact
+    and samples the rows its training gradient is replayed on; the second only changes chunking.
 
     ``build_create_graph``: False, True or "replay", see attribute_edges; when it is
     set, the supernode adjacency is differentiable with respect to the model.
@@ -149,7 +154,8 @@ def create_graph(
     ctx = setup_attribution(adapter, input_ids, locations, dtype,
                             freeze_attention=freeze_attention, freeze_rms_norm=freeze_rms_norm)
     graph = attribute_edges(ctx, batch_size=batch_size, create_graph=build_create_graph,
-                            detach_result=detach_result, target_rows=row_subset, verbose=verbose)
+                            detach_result=detach_result, target_rows=row_subset, replay_rows=replay_rows,
+                            first_pass_batch_size=first_pass_batch_size, verbose=verbose)
     with torch.set_grad_enabled(graph.adjacency_matrix.requires_grad):
         adjacency = aggregate_supernode_adjacency(graph, supernodes, aggregation=supergraph_aggregation,
                                                   row_members=row_members)

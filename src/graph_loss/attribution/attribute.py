@@ -11,6 +11,7 @@ Two steps, each one forward pass of the model:
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -269,12 +270,33 @@ class _ReplayRows(torch.autograd.Function):
         return None, None, None
 
 
+# Whether the shared-forward first pass works on this torch (see attribute_edges).
+_SHARED_FORWARD = {"ok": True}
+
+# Draws the rows of a sampled replay. Its own generator, so sampling rows does not move the
+# trainer's random stream (which picks the prompts a step graphs).
+_REPLAY_SAMPLER = torch.Generator(device="cpu")
+_REPLAY_SAMPLER.manual_seed(0)
+
+
+def sample_replay_rows(n_rows: int, n_samples: int) -> tuple[torch.Tensor, float]:
+    """``(kept row indices, weight)`` for an unbiased estimate of ``sum_i <g_i, row_i>`` from few rows.
+
+    ``n_samples`` of the rows, uniformly without replacement, each weighing ``n_rows / n_samples``.
+    Measured on per-row parameter gradients (2026-12-05), sampling in proportion to ``|dL/dA|`` of a
+    row was worse than uniform, and in proportion to the row's true gradient norm only a little better.
+    """
+    kept = torch.randperm(n_rows, generator=_REPLAY_SAMPLER)[:n_samples].sort().values
+    return kept, n_rows / float(kept.numel())
+
+
 def _replay_adjacency(
     ctx: HFAttributionContext,
     adjacency: torch.Tensor,
     *,
     batch_size: int,
     target_rows: Sequence[int] | None,
+    replay_rows: int = 0,
 ) -> torch.Tensor:
     """The full graph gradient at the memory of one row chunk.
 
@@ -295,6 +317,13 @@ def _replay_adjacency(
     ones). Each chunk's gradient is taken with ``torch.autograd.grad`` and added to
     ``.grad`` only once it is complete, so a chunk that fails leaves nothing behind
     and its retry at half size adds exactly the same total.
+
+    ``replay_rows`` > 0 replays only that many sampled rows (:func:`sample_replay_rows`), weighted so
+    the parameter gradient is an unbiased estimate of the full one. The adjacency, and so the loss and
+    ``dL/dA``, are still exact: only the double backward, most of a graph's cost, is subsampled.
+
+    Rows are replayed in the context's work order (by layer, then position), so each chunk's forward
+    stops at the highest layer and last position its own targets read.
     """
     neuron_rows = list(range(ctx.n_neurons)) if target_rows is None else sorted({int(r) for r in target_rows})
     params = [p for p in ctx.adapter.model.parameters() if p.requires_grad]
@@ -317,6 +346,13 @@ def _replay_adjacency(
             keep = torch.nonzero(g_rows.ne(0).any(dim=1)).flatten().tolist()
             rows = [neuron_rows[i] for i in keep]
             g_rows = g_rows[keep]
+            if replay_rows and len(rows) > replay_rows:
+                kept, weight = sample_replay_rows(len(rows), replay_rows)
+                rows = [rows[i] for i in kept.tolist()]
+                g_rows = g_rows[kept.to(g_rows.device)] * weight
+            place = {r: i for i, r in enumerate(rows)}
+            rows = ctx.work_order(rows)
+            g_rows = g_rows[torch.tensor([place[r] for r in rows], device=g_rows.device, dtype=torch.long)]
             step, i = max(1, batch_size), 0
             while i < len(rows):
                 grads = chunk_grads(rows[i:i + step], g_rows[i:i + step])
@@ -347,6 +383,9 @@ def attribute_edges(
     create_graph: bool | str = False,
     detach_result: bool | None = None,
     target_rows: Sequence[int] | None = None,
+    replay_rows: int = 0,
+    first_pass_batch_size: int | None = None,
+    shared_forward: bool = True,
     verbose: bool = False,
 ) -> Graph:
     """The inbound edges of the context's neurons: a ``[n_neurons, n_neurons + n_tokens]`` adjacency.
@@ -363,7 +402,17 @@ def attribute_edges(
     ``create_graph``: False gives edges whose only gradient path is the source
     neurons' write vectors; True also differentiates through the attribution
     (double backward); ``"replay"`` gives the same gradient as True at the memory
-    of one row chunk (:func:`_replay_adjacency`).
+    of one row chunk (:func:`_replay_adjacency`), on ``replay_rows`` sampled rows when that is set.
+
+    ``first_pass_batch_size``: row chunk of the plain pass that fills the adjacency (default
+    ``batch_size``, and at least 32 with ``shared_forward``). It keeps no double-backward graph, so
+    it fits several times the replay's chunk; it halves on out-of-memory.
+
+    ``shared_forward`` (default): a pass nothing is backpropagated through - a detached graph, or
+    the first pass of a replay - forwards the sequence once and batches only the backward over the
+    targets (``HFAttributionContext.compute_rows_shared``). Same edges, about half the time. If this
+    torch cannot batch the backward, the pass falls back, for the rest of the process, to a forward
+    copy per target.
     """
     adapter = ctx.adapter
     replay = create_graph == "replay"
@@ -374,14 +423,37 @@ def attribute_edges(
     math_attention = bool(create_graph) or replay
 
     n_neurons = ctx.n_neurons
-    wanted = list(range(n_neurons)) if target_rows is None else sorted({int(r) for r in target_rows})
-    step = max(1, batch_size)
-    chunks = []
-    for start in range(0, len(wanted), step):
+    wanted = ctx.work_order(range(n_neurons) if target_rows is None else {int(r) for r in target_rows})
+    step = max(1, batch_size if (first_pass_batch_size is None or create_graph) else first_pass_batch_size)
+    oom = getattr(torch, "OutOfMemoryError", torch.cuda.OutOfMemoryError)
+    # nothing is backpropagated through this pass itself: the graph is detached, or replayed later
+    plain = not create_graph and (replay or detach_result)
+    chunks, start = [], 0
+    if plain and shared_forward and _SHARED_FORWARD["ok"] and wanted:
+        try:
+            chunks.append(ctx.compute_rows_shared(
+                wanted, batch_size=max(step, 32) if first_pass_batch_size is None else step))
+            start = len(wanted)
+        except oom:
+            raise
+        except (RuntimeError, NotImplementedError) as exc:
+            _SHARED_FORWARD["ok"] = False
+            warnings.warn(f"shared-forward attribution failed ({type(exc).__name__}: {str(exc)[:200]}); "
+                          "using a forward copy per target from here on", stacklevel=2)
+    while start < len(wanted):
         if verbose:
             print(f"    [graph] neuron rows {start}:{start + step} of {len(wanted)} attributed ({n_neurons} members)")
-        chunks.append(ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph,
-                                              math_attention=math_attention))
+        try:
+            chunk = ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph,
+                                            math_attention=math_attention, detach=plain)
+        except oom:
+            if step == 1 or create_graph:
+                raise
+            step = max(1, step // 2)
+            torch.cuda.empty_cache()
+            continue
+        chunks.append(chunk)
+        start += step
     adjacency = torch.zeros(n_neurons, ctx.source_count, dtype=ctx.source_vectors.dtype, device=adapter.device)
     if chunks:
         # index_copy (out of place) so the student's rows stay in the autograd graph
@@ -389,7 +461,8 @@ def attribute_edges(
             0, torch.tensor(wanted, device=adapter.device, dtype=torch.long),
             torch.cat(chunks, dim=0).to(adjacency.dtype))
     if replay:
-        adjacency = _replay_adjacency(ctx, adjacency, batch_size=batch_size, target_rows=target_rows)
+        adjacency = _replay_adjacency(ctx, adjacency, batch_size=batch_size, target_rows=target_rows,
+                                      replay_rows=replay_rows)
     if detach_result:
         adjacency = adjacency.detach()
     return Graph(input_tokens=ctx.input_ids, neuron_locations=ctx.neuron_locations, adjacency_matrix=adjacency)

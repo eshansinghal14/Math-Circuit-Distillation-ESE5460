@@ -76,6 +76,11 @@ class GraphAuxConfig:
     # row_targets members are attributed and averaged into its row; every member is
     # still a source. The same rule on the teacher and the student.
     row_targets: int = 0
+    # Rows the full graph gradient is replayed on (0 = every attributed row): a sampled, importance-
+    # weighted subset gives an unbiased gradient while the graph and its loss stay exact.
+    replay_rows: int = 0
+    # Row chunk of the student's plain (first) pass; None = student_graph_batch_size.
+    student_first_pass_batch_size: int | None = None
     # Teacher edges kept per row by the loss (0 = all).
     graph_edge_topk: int = 0
     # Pinned student membership (graph_kd --pin-student-membership): each prompt's
@@ -609,6 +614,8 @@ def compute_prompt_graph_loss(
         freeze_rms_norm=config.freeze_rms_norm,
         target_rows=_target_rows(config),
         row_targets=config.row_targets,
+        replay_rows=config.replay_rows,
+        first_pass_batch_size=config.student_first_pass_batch_size,
     )
     student_supergraph = result.supergraph
     if config.verbose:

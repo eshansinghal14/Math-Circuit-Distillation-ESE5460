@@ -264,6 +264,10 @@ class GraphKDConfig:
     graph_restrict_rows: bool = False
     # Target neurons per scored supernode (0 = every member); see --graph-row-targets.
     graph_row_targets: int = 0
+    # Rows the graph gradient is replayed on (0 = all); see --graph-replay-rows.
+    graph_replay_rows: int = 0
+    # Row chunk of the student's first pass; see --student-first-pass-batch-size.
+    student_first_pass_batch_size: Optional[int] = None
     # Which tool-name tokens --graph-position decision-tokens graphs; see --decision-name-tokens.
     decision_name_tokens: str = "choice"
     # Depth bands each position node is split into; see --graph-position-bands.
@@ -378,6 +382,8 @@ class GraphKDTrainer:
             graph_edge_topk=config.graph_edge_topk,
             restrict_target_rows=config.graph_restrict_rows,
             row_targets=config.graph_row_targets,
+            replay_rows=config.graph_replay_rows,
+            student_first_pass_batch_size=config.student_first_pass_batch_size,
             membership_adapter=membership_adapter,
             membership_cache=membership_cache,
             full_graph_gradient=config.full_graph_gradient or config.full_graph_gradient_replay,
@@ -1011,6 +1017,7 @@ class GraphKDTrainer:
             + (f" | graph rows: {cfg.graph_rows}" if cfg.graph_rows != "all" else "")
             + (" (only those rows attributed)" if cfg.graph_restrict_rows and cfg.graph_rows != "all" else "")
             + (f" | top {cfg.graph_row_targets} members of a node as row targets" if cfg.graph_row_targets else "")
+            + (f" | graph gradient replayed on {cfg.graph_replay_rows} sampled rows" if cfg.graph_replay_rows else "")
             + (f" | tool-name tokens graphed: {cfg.decision_name_tokens}"
                if cfg.graph_position == "decision-tokens" else "")
             + (f" | {cfg.graph_position_bands} depth bands per position" if cfg.graph_position_bands > 1 else "")
@@ -1245,6 +1252,18 @@ def build_parser() -> argparse.ArgumentParser:
              "10x cheaper, which is what pays for every row (--graph-rows all) or for more graphs per step.",
     )
     group.add_argument(
+        "--graph-replay-rows", type=int, nargs="+", default=[0], dest="graph_replay_rows",
+        help="Rows of a graph the full gradient is replayed on. 0 (default): every attributed row. n > 0: n "
+             "rows sampled uniformly each time and weighted up, an unbiased estimate of the full gradient. "
+             "The graph and the loss value are unchanged; the double backward, about 70%% of a graph's "
+             "time, shrinks in proportion.",
+    )
+    group.add_argument(
+        "--student-first-pass-batch-size", type=int, default=None, dest="student_first_pass_batch_size",
+        help="Row chunk of the student's first, plain attribution pass (default: --student-graph-batch-size). "
+             "It keeps no double-backward graph, so 2-4x the replay chunk fits. Same numbers, fewer chunks.",
+    )
+    group.add_argument(
         "--decision-name-tokens", type=str, nargs="+", default=["choice"], choices=list(DECISION_NAME_TOKENS),
         dest="decision_name_tokens",
         help="--graph-position decision-tokens: which tool-name tokens get a graph. 'choice' (default): the "
@@ -1330,6 +1349,8 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_edge_topk=args.graph_edge_topk,
         graph_restrict_rows=args.graph_restrict_rows,
         graph_row_targets=args.graph_row_targets,
+        graph_replay_rows=args.graph_replay_rows,
+        student_first_pass_batch_size=args.student_first_pass_batch_size,
         decision_name_tokens=args.decision_name_tokens,
         graph_position_bands=args.graph_position_bands,
         output_node_positions=args.output_node_positions,
