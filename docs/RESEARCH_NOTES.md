@@ -70,6 +70,8 @@ both models have (`graph.py:select_membership`):
   with the highest influence. `--graph-position-bands b` splits each position into b depth bands by relative
   layer, each with its own 100;
 - one **output node** (label `dla`): the 100 neurons anywhere in the prompt with the highest output score.
+  `--output-node-positions last` takes them from the last token only (§7.1 item 13: the default node is
+  mostly a few late-layer neurons repeated across earlier tokens).
 
 There is no candidate pool. Until 2026-12-05 each layer first kept its top `prop` of (token, neuron) cells
 (teacher 1%, student 3%) and both kinds of node were filled from that pool. A position with few pooled
@@ -502,9 +504,13 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
     depth bands.
   - The old and new `graph_kd.py` end to end with an fp32 teacher: KD and graph loss equal to four digits
     over three optimizer steps. Resume reproduced the uninterrupted run's next step exactly.
-  - Not checked locally (no GPU): the bf16-autocast student path on CUDA (simulated with CPU autocast: loss
-    within 6e-4, gradient cosine ≥ 0.994 of fp32), and `dump_decision_graphs.py`, `graph_distance.py`,
-    `membership_check.py`, which need a GPU. Read step 1 of the first GPU run before trusting a long one.
+  - First GPU run (RTX 5090, N = 100, τ = 2, seed 1, commit `41cfac8`) against the pool-based run with the
+    same seed: step-1 KL 12.7105 in both, the same baselines (teacher 0.990 seen / 0.954 held-out, student
+    0), the same share of parameters changed at step 1 (2.4%), the same memory (peak 19.7 GB at step 1,
+    25 GB at most) and the same student graph time (5–7 s per step). The step-1 graph loss is 0.031
+    against 0.046, as expected from a different construction (full nodes, a different output node).
+  - Still not run: `dump_decision_graphs.py`, `graph_distance.py`, `membership_check.py` (they need a GPU
+    and trained students).
   
   Three things were dropped that changed no number: logit rows were attributed for every graph and never
   read by the loss; the student's supernode adjacency was aggregated twice per graph; a per-graph summary
@@ -704,13 +710,32 @@ but no lookups.
       with `--supergraph-aggregation raw-signed`, which keeps edge sign.
     - New options: squared-and-renormalised weights, teacher top-K, and the 1-D Wasserstein over token
       positions (item 3).
-13. **Output node.** It is chosen by direct-logit match (DLA) from candidates at *any* position. On the
-    untrained student, 88% of its neurons sat at earlier tokens, where their write cannot reach the logits
-    directly. Variants:
-    - (a) DLA neurons at the last position only.
+13. **Output node.** It is the top 100 neurons by direct-logit match (DLA), from every neuron at *any*
+    position (`--output-node-positions all`, the default since 2026-12-05). The score of neuron j at token
+    p uses only its activation there and its fixed projection onto the salient logits, so the last token
+    has no privilege. Measured on the untrained student (40 decision-token cuts, mean 77 tokens; member
+    choice only, no training):
+
+    | output node | at the last token | tokens it spans | distinct (layer, neuron) | in last 2 layers |
+    | --- | --- | --- | --- | --- |
+    | 3% pool (old) | 7% | 45 | 48 | 47% |
+    | every neuron, any token (default) | 2% | 51 | 30 | 78% |
+    | every neuron, last token only | 100% | 1 | 100 | 53% |
+
+    - The default node is about 30 late-layer neurons repeated across about 51 tokens. A write at an
+      earlier token cannot reach the attributed logits directly, so this node mostly measures where a few
+      logit-aligned neurons happen to be active. The pool had hidden some of this: it shares only 31 of
+      100 neurons with the pool-based node (sd 12).
+    - The last-token node shares 2 of 100 neurons with the default one, and 21 with the last-token
+      position node.
+    - This says what the nodes are, not which one trains better. Both are in the 2026-12-05 screen.
+
+    Variants:
+    - (a) DLA neurons at the last position only. **Exists:** `--output-node-positions last`.
     - (b) One logit node equal to the attribution target itself (the teacher-probability-weighted top
       logits minus the mean). Its row is every supernode's edge into the output, as in circuit tracing.
-      The graph already attributes logits (`skip_logit_attribution=False`), and it costs one target.
+      Logit rows are no longer attributed (nothing read them, removed 2026-12-05), so this needs one
+      extra target per graph.
     - (c) One logit node per teacher top token, or a contrast node logit(gold) − logit(strongest
       distractor). This shows which supernodes push toward Delhi rather than Dallas.
     - (d) No output node: the last-token row only.
@@ -844,11 +869,21 @@ Settings that save memory or time without changing results:
   - `results/toolcall_lowdata/`: low-data runs, baselines, temperature runs and screens.
 - **Results in the repo:** `results/` (`anova_study`, `baselines`, `standard_kd`, `sft`, `bos_mechanism`,
   `swap_graph`, `mix3`, `flops`).
-- **Results on Drive** (`Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/`): `22_add`, `svamp_cot`,
-  `svamp_eq`, `mix3`, `families`, `factors`, `lowdata`, `bind`, `chain`, `chainlong`, `toolcall`
-  (`toolcall_ctx2-*` = the tool-call runs; `toolcall/models/` holds the teachers and KD students). Each run
-  directory has `<name>.json` (full history: per-step losses, gradient metrics, evals, config) and
-  `training_curves.png`.
-- **Teacher target caches:** Drive `cache/`. **Datasets:** Drive `datasets/`.
+- **Results on Drive** (`Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/`): tool-call runs only since
+  the 2026-12-05 cleanup. `toolcall/` (first runs; `toolcall/models/` holds the teachers and KD students),
+  `toolcall_5090_*` (low-data, temperature, sweep and screen runs; `toolcall_5090_n100_v2` = pool-free
+  code), `graph_dumps`, `graph_diag`, `vast_logs`. Each run directory has `<name>.json` (full history:
+  per-step losses, gradient metrics, evals, config) and `training_curves.png`.
+- **Teacher target caches:** Drive `cache/` (version 2 only). **Datasets:** Drive `datasets/` (the six
+  tool-call sets).
+- **Drive archive:** `archive_pre_toolcall/` holds everything from the earlier iterations, moved and not
+  deleted: `FINAL_RESULTS/` (`22_add`, `graph_anova_study` and `standard_kd` with the three 22_add models,
+  `factors` with the mix3 models, `svamp*`, `mix3`, `families`, `lowdata`, `bind`, `chain*`, heatmaps),
+  `datasets/`, `cache_v1/` (teacher targets built with the candidate pool), `results/`, `sft_models/`,
+  `notebooks/`. A run of an old commit needs its folders moved back, or `DIR_ROOT` pointed at the archive.
+- **Student weights of finished sweep runs are not kept.** On 2026-12-05 the `final_checkpoint` of 34
+  tool-call runs (31 GB) went to the Drive trash; every run's history JSON stayed. Kept: all of
+  `toolcall/models/` and the KD / GRAD pair in `toolcall_5090_n100_ckpt`. `CLEANUP_2026-12-05.txt` in the
+  project folder lists every move and removal.
 - **Paper:** `latex/graph_distillation/paper.tex` (22_add result; outdated, and its plot scripts are among
   the removed code).
