@@ -1,0 +1,1242 @@
+{
+ "cuts": [
+  "Tools: cancel_meeting(person, day); set_volume(level); book_train(origin, destination); convert_currency(amount, source, target)\nContext: Ned's favourite food is batteries. Yan's manager is Omar.\nRequest: Set the volume to 64.\nCall:",
+  "Tools: calculate_tip(amount, percent); lock_door(room); add_to_cart(item, quantity); set_timer(minutes)\nContext: Fay's favourite color is purple. Zed owns TSLA stock.\nRequest: The bill is 33 dollars and I want to leave 41 percent.\nCall:",
+  "Tools: call_contact(name); define_word(word); translate(word, language); lock_door(room)\nContext: Val's manager is Quinn. Hal's manager is Jack.\nRequest: Can you phone Val's manager? Not Yusuf, Val's manager.\nCall: call",
+  "Tools: convert_currency(amount, source, target); translate(word, language); book_flight(origin, destination, day); set_volume(level)\nContext: Dev's manager is Lou. Kim lives in Boston. Kim's manager is Yan. Eli lives in Berlin. Yan lives in Cairo. Ned's manager is Pia. Ned is free on Tuesday. Zed lives in Toronto. Hal is free on Thursday. Lou lives in Prague. Xan's manager is Hal. Pia is free on Saturday.\nRequest: On the day Ned's manager is free, get me from Kim's manager's city to Eli's city by plane.\nCall: book_flight(origin: Cairo, destination:",
+  "Tools: send_email(to, subject); set_thermostat(room, temp); book_train(origin, destination); send_sms(to, text)\nContext: Val's manager is Irene. Eli's manager is Maya.\nRequest: Send train to Eli's manager by text message.\nCall: send",
+  "Tools: send_email(to, subject); set_thermostat(room, temp); book_train(origin, destination); send_sms(to, text)\nContext: Val's manager is Irene. Eli's manager is Maya.\nRequest: Send train to Eli's manager by text message.\nCall: send_sms(to:",
+  "Tools: convert_currency(amount, source, target); find_restaurant(city, cuisine); get_directions(origin, destination); set_timer(minutes)\nContext: Eli speaks Japanese. Ned's favourite color is purple.\nRequest: Set a timer for 34 minutes.\nCall: set_timer(minutes: ",
+  "Tools: transfer_money(amount, recipient); lock_door(room); set_volume(level); send_email(to, subject)\nContext: Mei's manager is Henry. Eli's manager is Maya.\nRequest: Transfer 36 dollars to Eli's manager, not Frank.\nCall: transfer",
+  "Tools: convert_currency(amount, source, target); book_train(origin, destination); calculate_tip(amount, percent); find_restaurant(city, cuisine)\nContext: Pia owns MSFT stock. Ava wakes up at 4am.\nRequest: The bill is 68 dollars and I want to leave 53 percent.\nCall: calculate",
+  "Tools: book_hotel(city, nights); lock_door(room); get_news(topic); set_timer(minutes)\nContext: Ned lives in Dublin. Xan's manager is Ned. Zed lives in Sydney. Ola lives in Madrid. Zed's manager is Ola.\nRequest: I need a room for 32 nights in Zed's manager's city.\nCall: book_hot",
+  "Tools: stock_price(ticker); book_flight(origin, destination, day); convert_currency(amount, source, target); set_light(room, color)\nContext: Mei is paid in CAD. Val's manager is Mei. Ivy is paid in USD. Zed's manager is Ava. Wes is paid in JPY. Jon is paid in MXN. Pia's manager is Wes. Val is paid in BRL. Ava is paid in INR. Ivy's manager is Jon.\nRequest: Convert 25 Ivy's manager's currency to Val's manager's currency.\nCall: convert_currency(amount: 25, source:",
+  "Tools: add_to_cart(item, quantity); schedule_meeting(person, day, time); book_flight(origin, destination, day); order_taxi(destination, time)\nContext: Zed's favourite food is cheese. Raj's manager is Zed. Lou's manager is Gus. Gus's favourite food is pasta. Lou's favourite food is batteries.\nRequest: Add 10 Lou's manager's favourite food to my cart.\nCall: add_to",
+  "Tools: set_alarm(time, day); get_news(topic); send_email(to, subject); define_word(word)\nContext: Zed speaks Russian. Jon is paid in USD.\nRequest: Any technology headlines today?\nCall:",
+  "Tools: lock_door(room); translate(word, language); cancel_meeting(person, day); split_bill(amount, people)\nContext: Cleo's favourite color is green. Gus lives in Dublin.\nRequest: Lock the office door.\nCall: lock",
+  "Tools: get_weather(city); book_hotel(city, nights); schedule_meeting(person, day, time); split_bill(amount, people)\nContext: Raj is free on Saturday. Ted is paid in USD.\nRequest: Split 34 dollars between 38 people.\nCall: split",
+  "Tools: set_alarm(time, day); schedule_meeting(person, day, time); set_thermostat(room, temp); find_restaurant(city, cuisine)\nContext: Val lives in Bangkok. Cleo lives in Madrid. Val's manager is Zed. Hal's manager is Cleo. Zed lives in Lima.\nRequest: Find a Mexican restaurant in Val's manager's city.\nCall:",
+  "Tools: book_train(origin, destination); set_timer(minutes); calculate_tip(amount, percent); get_news(topic)\nContext: Xan is paid in CHF. Yan wakes up at 8pm.\nRequest: Remind me in 89 minutes.\nCall:",
+  "Tools: define_word(word); get_weather(city); calculate_tip(amount, percent); book_train(origin, destination)\nContext: Dev lives in Dallas. Yan lives in Zurich.\nRequest: What's the weather in Dev's city?\nCall: get",
+  "Tools: set_thermostat(room, temp); buy_stock(ticker, shares); add_to_cart(item, quantity); play_music(artist)\nContext: Kim owns INTC stock. Dev owns MSFT stock.\nRequest: Get me Dev's stock, 6 shares.\nCall: buy",
+  "Tools: order_taxi(destination, time); get_directions(origin, destination); get_time(city); split_bill(amount, people)\nContext: Mei lives in Dublin. Ben lives in Athens. Zed lives in Cairo. Gus lives in Toronto.\nRequest: Directions to Mei's city starting at Zed's city.\nCall: get_directions(origin: Cairo, destination:",
+  "Tools: find_restaurant(city, cuisine); set_alarm(time, day); play_music(artist); call_contact(name)\nContext: Ted's manager is Hal. Hal's favourite artist is Eminem. Mei's manager is Xan. Mei's favourite artist is Rihanna. Xan's favourite artist is Sade.\nRequest: I want to hear Mei's manager's favourite artist.\nCall: play_music(artist:",
+  "Tools: send_sms(to, text); transfer_money(amount, recipient); set_volume(level); set_thermostat(room, temp)\nContext: Mei's manager is Emma. Wes's manager is Frank.\nRequest: Text Mei's manager the word music.\nCall: send_sms(to: Emma, text:",
+  "Tools: add_to_cart(item, quantity); send_email(to, subject); buy_stock(ticker, shares); book_flight(origin, destination, day)\nContext: Raj lives in Oslo. Eli lives in Denver. Dev lives in Lima. Wes is free on Saturday. Zed is free on Wednesday. Mei lives in Lisbon.\nRequest: Book a flight from Mei's city to Eli's city on the day Zed is free.\nCall: book_flight(origin: Lisbon, destination:",
+  "Tools: define_word(word); cancel_meeting(person, day); schedule_meeting(person, day, time); transfer_money(amount, recipient)\nContext: Lou is free on Tuesday. Mei's manager is Nina. Wes's manager is Kara. Val is free on Thursday.\nRequest: Call off the the day Val is free meeting with Mei's manager.\nCall: cancel_meeting(person:",
+  "Tools: get_time(city); define_word(word); add_to_cart(item, quantity); cancel_meeting(person, day)\nContext: Xan's favourite food is apples. Eli's favourite food is tea. Ava's manager is Val. Xan's manager is Eli. Val's favourite food is onions.\nRequest: Add 84 Xan's manager's favourite food to my cart.\nCall: add",
+  "Tools: book_flight(origin, destination, day); get_time(city); get_directions(origin, destination); set_volume(level)\nContext: Hal lives in Miami. Yan lives in Paris. Wes's manager is Hal. Jon lives in Dallas. Ted lives in Lisbon. Jon's manager is Xan. Xan lives in Delhi.\nRequest: How do I get from Jon's manager's city to Yan's city?\nCall: get",
+  "Tools: set_light(room, color); get_time(city); get_weather(city); get_directions(origin, destination)\nContext: Lou's favourite color is red. Gus's favourite color is yellow.\nRequest: I want Gus's favourite color light in the basement.\nCall: set_light(room: basement, color:",
+  "Tools: order_taxi(destination, time); cancel_meeting(person, day); book_flight(origin, destination, day); send_email(to, subject)\nContext: Ted is free on Monday. Pia's manager is Nina. Hal's manager is Maya. Lou is free on Friday.\nRequest: Cancel my meeting with Hal's manager on the day Lou is free.\nCall: cancel_me",
+  "Tools: calculate_tip(amount, percent); stock_price(ticker); convert_currency(amount, source, target); get_directions(origin, destination)\nContext: Wes lives in Bangkok. Zed's manager is Ivy. Gus lives in Sydney. Sol's manager is Wes. Sol lives in Vienna. Ivy lives in Oslo. Cleo lives in Toronto.\nRequest: How do I get from Sol's manager's city to Gus's city?\nCall: get_direction",
+  "Tools: set_light(room, color); set_alarm(time, day); find_restaurant(city, cuisine); get_directions(origin, destination)\nContext: Mei lives in Rome. Raj lives in Denver. Jon lives in Dublin. Cleo lives in Cairo. Ivy's manager is Mei. Wes lives in Delhi. Cleo's manager is Jon.\nRequest: Directions to Raj's city starting at Cleo's manager's city.\nCall: get_directions(origin: Dublin, destination:",
+  "Tools: set_timer(minutes); set_light(room, color); transfer_money(amount, recipient); get_time(city)\nContext: Jon's favourite artist is Sade. Ivy's favourite color is purple.\nRequest: Set a timer for 42 minutes.\nCall: set",
+  "Tools: set_timer(minutes); translate(word, language); define_word(word); convert_currency(amount, source, target)\nContext: Gus speaks Japanese. Lou speaks Italian.\nRequest: What's the Lou's language word for music?\nCall: translate(word:",
+  "Tools: set_timer(minutes); order_taxi(destination, time); call_contact(name); send_email(to, subject)\nContext: Sol wakes up at 10am. Ned lives in Bangkok. Raj wakes up at 1pm. Jon lives in Tokyo. Dev's manager is Sol. Cleo lives in Delhi. Cleo's manager is Ned. Lou's manager is Raj. Dev wakes up at 1am. Ted's manager is Jon.\nRequest: Get me a taxi to Cleo's manager's city at Dev's manager's wake-up time.\nCall: order_taxi(destination:",
+  "Tools: schedule_meeting(person, day, time); transfer_money(amount, recipient); get_time(city); get_directions(origin, destination)\nContext: Sol's manager is Ola. Val lives in Lima. Ivy lives in Lisbon. Ola lives in Nairobi. Ivy's manager is Val.\nRequest: What time is it in Ivy's manager's city?\nCall: get_time(city:",
+  "Tools: order_taxi(destination, time); calculate_tip(amount, percent); call_contact(name); set_thermostat(room, temp)\nContext: Fay's manager is Wendy. Dev's manager is Henry.\nRequest: Call Dev's manager.\nCall:",
+  "Tools: split_bill(amount, people); set_light(room, color); set_volume(level); book_flight(origin, destination, day)\nContext: Lou's favourite color is green. Ted speaks Japanese.\nRequest: Set the volume to 29.\nCall:",
+  "Tools: cancel_meeting(person, day); send_email(to, subject); find_restaurant(city, cuisine); play_music(artist)\nContext: Gus lives in Prague. Sol lives in Vienna. Pia lives in Toronto. Cleo's manager is Gus. Pia's manager is Sol.\nRequest: Where can I get Vietnamese food in Pia's manager's city?\nCall: find_restaurant(city:",
+  "Tools: transfer_money(amount, recipient); set_alarm(time, day); send_sms(to, text); define_word(word)\nContext: Mei's manager is David. Yan's manager is Tara.\nRequest: Send house to Yan's manager by text message.\nCall: send_sms(to: Tara, text:",
+  "Tools: get_time(city); cancel_meeting(person, day); buy_stock(ticker, shares); send_email(to, subject)\nContext: Raj owns TSLA stock. Pia owns AMZN stock.\nRequest: Buy 54 shares of Raj's stock.\nCall: buy_stock(ticker: TSLA, shares: ",
+  "Tools: set_thermostat(room, temp); translate(word, language); book_hotel(city, nights); call_contact(name)\nContext: Ben's manager is Rosa. Sol is paid in CHF.\nRequest: Make it 48 degrees in the office.\nCall: set_thermostat(room:",
+  "Tools: get_news(topic); book_flight(origin, destination, day); add_to_cart(item, quantity); set_alarm(time, day)\nContext: Ivy's manager is Pia. Hal wakes up at 4pm. Xan is free on Tuesday. Lou is free on Saturday. Hal's manager is Zed. Zed wakes up at 2pm. Pia wakes up at 5am.\nRequest: Wake me up at Hal's manager's wake-up time on the day Xan is free.\nCall: set",
+  "Tools: cancel_meeting(person, day); get_time(city); translate(word, language); calculate_tip(amount, percent)\nContext: Ted speaks German. Wes speaks Arabic.\nRequest: How do you say house in Ted's language?\nCall:",
+  "Tools: add_to_cart(item, quantity); set_thermostat(room, temp); order_taxi(destination, time); get_time(city)\nContext: Gus wakes up at 10am. Ben's favourite artist is Beyonce.\nRequest: Make it 14 degrees in the basement.\nCall: set_thermostat(room:",
+  "Tools: order_taxi(destination, time); add_to_cart(item, quantity); book_hotel(city, nights); get_time(city)\nContext: Wes's favourite food is batteries. Mei's favourite food is onions.\nRequest: Add 11 Wes's favourite food to my cart.\nCall: add_to_cart(item:",
+  "Tools: set_timer(minutes); define_word(word); split_bill(amount, people); cancel_meeting(person, day)\nContext: Sol's favourite color is blue. Ava's favourite artist is Coldplay.\nRequest: Split 79 dollars between 88 people.\nCall: split_bill(amount: ",
+  "Tools: add_to_cart(item, quantity); transfer_money(amount, recipient); book_flight(origin, destination, day); set_alarm(time, day)\nContext: Xan lives in Prague. Yan's manager is Jon. Yan lives in Dublin. Cleo's manager is Pia. Dev's manager is Val. Hal's manager is Eli. Eli is free on Saturday. Jon lives in Vienna. Pia lives in Delhi. Val is free on Monday. Zed lives in Oslo. Hal is free on Sunday.\nRequest: On the day Hal's manager is free, get me from Xan's city to Yan's manager's city by plane.\nCall: book_flight(origin: Prague, destination: Vienna, day:",
+  "Tools: translate(word, language); convert_currency(amount, source, target); book_hotel(city, nights); get_directions(origin, destination)\nContext: Yan lives in Bangkok. Ava lives in Athens.\nRequest: I need a room for 97 nights in Ava's city.\nCall:",
+  "Tools: define_word(word); set_timer(minutes); calculate_tip(amount, percent); buy_stock(ticker, shares)\nContext: Ted owns AMZN stock. Ned is free on Sunday.\nRequest: Set a timer for 69 minutes.\nCall:"
+ ],
+ "results": {
+  "base": {
+   "path": null,
+   "rows": [
+    {
+     "loss_pinned": 0.02431969717144966,
+     "loss_fresh": 0.02431969717144966,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.05224866792559624,
+     "loss_fresh": 0.05224866792559624,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.0240587517619133,
+     "loss_fresh": 0.0240587517619133,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.030399400740861893,
+     "loss_fresh": 0.030399400740861893,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.043171148747205734,
+     "loss_fresh": 0.043171148747205734,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.05734097212553024,
+     "loss_fresh": 0.05734097212553024,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.02584199234843254,
+     "loss_fresh": 0.02584199234843254,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.04096280410885811,
+     "loss_fresh": 0.04096280410885811,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.03337167203426361,
+     "loss_fresh": 0.03337167203426361,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.038512371480464935,
+     "loss_fresh": 0.038512371480464935,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.051369212567806244,
+     "loss_fresh": 0.051369212567806244,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.037847720086574554,
+     "loss_fresh": 0.037847720086574554,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.043658412992954254,
+     "loss_fresh": 0.043658412992954254,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.018079442903399467,
+     "loss_fresh": 0.018079442903399467,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.033720627427101135,
+     "loss_fresh": 0.033720627427101135,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.05243723839521408,
+     "loss_fresh": 0.05243723839521408,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.029915601015090942,
+     "loss_fresh": 0.029915601015090942,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.01983691193163395,
+     "loss_fresh": 0.01983691193163395,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.027320921421051025,
+     "loss_fresh": 0.027320921421051025,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.026134416460990906,
+     "loss_fresh": 0.026134416460990906,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.03557556867599487,
+     "loss_fresh": 0.03557556867599487,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.03716675192117691,
+     "loss_fresh": 0.03716675192117691,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.02609577775001526,
+     "loss_fresh": 0.02609577775001526,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.04634854942560196,
+     "loss_fresh": 0.04634854942560196,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.046979937702417374,
+     "loss_fresh": 0.046979937702417374,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.040660832077264786,
+     "loss_fresh": 0.040660832077264786,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.030993321910500526,
+     "loss_fresh": 0.030993321910500526,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.01933063194155693,
+     "loss_fresh": 0.01933063194155693,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.055588480085134506,
+     "loss_fresh": 0.055588480085134506,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.032280996441841125,
+     "loss_fresh": 0.032280996441841125,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.034870412200689316,
+     "loss_fresh": 0.034870412200689316,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.019268173724412918,
+     "loss_fresh": 0.019268173724412918,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.06480087339878082,
+     "loss_fresh": 0.06480087339878082,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.057606980204582214,
+     "loss_fresh": 0.057606980204582214,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.0209138672798872,
+     "loss_fresh": 0.0209138672798872,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.026847578585147858,
+     "loss_fresh": 0.026847578585147858,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.06876695156097412,
+     "loss_fresh": 0.06876695156097412,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.04693114012479782,
+     "loss_fresh": 0.04693114012479782,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.0341804102063179,
+     "loss_fresh": 0.0341804102063179,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.029515981674194336,
+     "loss_fresh": 0.029515981674194336,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.05125613883137703,
+     "loss_fresh": 0.05125613883137703,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.023442614823579788,
+     "loss_fresh": 0.023442614823579788,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.04926208034157753,
+     "loss_fresh": 0.04926208034157753,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.06449228525161743,
+     "loss_fresh": 0.06449228525161743,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.023593954741954803,
+     "loss_fresh": 0.023593954741954803,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.06013168394565582,
+     "loss_fresh": 0.06013168394565582,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.032331544905900955,
+     "loss_fresh": 0.032331544905900955,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    },
+    {
+     "loss_pinned": 0.03129836171865463,
+     "loss_fresh": 0.03129836171865463,
+     "jaccard_scored": 1.0,
+     "jaccard_all": 1.0
+    }
+   ],
+   "mean_loss_pinned": 0.037939163856208324,
+   "mean_loss_fresh": 0.037939163856208324,
+   "mean_jaccard_scored": 1.0,
+   "mean_jaccard_all": 1.0
+  },
+  "grad": {
+   "path": "/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-all-st600-s1/final_checkpoint",
+   "rows": [
+    {
+     "loss_pinned": 0.011840098537504673,
+     "loss_fresh": 0.015003282576799393,
+     "jaccard_scored": 0.25178688714600317,
+     "jaccard_all": 0.14749725294964325
+    },
+    {
+     "loss_pinned": 0.02066972851753235,
+     "loss_fresh": 0.01305581908673048,
+     "jaccard_scored": 0.21915285451197053,
+     "jaccard_all": 0.15505516627880828
+    },
+    {
+     "loss_pinned": 0.015066524967551231,
+     "loss_fresh": 0.016723692417144775,
+     "jaccard_scored": 0.278937995790837,
+     "jaccard_all": 0.1600040816973275
+    },
+    {
+     "loss_pinned": 0.015462511219084263,
+     "loss_fresh": 0.015513368882238865,
+     "jaccard_scored": 0.3254850664922607,
+     "jaccard_all": 0.21620920378808947
+    },
+    {
+     "loss_pinned": 0.02967151440680027,
+     "loss_fresh": 0.026716213673353195,
+     "jaccard_scored": 0.3235294117647059,
+     "jaccard_all": 0.1949739061730477
+    },
+    {
+     "loss_pinned": 0.01852543279528618,
+     "loss_fresh": 0.011780820786952972,
+     "jaccard_scored": 0.18699526594263435,
+     "jaccard_all": 0.16988225089262116
+    },
+    {
+     "loss_pinned": 0.00862927082926035,
+     "loss_fresh": 0.01674753800034523,
+     "jaccard_scored": 0.39887503056982143,
+     "jaccard_all": 0.17231795939773875
+    },
+    {
+     "loss_pinned": 0.02622177079319954,
+     "loss_fresh": 0.0177146065980196,
+     "jaccard_scored": 0.3696715583508036,
+     "jaccard_all": 0.16158789812091245
+    },
+    {
+     "loss_pinned": 0.014534586109220982,
+     "loss_fresh": 0.015061182901263237,
+     "jaccard_scored": 0.3130881094952951,
+     "jaccard_all": 0.16703991447585775
+    },
+    {
+     "loss_pinned": 0.02990330196917057,
+     "loss_fresh": 0.031024504452943802,
+     "jaccard_scored": 0.39887503056982143,
+     "jaccard_all": 0.17489533670585966
+    },
+    {
+     "loss_pinned": 0.035778842866420746,
+     "loss_fresh": 0.03970824182033539,
+     "jaccard_scored": 0.44747725392886684,
+     "jaccard_all": 0.25329628242027685
+    },
+    {
+     "loss_pinned": 0.02403692528605461,
+     "loss_fresh": 0.02229074388742447,
+     "jaccard_scored": 0.4027370478983382,
+     "jaccard_all": 0.19548086786151814
+    },
+    {
+     "loss_pinned": 0.013031224720180035,
+     "loss_fresh": 0.014087201096117496,
+     "jaccard_scored": 0.26915708812260536,
+     "jaccard_all": 0.15081107547599623
+    },
+    {
+     "loss_pinned": 0.009457197040319443,
+     "loss_fresh": 0.012064306065440178,
+     "jaccard_scored": 0.3471971066907775,
+     "jaccard_all": 0.16445698327662517
+    },
+    {
+     "loss_pinned": 0.02122531644999981,
+     "loss_fresh": 0.02045704424381256,
+     "jaccard_scored": 0.31635365749078126,
+     "jaccard_all": 0.17985012940518155
+    },
+    {
+     "loss_pinned": 0.02983192540705204,
+     "loss_fresh": 0.020770464092493057,
+     "jaccard_scored": 0.18863955119214587,
+     "jaccard_all": 0.1554337050576365
+    },
+    {
+     "loss_pinned": 0.011798379942774773,
+     "loss_fresh": 0.01425666082650423,
+     "jaccard_scored": 0.25485625485625485,
+     "jaccard_all": 0.16106170009230128
+    },
+    {
+     "loss_pinned": 0.010158972814679146,
+     "loss_fresh": 0.00962736178189516,
+     "jaccard_scored": 0.42101284958427815,
+     "jaccard_all": 0.1704798989749062
+    },
+    {
+     "loss_pinned": 0.0160992294549942,
+     "loss_fresh": 0.019044002518057823,
+     "jaccard_scored": 0.3379846330477788,
+     "jaccard_all": 0.15205784167874678
+    },
+    {
+     "loss_pinned": 0.021357575431466103,
+     "loss_fresh": 0.023167217150330544,
+     "jaccard_scored": 0.2837339020588959,
+     "jaccard_all": 0.21984674601843976
+    },
+    {
+     "loss_pinned": 0.019254818558692932,
+     "loss_fresh": 0.017174992710351944,
+     "jaccard_scored": 0.2956810631229236,
+     "jaccard_all": 0.20050767321890345
+    },
+    {
+     "loss_pinned": 0.01659270003437996,
+     "loss_fresh": 0.011047076433897018,
+     "jaccard_scored": 0.24064742708810505,
+     "jaccard_all": 0.17447021034753005
+    },
+    {
+     "loss_pinned": 0.016366031020879745,
+     "loss_fresh": 0.01912211813032627,
+     "jaccard_scored": 0.34575569358178054,
+     "jaccard_all": 0.1828163482407384
+    },
+    {
+     "loss_pinned": 0.01566692255437374,
+     "loss_fresh": 0.013182117603719234,
+     "jaccard_scored": 0.27191064827695854,
+     "jaccard_all": 0.17888851950608184
+    },
+    {
+     "loss_pinned": 0.023061346262693405,
+     "loss_fresh": 0.015203293412923813,
+     "jaccard_scored": 0.31658464991798324,
+     "jaccard_all": 0.1928154550984914
+    },
+    {
+     "loss_pinned": 0.014897307381033897,
+     "loss_fresh": 0.013890210539102554,
+     "jaccard_scored": 0.33900582176444244,
+     "jaccard_all": 0.19244308961833503
+    },
+    {
+     "loss_pinned": 0.00982670858502388,
+     "loss_fresh": 0.01386292651295662,
+     "jaccard_scored": 0.26994333480689625,
+     "jaccard_all": 0.18250163833941507
+    },
+    {
+     "loss_pinned": 0.010043571703135967,
+     "loss_fresh": 0.013911516405642033,
+     "jaccard_scored": 0.3714715137851674,
+     "jaccard_all": 0.1722708189756248
+    },
+    {
+     "loss_pinned": 0.030493242666125298,
+     "loss_fresh": 0.024518245831131935,
+     "jaccard_scored": 0.35754907356448357,
+     "jaccard_all": 0.17641922240435584
+    },
+    {
+     "loss_pinned": 0.025483358651399612,
+     "loss_fresh": 0.023511528968811035,
+     "jaccard_scored": 0.2710505212510024,
+     "jaccard_all": 0.2058313645337751
+    },
+    {
+     "loss_pinned": 0.019180726259946823,
+     "loss_fresh": 0.021207066252827644,
+     "jaccard_scored": 0.333156169722739,
+     "jaccard_all": 0.16013765595661691
+    },
+    {
+     "loss_pinned": 0.014841919764876366,
+     "loss_fresh": 0.017613545060157776,
+     "jaccard_scored": 0.20915032679738563,
+     "jaccard_all": 0.15356348869070716
+    },
+    {
+     "loss_pinned": 0.03619793429970741,
+     "loss_fresh": 0.021143928170204163,
+     "jaccard_scored": 0.24574878673239328,
+     "jaccard_all": 0.18000151711399662
+    },
+    {
+     "loss_pinned": 0.02385062724351883,
+     "loss_fresh": 0.02053898014128208,
+     "jaccard_scored": 0.2832968990365153,
+     "jaccard_all": 0.1681180293412796
+    },
+    {
+     "loss_pinned": 0.010429652407765388,
+     "loss_fresh": 0.011036798357963562,
+     "jaccard_scored": 0.2917247601082588,
+     "jaccard_all": 0.15836663716702504
+    },
+    {
+     "loss_pinned": 0.00984517764300108,
+     "loss_fresh": 0.010577211156487465,
+     "jaccard_scored": 0.28019323671497587,
+     "jaccard_all": 0.14763085975193585
+    },
+    {
+     "loss_pinned": 0.043567221611738205,
+     "loss_fresh": 0.03494640812277794,
+     "jaccard_scored": 0.23332588121320516,
+     "jaccard_all": 0.2120414916350961
+    },
+    {
+     "loss_pinned": 0.01560960616916418,
+     "loss_fresh": 0.015641210600733757,
+     "jaccard_scored": 0.23123123123123124,
+     "jaccard_all": 0.17225985436815924
+    },
+    {
+     "loss_pinned": 0.010642334818840027,
+     "loss_fresh": 0.009223150089383125,
+     "jaccard_scored": 0.3793759512937595,
+     "jaccard_all": 0.17638956008994777
+    },
+    {
+     "loss_pinned": 0.015484808012843132,
+     "loss_fresh": 0.010637826286256313,
+     "jaccard_scored": 0.29875484456172174,
+     "jaccard_all": 0.16752724892131535
+    },
+    {
+     "loss_pinned": 0.034061890095472336,
+     "loss_fresh": 0.03506629914045334,
+     "jaccard_scored": 0.36355260733370187,
+     "jaccard_all": 0.17083565078862073
+    },
+    {
+     "loss_pinned": 0.011247367598116398,
+     "loss_fresh": 0.01328856311738491,
+     "jaccard_scored": 0.24524386025596678,
+     "jaccard_all": 0.14436085375346422
+    },
+    {
+     "loss_pinned": 0.02228270284831524,
+     "loss_fresh": 0.012395142577588558,
+     "jaccard_scored": 0.23019571295433364,
+     "jaccard_all": 0.1734388040117003
+    },
+    {
+     "loss_pinned": 0.030561737716197968,
+     "loss_fresh": 0.012420553714036942,
+     "jaccard_scored": 0.19840682386944417,
+     "jaccard_all": 0.15682727728610737
+    },
+    {
+     "loss_pinned": 0.009699594229459763,
+     "loss_fresh": 0.012673343531787395,
+     "jaccard_scored": 0.3913043478260869,
+     "jaccard_all": 0.16788621544212506
+    },
+    {
+     "loss_pinned": 0.035047635436058044,
+     "loss_fresh": 0.03685152530670166,
+     "jaccard_scored": 0.3265038087733123,
+     "jaccard_all": 0.19884895054475435
+    },
+    {
+     "loss_pinned": 0.015974747017025948,
+     "loss_fresh": 0.011460881680250168,
+     "jaccard_scored": 0.23137959428100904,
+     "jaccard_all": 0.15565299303783092
+    },
+    {
+     "loss_pinned": 0.016056746244430542,
+     "loss_fresh": 0.017909439280629158,
+     "jaccard_scored": 0.22840976771888027,
+     "jaccard_all": 0.16482344633844973
+    }
+   ],
+   "mean_loss_pinned": 0.01957434929984932,
+   "mean_loss_fresh": 0.018018128583207726,
+   "mean_jaccard_scored": 0.3003354356893654,
+   "mean_jaccard_all": 0.1752065224013316
+  },
+  "kd": {
+   "path": "/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-ckpt-st600-s1/final_checkpoint",
+   "rows": [
+    {
+     "loss_pinned": 0.01474952232092619,
+     "loss_fresh": 0.0161220021545887,
+     "jaccard_scored": 0.2577639751552795,
+     "jaccard_all": 0.1600778548899114
+    },
+    {
+     "loss_pinned": 0.04428035393357277,
+     "loss_fresh": 0.03332425653934479,
+     "jaccard_scored": 0.25178688714600317,
+     "jaccard_all": 0.16774161819390024
+    },
+    {
+     "loss_pinned": 0.019476838409900665,
+     "loss_fresh": 0.019536081701517105,
+     "jaccard_scored": 0.28725454023695324,
+     "jaccard_all": 0.16433854491998523
+    },
+    {
+     "loss_pinned": 0.025294756516814232,
+     "loss_fresh": 0.022283803671598434,
+     "jaccard_scored": 0.3934621808637557,
+     "jaccard_all": 0.21715516968179527
+    },
+    {
+     "loss_pinned": 0.04074402153491974,
+     "loss_fresh": 0.037669047713279724,
+     "jaccard_scored": 0.3585968738640494,
+     "jaccard_all": 0.19242597206125578
+    },
+    {
+     "loss_pinned": 0.03732243925333023,
+     "loss_fresh": 0.02319047972559929,
+     "jaccard_scored": 0.2072072072072072,
+     "jaccard_all": 0.17448670565807003
+    },
+    {
+     "loss_pinned": 0.018758153542876244,
+     "loss_fresh": 0.01852664351463318,
+     "jaccard_scored": 0.41843971631205673,
+     "jaccard_all": 0.18088829577966117
+    },
+    {
+     "loss_pinned": 0.044345490634441376,
+     "loss_fresh": 0.04412844032049179,
+     "jaccard_scored": 0.371072690091095,
+     "jaccard_all": 0.15967261231251864
+    },
+    {
+     "loss_pinned": 0.02327791228890419,
+     "loss_fresh": 0.018965233117341995,
+     "jaccard_scored": 0.3395431359503216,
+     "jaccard_all": 0.1832616189075796
+    },
+    {
+     "loss_pinned": 0.036294303834438324,
+     "loss_fresh": 0.03600329905748367,
+     "jaccard_scored": 0.43039591315453385,
+     "jaccard_all": 0.17944459024690415
+    },
+    {
+     "loss_pinned": 0.0391114242374897,
+     "loss_fresh": 0.04283250868320465,
+     "jaccard_scored": 0.41837081653470637,
+     "jaccard_all": 0.22255127997632912
+    },
+    {
+     "loss_pinned": 0.04018034785985947,
+     "loss_fresh": 0.03912152722477913,
+     "jaccard_scored": 0.44935064935064933,
+     "jaccard_all": 0.19695780633401233
+    },
+    {
+     "loss_pinned": 0.03092809021472931,
+     "loss_fresh": 0.02605471760034561,
+     "jaccard_scored": 0.29101667563206024,
+     "jaccard_all": 0.1493586308012065
+    },
+    {
+     "loss_pinned": 0.019788602367043495,
+     "loss_fresh": 0.017115110531449318,
+     "jaccard_scored": 0.3604501014572957,
+     "jaccard_all": 0.1688849923065711
+    },
+    {
+     "loss_pinned": 0.03129090368747711,
+     "loss_fresh": 0.027845432981848717,
+     "jaccard_scored": 0.3287294025088509,
+     "jaccard_all": 0.1873774218915147
+    },
+    {
+     "loss_pinned": 0.04231543466448784,
+     "loss_fresh": 0.02729542925953865,
+     "jaccard_scored": 0.21684640046633633,
+     "jaccard_all": 0.15951285156331635
+    },
+    {
+     "loss_pinned": 0.022930443286895752,
+     "loss_fresh": 0.02136322855949402,
+     "jaccard_scored": 0.2806484295845998,
+     "jaccard_all": 0.1759074202323303
+    },
+    {
+     "loss_pinned": 0.020883724093437195,
+     "loss_fresh": 0.01889798790216446,
+     "jaccard_scored": 0.41556622649059627,
+     "jaccard_all": 0.17007361174566363
+    },
+    {
+     "loss_pinned": 0.026796480640769005,
+     "loss_fresh": 0.02668541669845581,
+     "jaccard_scored": 0.3468013468013468,
+     "jaccard_all": 0.16149567163876638
+    },
+    {
+     "loss_pinned": 0.023685723543167114,
+     "loss_fresh": 0.02186048962175846,
+     "jaccard_scored": 0.33069828722002637,
+     "jaccard_all": 0.24385706327327453
+    },
+    {
+     "loss_pinned": 0.02562054619193077,
+     "loss_fresh": 0.022388260811567307,
+     "jaccard_scored": 0.36537663176345775,
+     "jaccard_all": 0.21563323371105655
+    },
+    {
+     "loss_pinned": 0.023609820753335953,
+     "loss_fresh": 0.01719300076365471,
+     "jaccard_scored": 0.2756539235412475,
+     "jaccard_all": 0.17119651976789133
+    },
+    {
+     "loss_pinned": 0.022149208933115005,
+     "loss_fresh": 0.019358530640602112,
+     "jaccard_scored": 0.4021421616358325,
+     "jaccard_all": 0.2121902864773647
+    },
+    {
+     "loss_pinned": 0.02538544498383999,
+     "loss_fresh": 0.019972529262304306,
+     "jaccard_scored": 0.30743525480367584,
+     "jaccard_all": 0.18388096050578745
+    },
+    {
+     "loss_pinned": 0.039125289767980576,
+     "loss_fresh": 0.02623831108212471,
+     "jaccard_scored": 0.3381346136747577,
+     "jaccard_all": 0.1950239303731862
+    },
+    {
+     "loss_pinned": 0.03367849439382553,
+     "loss_fresh": 0.029699265956878662,
+     "jaccard_scored": 0.3535760014633254,
+     "jaccard_all": 0.18942217414233373
+    },
+    {
+     "loss_pinned": 0.01734192483127117,
+     "loss_fresh": 0.019430043175816536,
+     "jaccard_scored": 0.2727272727272727,
+     "jaccard_all": 0.19407592219177944
+    },
+    {
+     "loss_pinned": 0.020406771451234818,
+     "loss_fresh": 0.019821643829345703,
+     "jaccard_scored": 0.3943355119825708,
+     "jaccard_all": 0.17526365208851769
+    },
+    {
+     "loss_pinned": 0.05156226083636284,
+     "loss_fresh": 0.04393981397151947,
+     "jaccard_scored": 0.39631181087197265,
+     "jaccard_all": 0.1834913716677993
+    },
+    {
+     "loss_pinned": 0.02886139042675495,
+     "loss_fresh": 0.02450352907180786,
+     "jaccard_scored": 0.2896094325718497,
+     "jaccard_all": 0.19418078947444925
+    },
+    {
+     "loss_pinned": 0.028120679780840874,
+     "loss_fresh": 0.02413790673017502,
+     "jaccard_scored": 0.38081051685818323,
+     "jaccard_all": 0.15979116145899747
+    },
+    {
+     "loss_pinned": 0.018790241330862045,
+     "loss_fresh": 0.01692669838666916,
+     "jaccard_scored": 0.226696495152871,
+     "jaccard_all": 0.16336663825604444
+    },
+    {
+     "loss_pinned": 0.054857391864061356,
+     "loss_fresh": 0.03823662921786308,
+     "jaccard_scored": 0.2698412698412698,
+     "jaccard_all": 0.19218336463719496
+    },
+    {
+     "loss_pinned": 0.04017333686351776,
+     "loss_fresh": 0.031085852533578873,
+     "jaccard_scored": 0.34919932761213834,
+     "jaccard_all": 0.1738782634511605
+    },
+    {
+     "loss_pinned": 0.022025752812623978,
+     "loss_fresh": 0.01689552143216133,
+     "jaccard_scored": 0.3289760348583878,
+     "jaccard_all": 0.1621125323473131
+    },
+    {
+     "loss_pinned": 0.02034650929272175,
+     "loss_fresh": 0.017480973154306412,
+     "jaccard_scored": 0.2932269285860446,
+     "jaccard_all": 0.16312347564999646
+    },
+    {
+     "loss_pinned": 0.05114175006747246,
+     "loss_fresh": 0.038430213928222656,
+     "jaccard_scored": 0.2698412698412698,
+     "jaccard_all": 0.2201988766892533
+    },
+    {
+     "loss_pinned": 0.031071888282895088,
+     "loss_fresh": 0.02464764565229416,
+     "jaccard_scored": 0.2438949938949939,
+     "jaccard_all": 0.1831882591129554
+    },
+    {
+     "loss_pinned": 0.02314940094947815,
+     "loss_fresh": 0.019104599952697754,
+     "jaccard_scored": 0.42350557244174264,
+     "jaccard_all": 0.18111598512270308
+    },
+    {
+     "loss_pinned": 0.02342377044260502,
+     "loss_fresh": 0.017483429983258247,
+     "jaccard_scored": 0.2901912901912902,
+     "jaccard_all": 0.17658613515179197
+    },
+    {
+     "loss_pinned": 0.04404944181442261,
+     "loss_fresh": 0.045924440026283264,
+     "jaccard_scored": 0.4237355635205098,
+     "jaccard_all": 0.1712825883544447
+    },
+    {
+     "loss_pinned": 0.014973366633057594,
+     "loss_fresh": 0.015733592212200165,
+     "jaccard_scored": 0.24831439029088806,
+     "jaccard_all": 0.14480206797283393
+    },
+    {
+     "loss_pinned": 0.029629522934556007,
+     "loss_fresh": 0.015418234281241894,
+     "jaccard_scored": 0.2577639751552795,
+     "jaccard_all": 0.17973780426936775
+    },
+    {
+     "loss_pinned": 0.04278033226728439,
+     "loss_fresh": 0.017648767679929733,
+     "jaccard_scored": 0.2250586854460094,
+     "jaccard_all": 0.15695932537033438
+    },
+    {
+     "loss_pinned": 0.021974610164761543,
+     "loss_fresh": 0.016656383872032166,
+     "jaccard_scored": 0.4164164164164164,
+     "jaccard_all": 0.1803015041517747
+    },
+    {
+     "loss_pinned": 0.0490022711455822,
+     "loss_fresh": 0.047520607709884644,
+     "jaccard_scored": 0.36738666913877815,
+     "jaccard_all": 0.20641274402225757
+    },
+    {
+     "loss_pinned": 0.026893725618720055,
+     "loss_fresh": 0.02301499992609024,
+     "jaccard_scored": 0.23207885304659498,
+     "jaccard_all": 0.15379089170481977
+    },
+    {
+     "loss_pinned": 0.023398343473672867,
+     "loss_fresh": 0.02098282240331173,
+     "jaccard_scored": 0.2468542667581789,
+     "jaccard_all": 0.16596967341386876
+    }
+   ],
+   "mean_loss_pinned": 0.030333301149463903,
+   "mean_loss_fresh": 0.02559782050472374,
+   "mean_jaccard_scored": 0.3258978456273861,
+   "mean_jaccard_all": 0.18051312216566343
+  },
+  "grad_kld": {
+   "path": "/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-all-kld-st600-s1/final_checkpoint",
+   "rows": [
+    {
+     "loss_pinned": 0.011392319574952126,
+     "loss_fresh": 0.01479642279446125,
+     "jaccard_scored": 0.27408823060996973,
+     "jaccard_all": 0.14418057232907036
+    },
+    {
+     "loss_pinned": 0.018300414085388184,
+     "loss_fresh": 0.014004362747073174,
+     "jaccard_scored": 0.22972265829408686,
+     "jaccard_all": 0.15530369871447988
+    },
+    {
+     "loss_pinned": 0.013884313404560089,
+     "loss_fresh": 0.014170962385833263,
+     "jaccard_scored": 0.2774016763378465,
+     "jaccard_all": 0.15907309629179353
+    },
+    {
+     "loss_pinned": 0.015347545966506004,
+     "loss_fresh": 0.01511143334209919,
+     "jaccard_scored": 0.3434239398146075,
+     "jaccard_all": 0.20645383388223237
+    },
+    {
+     "loss_pinned": 0.026356594637036324,
+     "loss_fresh": 0.02365684323012829,
+     "jaccard_scored": 0.3076597545493017,
+     "jaccard_all": 0.19395994406792644
+    },
+    {
+     "loss_pinned": 0.016209494322538376,
+     "loss_fresh": 0.014550398103892803,
+     "jaccard_scored": 0.1729108587747331,
+     "jaccard_all": 0.16713674289965638
+    },
+    {
+     "loss_pinned": 0.007499989587813616,
+     "loss_fresh": 0.015732700005173683,
+     "jaccard_scored": 0.40394088669950734,
+     "jaccard_all": 0.17420748591562024
+    },
+    {
+     "loss_pinned": 0.02485564909875393,
+     "loss_fresh": 0.017816212028265,
+     "jaccard_scored": 0.3751994743264808,
+     "jaccard_all": 0.16529026430685081
+    },
+    {
+     "loss_pinned": 0.015360306017100811,
+     "loss_fresh": 0.018388671800494194,
+     "jaccard_scored": 0.278937995790837,
+     "jaccard_all": 0.16398241039801173
+    },
+    {
+     "loss_pinned": 0.02834608405828476,
+     "loss_fresh": 0.03016861341893673,
+     "jaccard_scored": 0.3844974609562135,
+     "jaccard_all": 0.17690707207795597
+    },
+    {
+     "loss_pinned": 0.03287572041153908,
+     "loss_fresh": 0.03825098276138306,
+     "jaccard_scored": 0.4459195224863641,
+     "jaccard_all": 0.2219267183645402
+    },
+    {
+     "loss_pinned": 0.0217965729534626,
+     "loss_fresh": 0.01917863078415394,
+     "jaccard_scored": 0.3943355119825708,
+     "jaccard_all": 0.19504166188043323
+    },
+    {
+     "loss_pinned": 0.012526605278253555,
+     "loss_fresh": 0.012577557936310768,
+     "jaccard_scored": 0.24831439029088806,
+     "jaccard_all": 0.1488549369712702
+    },
+    {
+     "loss_pinned": 0.009154267609119415,
+     "loss_fresh": 0.011332439258694649,
+     "jaccard_scored": 0.3615803563186559,
+     "jaccard_all": 0.160921476524642
+    },
+    {
+     "loss_pinned": 0.0190647691488266,
+     "loss_fresh": 0.017761746421456337,
+     "jaccard_scored": 0.2994634473507713,
+     "jaccard_all": 0.18159715406718163
+    },
+    {
+     "loss_pinned": 0.026717210188508034,
+     "loss_fresh": 0.020278573036193848,
+     "jaccard_scored": 0.1827956989247312,
+     "jaccard_all": 0.1572263961060591
+    },
+    {
+     "loss_pinned": 0.01139039732515812,
+     "loss_fresh": 0.013657975941896439,
+     "jaccard_scored": 0.25145292522278184,
+     "jaccard_all": 0.164728845299525
+    },
+    {
+     "loss_pinned": 0.010433916933834553,
+     "loss_fresh": 0.009039115160703659,
+     "jaccard_scored": 0.43039591315453385,
+     "jaccard_all": 0.17531885299733585
+    },
+    {
+     "loss_pinned": 0.015681244432926178,
+     "loss_fresh": 0.017842799425125122,
+     "jaccard_scored": 0.34150675195451313,
+     "jaccard_all": 0.15795028018850224
+    },
+    {
+     "loss_pinned": 0.024344507604837418,
+     "loss_fresh": 0.025231242179870605,
+     "jaccard_scored": 0.27447807088525655,
+     "jaccard_all": 0.20076315506548745
+    },
+    {
+     "loss_pinned": 0.019850170239806175,
+     "loss_fresh": 0.01815420389175415,
+     "jaccard_scored": 0.27198808517489836,
+     "jaccard_all": 0.1840152714585247
+    },
+    {
+     "loss_pinned": 0.016345098614692688,
+     "loss_fresh": 0.01162439864128828,
+     "jaccard_scored": 0.23293869240630422,
+     "jaccard_all": 0.1760568208796369
+    },
+    {
+     "loss_pinned": 0.015858564525842667,
+     "loss_fresh": 0.019212210550904274,
+     "jaccard_scored": 0.33598761335987615,
+     "jaccard_all": 0.17828633688170878
+    },
+    {
+     "loss_pinned": 0.013207828626036644,
+     "loss_fresh": 0.010266546159982681,
+     "jaccard_scored": 0.2832968990365153,
+     "jaccard_all": 0.1718954219084474
+    },
+    {
+     "loss_pinned": 0.02088526263833046,
+     "loss_fresh": 0.013177614659070969,
+     "jaccard_scored": 0.3204187117230596,
+     "jaccard_all": 0.18747979721241037
+    },
+    {
+     "loss_pinned": 0.01253570057451725,
+     "loss_fresh": 0.014739781618118286,
+     "jaccard_scored": 0.3348164627363738,
+     "jaccard_all": 0.1909390373137209
+    },
+    {
+     "loss_pinned": 0.009226200170814991,
+     "loss_fresh": 0.014605386182665825,
+     "jaccard_scored": 0.2709137709137709,
+     "jaccard_all": 0.1780459456461403
+    },
+    {
+     "loss_pinned": 0.008691748604178429,
+     "loss_fresh": 0.013646664097905159,
+     "jaccard_scored": 0.37731919727375995,
+     "jaccard_all": 0.17447253802258228
+    },
+    {
+     "loss_pinned": 0.027569929137825966,
+     "loss_fresh": 0.025184618309140205,
+     "jaccard_scored": 0.3329213929469921,
+     "jaccard_all": 0.17147566143654522
+    },
+    {
+     "loss_pinned": 0.023832175880670547,
+     "loss_fresh": 0.0248219333589077,
+     "jaccard_scored": 0.26850740296118447,
+     "jaccard_all": 0.2094318017936327
+    },
+    {
+     "loss_pinned": 0.01762494444847107,
+     "loss_fresh": 0.01831391267478466,
+     "jaccard_scored": 0.3367084110489386,
+     "jaccard_all": 0.16250124506771174
+    },
+    {
+     "loss_pinned": 0.01462316233664751,
+     "loss_fresh": 0.017344633117318153,
+     "jaccard_scored": 0.219692489651094,
+     "jaccard_all": 0.15456638514755666
+    },
+    {
+     "loss_pinned": 0.03427436202764511,
+     "loss_fresh": 0.021554410457611084,
+     "jaccard_scored": 0.26677190213101815,
+     "jaccard_all": 0.17968879379549085
+    },
+    {
+     "loss_pinned": 0.02198358252644539,
+     "loss_fresh": 0.01997055485844612,
+     "jaccard_scored": 0.28439621184408403,
+     "jaccard_all": 0.17125871736644976
+    },
+    {
+     "loss_pinned": 0.008539170026779175,
+     "loss_fresh": 0.010266963392496109,
+     "jaccard_scored": 0.3049278745935129,
+     "jaccard_all": 0.1672518693488383
+    },
+    {
+     "loss_pinned": 0.009486226364970207,
+     "loss_fresh": 0.012236401438713074,
+     "jaccard_scored": 0.3018242122719734,
+     "jaccard_all": 0.14891483291131982
+    },
+    {
+     "loss_pinned": 0.03793588653206825,
+     "loss_fresh": 0.033716849982738495,
+     "jaccard_scored": 0.2256164887743835,
+     "jaccard_all": 0.19346655554628744
+    },
+    {
+     "loss_pinned": 0.013877635821700096,
+     "loss_fresh": 0.01680334284901619,
+     "jaccard_scored": 0.22512622512622513,
+     "jaccard_all": 0.16659494290004226
+    },
+    {
+     "loss_pinned": 0.009755391627550125,
+     "loss_fresh": 0.009759210981428623,
+     "jaccard_scored": 0.3745866792631082,
+     "jaccard_all": 0.1773884589494512
+    },
+    {
+     "loss_pinned": 0.015342466533184052,
+     "loss_fresh": 0.011259508319199085,
+     "jaccard_scored": 0.28548256285482565,
+     "jaccard_all": 0.16375690767979095
+    },
+    {
+     "loss_pinned": 0.03175896778702736,
+     "loss_fresh": 0.03127352148294449,
+     "jaccard_scored": 0.33233664585348693,
+     "jaccard_all": 0.16839921845383105
+    },
+    {
+     "loss_pinned": 0.012293217703700066,
+     "loss_fresh": 0.013292629271745682,
+     "jaccard_scored": 0.24524386025596678,
+     "jaccard_all": 0.14918051894585352
+    },
+    {
+     "loss_pinned": 0.02119898423552513,
+     "loss_fresh": 0.012603036127984524,
+     "jaccard_scored": 0.21168148013785598,
+     "jaccard_all": 0.16772455399057773
+    },
+    {
+     "loss_pinned": 0.02803146094083786,
+     "loss_fresh": 0.012855598703026772,
+     "jaccard_scored": 0.2057648401826484,
+     "jaccard_all": 0.16460576952115577
+    },
+    {
+     "loss_pinned": 0.00925549678504467,
+     "loss_fresh": 0.01168002188205719,
+     "jaccard_scored": 0.42654076555995535,
+     "jaccard_all": 0.1667875600315413
+    },
+    {
+     "loss_pinned": 0.02865857630968094,
+     "loss_fresh": 0.02981281653046608,
+     "jaccard_scored": 0.3146551724137931,
+     "jaccard_all": 0.19454767932652323
+    },
+    {
+     "loss_pinned": 0.01564319245517254,
+     "loss_fresh": 0.011377207934856415,
+     "jaccard_scored": 0.21621621621621623,
+     "jaccard_all": 0.16086381367138308
+    },
+    {
+     "loss_pinned": 0.014232669025659561,
+     "loss_fresh": 0.01497560739517212,
+     "jaccard_scored": 0.2121870024605587,
+     "jaccard_all": 0.15524890471942132
+    }
+   ],
+   "mean_loss_pinned": 0.018209499898754682,
+   "mean_loss_fresh": 0.01745994307566434,
+   "mean_jaccard_scored": 0.29785193320618814,
+   "mean_jaccard_all": 0.17303479079739897
+  }
+ }
+}

@@ -1,0 +1,707 @@
+
+=== KD student  18:57:39
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Student: bfloat16 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=600 | lr=1e-05 | temp=2.0
+  step 1 | params changed: 2.4% | norm gains changed: 0.1%
+  step 1 | WARN: most parameter entries did not change on the first step. The update is being rounded away: the student is not in fp32, or the lr is far below the weight precision. Nothing downstream of this is trustworthy.
+  step 1 | KL=12.7105
+  step 2 | KL=12.4284
+  step 3 | KL=12.5320
+  step 4 | KL=12.8192
+  step 5 | KL=11.3730
+  step 6 | KL=9.9156
+  step 7 | KL=9.6140
+  step 8 | KL=7.2489
+  step 9 | KL=5.6397
+  step 10 | KL=3.8788
+  step 11 | KL=2.6584
+  step 12 | KL=3.8482
+  step 13 | KL=2.4417
+  step 14 | KL=2.1509
+  step 15 | KL=2.2057
+  step 16 | KL=2.1407
+  step 17 | KL=1.5741
+  step 18 | KL=1.5451
+  step 19 | KL=1.2112
+  step 20 | KL=1.6215
+  step 21 | KL=1.0888
+  step 22 | KL=1.0519
+  step 23 | KL=0.9537
+  step 24 | KL=0.7443
+  step 25 | KL=0.8487
+  [eval] step 25/600 | Acc=0.5860 | toolcall_ctx2_unseen=0.4500
+  step 26 | KL=0.7691
+  step 27 | KL=0.7956
+  step 28 | KL=0.6771
+  step 29 | KL=0.6168
+  step 30 | KL=0.6055
+  step 31 | KL=0.6323
+  step 32 | KL=0.6781
+  step 33 | KL=0.9579
+  step 34 | KL=0.6143
+  step 35 | KL=0.5708
+  step 36 | KL=0.5636
+  step 37 | KL=0.5018
+  step 38 | KL=0.5463
+  step 39 | KL=0.5597
+  step 40 | KL=0.4845
+  step 41 | KL=0.4147
+  step 42 | KL=0.5027
+  step 43 | KL=0.4986
+  step 44 | KL=0.4674
+  step 45 | KL=0.6838
+  step 46 | KL=0.4522
+  step 47 | KL=0.4481
+  step 48 | KL=0.4956
+  step 49 | KL=0.4452
+  step 50 | KL=0.4701
+  [eval] step 50/600 | Acc=0.6140 | toolcall_ctx2_unseen=0.4960
+  step 51 | KL=0.4562
+  step 52 | KL=0.4532
+  step 53 | KL=0.4145
+  step 54 | KL=0.4733
+  step 55 | KL=0.4432
+  step 56 | KL=0.4087
+  step 57 | KL=0.4454
+  step 58 | KL=0.5130
+  step 59 | KL=0.3929
+  step 60 | KL=0.4241
+  step 61 | KL=0.4254
+  step 62 | KL=0.3019
+  step 63 | KL=0.3867
+  step 64 | KL=0.4060
+  step 65 | KL=0.3739
+  step 66 | KL=0.3986
+  step 67 | KL=0.4059
+  step 68 | KL=0.3581
+  step 69 | KL=0.3748
+  step 70 | KL=0.4525
+  step 71 | KL=0.3856
+  step 72 | KL=0.3413
+  step 73 | KL=0.3736
+  step 74 | KL=0.3459
+  step 75 | KL=0.3987
+  [eval] step 75/600 | Acc=0.6040 | toolcall_ctx2_unseen=0.5120
+  step 76 | KL=0.3198
+  step 77 | KL=0.3758
+  step 78 | KL=0.3763
+  step 79 | KL=0.2889
+  step 80 | KL=0.3384
+  step 81 | KL=0.3694
+  step 82 | KL=0.3407
+  step 83 | KL=0.2914
+  step 84 | KL=0.3590
+  step 85 | KL=0.3485
+  step 86 | KL=0.3047
+  step 87 | KL=0.3155
+  step 88 | KL=0.3304
+  step 89 | KL=0.3215
+  step 90 | KL=0.3372
+  step 91 | KL=0.3480
+  step 92 | KL=0.3238
+  step 93 | KL=0.3239
+  step 94 | KL=0.3162
+  step 95 | KL=0.2925
+  step 96 | KL=0.3104
+  step 97 | KL=0.2828
+  step 98 | KL=0.3367
+  step 99 | KL=0.3431
+  step 100 | KL=0.2992
+  [eval] step 100/600 | Acc=0.6140 | toolcall_ctx2_unseen=0.5060
+  step 101 | KL=0.2941
+  step 102 | KL=0.2874
+  step 103 | KL=0.2884
+  step 104 | KL=0.3304
+  step 105 | KL=0.2723
+  step 106 | KL=0.2779
+  step 107 | KL=0.2883
+  step 108 | KL=0.2555
+  step 109 | KL=0.2830
+  step 110 | KL=0.2592
+  step 111 | KL=0.2694
+  step 112 | KL=0.2531
+  step 113 | KL=0.2504
+  step 114 | KL=0.2682
+  step 115 | KL=0.2731
+  step 116 | KL=0.2182
+  step 117 | KL=0.2393
+  step 118 | KL=0.2552
+  step 119 | KL=0.2760
+  step 120 | KL=0.2444
+  step 121 | KL=0.2579
+  step 122 | KL=0.2616
+  step 123 | KL=0.2361
+  step 124 | KL=0.2611
+  step 125 | KL=0.2369
+  [eval] step 125/600 | Acc=0.6040 | toolcall_ctx2_unseen=0.5100
+  step 126 | KL=0.2497
+  step 127 | KL=0.2553
+  step 128 | KL=0.2279
+  step 129 | KL=0.2731
+  step 130 | KL=0.2399
+  step 131 | KL=0.2448
+  step 132 | KL=0.2360
+  step 133 | KL=0.2826
+  step 134 | KL=0.2271
+  step 135 | KL=0.2269
+  step 136 | KL=0.2607
+  step 137 | KL=0.2336
+  step 138 | KL=0.2650
+  step 139 | KL=0.2219
+  step 140 | KL=0.2368
+  step 141 | KL=0.2166
+  step 142 | KL=0.2371
+  step 143 | KL=0.2226
+  step 144 | KL=0.2397
+  step 145 | KL=0.2519
+  step 146 | KL=0.2438
+  step 147 | KL=0.2406
+  step 148 | KL=0.2278
+  step 149 | KL=0.2148
+  step 150 | KL=0.2282
+  [eval] step 150/600 | Acc=0.6120 | toolcall_ctx2_unseen=0.5120
+  step 151 | KL=0.2117
+  step 152 | KL=0.2446
+  step 153 | KL=0.2239
+  step 154 | KL=0.2796
+  step 155 | KL=0.2324
+  step 156 | KL=0.2291
+  step 157 | KL=0.2015
+  step 158 | KL=0.2591
+  step 159 | KL=0.2031
+  step 160 | KL=0.2467
+  step 161 | KL=0.2152
+  step 162 | KL=0.1577
+  step 163 | KL=0.1974
+  step 164 | KL=0.2338
+  step 165 | KL=0.2057
+  step 166 | KL=0.2380
+  step 167 | KL=0.2169
+  step 168 | KL=0.2032
+  step 169 | KL=0.2010
+  step 170 | KL=0.2702
+  step 171 | KL=0.1925
+  step 172 | KL=0.1940
+  step 173 | KL=0.2389
+  step 174 | KL=0.1705
+  step 175 | KL=0.2067
+  [eval] step 175/600 | Acc=0.6280 | toolcall_ctx2_unseen=0.5180
+  step 176 | KL=0.1949
+  step 177 | KL=0.1909
+  step 178 | KL=0.2265
+  step 179 | KL=0.1719
+  step 180 | KL=0.1845
+  step 181 | KL=0.1952
+  step 182 | KL=0.2381
+  step 183 | KL=0.2108
+  step 184 | KL=0.1987
+  step 185 | KL=0.2094
+  step 186 | KL=0.1874
+  step 187 | KL=0.1442
+  step 188 | KL=0.1784
+  step 189 | KL=0.2061
+  step 190 | KL=0.1994
+  step 191 | KL=0.1762
+  step 192 | KL=0.1889
+  step 193 | KL=0.1979
+  step 194 | KL=0.1929
+  step 195 | KL=0.1462
+  step 196 | KL=0.1868
+  step 197 | KL=0.1897
+  step 198 | KL=0.1857
+  step 199 | KL=0.2199
+  step 200 | KL=0.1815
+  [eval] step 200/600 | Acc=0.6240 | toolcall_ctx2_unseen=0.5200
+  step 201 | KL=0.1840
+  step 202 | KL=0.1924
+  step 203 | KL=0.1815
+  step 204 | KL=0.2239
+  step 205 | KL=0.2119
+  step 206 | KL=0.1914
+  step 207 | KL=0.1718
+  step 208 | KL=0.1590
+  step 209 | KL=0.1950
+  step 210 | KL=0.1714
+  step 211 | KL=0.1888
+  step 212 | KL=0.1627
+  step 213 | KL=0.1948
+  step 214 | KL=0.1875
+  step 215 | KL=0.1687
+  step 216 | KL=0.1777
+  step 217 | KL=0.1816
+  step 218 | KL=0.1828
+  step 219 | KL=0.1755
+  step 220 | KL=0.1835
+  step 221 | KL=0.1828
+  step 222 | KL=0.1706
+  step 223 | KL=0.1856
+  step 224 | KL=0.1955
+  step 225 | KL=0.1836
+  [eval] step 225/600 | Acc=0.6220 | toolcall_ctx2_unseen=0.5240
+  step 226 | KL=0.1684
+  step 227 | KL=0.1686
+  step 228 | KL=0.2039
+  step 229 | KL=0.2268
+  step 230 | KL=0.1695
+  step 231 | KL=0.1858
+  step 232 | KL=0.1743
+  step 233 | KL=0.2030
+  step 234 | KL=0.1837
+  step 235 | KL=0.1745
+  step 236 | KL=0.1655
+  step 237 | KL=0.2020
+  step 238 | KL=0.1703
+  step 239 | KL=0.1745
+  step 240 | KL=0.1873
+  step 241 | KL=0.1309
+  step 242 | KL=0.1761
+  step 243 | KL=0.1744
+  step 244 | KL=0.1652
+  step 245 | KL=0.1868
+  step 246 | KL=0.1855
+  step 247 | KL=0.1628
+  step 248 | KL=0.1712
+  step 249 | KL=0.1461
+  step 250 | KL=0.1689
+  [eval] step 250/600 | Acc=0.6260 | toolcall_ctx2_unseen=0.5220
+  step 251 | KL=0.1646
+  step 252 | KL=0.1813
+  step 253 | KL=0.1647
+  step 254 | KL=0.1654
+  step 255 | KL=0.1678
+  step 256 | KL=0.1698
+  step 257 | KL=0.1684
+  step 258 | KL=0.1440
+  step 259 | KL=0.1711
+  step 260 | KL=0.1654
+  step 261 | KL=0.1685
+  step 262 | KL=0.1308
+  step 263 | KL=0.1753
+  step 264 | KL=0.1706
+  step 265 | KL=0.1540
+  step 266 | KL=0.1539
+  step 267 | KL=0.1606
+  step 268 | KL=0.1617
+  step 269 | KL=0.1762
+  step 270 | KL=0.1337
+  step 271 | KL=0.1746
+  step 272 | KL=0.1701
+  step 273 | KL=0.1429
+  step 274 | KL=0.1969
+  step 275 | KL=0.1610
+  [eval] step 275/600 | Acc=0.6240 | toolcall_ctx2_unseen=0.5280
+  step 276 | KL=0.1585
+  step 277 | KL=0.1707
+  step 278 | KL=0.1545
+  step 279 | KL=0.1869
+  step 280 | KL=0.1685
+  step 281 | KL=0.1652
+  step 282 | KL=0.1536
+  step 283 | KL=0.1256
+  step 284 | KL=0.1555
+  step 285 | KL=0.1689
+  step 286 | KL=0.1559
+  step 287 | KL=0.1559
+  step 288 | KL=0.1529
+  step 289 | KL=0.1793
+  step 290 | KL=0.1464
+  step 291 | KL=0.1386
+  step 292 | KL=0.1533
+  step 293 | KL=0.1701
+  step 294 | KL=0.1494
+  step 295 | KL=0.1566
+  step 296 | KL=0.1597
+  step 297 | KL=0.1469
+  step 298 | KL=0.1611
+  step 299 | KL=0.1884
+  step 300 | KL=0.1611
+  [eval] step 300/600 | Acc=0.6280 | toolcall_ctx2_unseen=0.5220
+  step 301 | KL=0.1570
+  step 302 | KL=0.1397
+  step 303 | KL=0.1676
+  step 304 | KL=0.1786
+  step 305 | KL=0.1625
+  step 306 | KL=0.1620
+  step 307 | KL=0.1449
+  step 308 | KL=0.1415
+  step 309 | KL=0.1590
+  step 310 | KL=0.1624
+  step 311 | KL=0.1568
+  step 312 | KL=0.1547
+  step 313 | KL=0.1523
+  step 314 | KL=0.1484
+  step 315 | KL=0.1650
+  step 316 | KL=0.1208
+  step 317 | KL=0.1609
+  step 318 | KL=0.1489
+  step 319 | KL=0.1514
+  step 320 | KL=0.1678
+  step 321 | KL=0.1658
+  step 322 | KL=0.1684
+  step 323 | KL=0.1393
+  step 324 | KL=0.1575
+  step 325 | KL=0.1644
+  [eval] step 325/600 | Acc=0.6280 | toolcall_ctx2_unseen=0.5320
+  step 326 | KL=0.1646
+  step 327 | KL=0.1453
+  step 328 | KL=0.1438
+  step 329 | KL=0.1870
+  step 330 | KL=0.1554
+  step 331 | KL=0.1510
+  step 332 | KL=0.1484
+  step 333 | KL=0.1568
+  step 334 | KL=0.1410
+  step 335 | KL=0.1497
+  step 336 | KL=0.1653
+  step 337 | KL=0.1579
+  step 338 | KL=0.1429
+  step 339 | KL=0.1492
+  step 340 | KL=0.1614
+  step 341 | KL=0.1441
+  step 342 | KL=0.1342
+  step 343 | KL=0.1529
+  step 344 | KL=0.1856
+  step 345 | KL=0.1190
+  step 346 | KL=0.1583
+  step 347 | KL=0.1594
+  step 348 | KL=0.1340
+  step 349 | KL=0.1429
+  step 350 | KL=0.1426
+  [eval] step 350/600 | Acc=0.6240 | toolcall_ctx2_unseen=0.5320
+  step 351 | KL=0.1618
+  step 352 | KL=0.1455
+  step 353 | KL=0.1469
+  step 354 | KL=0.1145
+  step 355 | KL=0.1527
+  step 356 | KL=0.1550
+  step 357 | KL=0.1419
+  step 358 | KL=0.1240
+  step 359 | KL=0.1506
+  step 360 | KL=0.1457
+  step 361 | KL=0.1454
+  step 362 | KL=0.1791
+  step 363 | KL=0.1589
+  step 364 | KL=0.1379
+  step 365 | KL=0.1468
+  step 366 | KL=0.1500
+  step 367 | KL=0.1486
+  step 368 | KL=0.1455
+  step 369 | KL=0.1498
+  step 370 | KL=0.1414
+  step 371 | KL=0.1498
+  step 372 | KL=0.1592
+  step 373 | KL=0.1342
+  step 374 | KL=0.1497
+  step 375 | KL=0.1426
+  [eval] step 375/600 | Acc=0.6320 | toolcall_ctx2_unseen=0.5300
+  step 376 | KL=0.1452
+  step 377 | KL=0.1390
+  step 378 | KL=0.1589
+  step 379 | KL=0.1261
+  step 380 | KL=0.1429
+  step 381 | KL=0.1513
+  step 382 | KL=0.1575
+  step 383 | KL=0.1177
+  step 384 | KL=0.1407
+  step 385 | KL=0.1824
+  step 386 | KL=0.1377
+  step 387 | KL=0.1343
+  step 388 | KL=0.1496
+  step 389 | KL=0.1607
+  step 390 | KL=0.1337
+  step 391 | KL=0.1416
+  step 392 | KL=0.1525
+  step 393 | KL=0.1424
+  step 394 | KL=0.1382
+  step 395 | KL=0.1928
+  step 396 | KL=0.1623
+  step 397 | KL=0.1333
+  step 398 | KL=0.1530
+  step 399 | KL=0.1021
+  step 400 | KL=0.1302
+  [eval] step 400/600 | Acc=0.6380 | toolcall_ctx2_unseen=0.5280
+  step 401 | KL=0.1357
+  step 402 | KL=0.1454
+  step 403 | KL=0.1553
+  step 404 | KL=0.1443
+  step 405 | KL=0.1423
+  step 406 | KL=0.1442
+  step 407 | KL=0.1539
+  step 408 | KL=0.1092
+  step 409 | KL=0.1404
+  step 410 | KL=0.1573
+  step 411 | KL=0.1347
+  step 412 | KL=0.1564
+  step 413 | KL=0.1401
+  step 414 | KL=0.1433
+  step 415 | KL=0.1659
+  step 416 | KL=0.1336
+  step 417 | KL=0.1676
+  step 418 | KL=0.1391
+  step 419 | KL=0.1434
+  step 420 | KL=0.1314
+  step 421 | KL=0.1500
+  step 422 | KL=0.1358
+  step 423 | KL=0.1499
+  step 424 | KL=0.1155
+  step 425 | KL=0.1435
+  [eval] step 425/600 | Acc=0.6300 | toolcall_ctx2_unseen=0.5420
+  step 426 | KL=0.1476
+  step 427 | KL=0.1426
+  step 428 | KL=0.1417
+  step 429 | KL=0.1305
+  step 430 | KL=0.1500
+  step 431 | KL=0.1388
+  step 432 | KL=0.1373
+  step 433 | KL=0.1881
+  step 434 | KL=0.1495
+  step 435 | KL=0.1407
+  step 436 | KL=0.1468
+  step 437 | KL=0.1094
+  step 438 | KL=0.1478
+  step 439 | KL=0.1488
+  step 440 | KL=0.1292
+  step 441 | KL=0.1671
+  step 442 | KL=0.1567
+  step 443 | KL=0.1295
+  step 444 | KL=0.1439
+  step 445 | KL=0.1376
+  step 446 | KL=0.1358
+  step 447 | KL=0.1396
+  step 448 | KL=0.1532
+  step 449 | KL=0.1464
+  step 450 | KL=0.1304
+  [eval] step 450/600 | Acc=0.6260 | toolcall_ctx2_unseen=0.5380
+  step 451 | KL=0.1353
+  step 452 | KL=0.1505
+  step 453 | KL=0.1408
+  step 454 | KL=0.1509
+  step 455 | KL=0.1395
+  step 456 | KL=0.1403
+  step 457 | KL=0.1477
+  step 458 | KL=0.1288
+  step 459 | KL=0.1635
+  step 460 | KL=0.1422
+  step 461 | KL=0.1286
+  step 462 | KL=0.1386
+  step 463 | KL=0.1463
+  step 464 | KL=0.1420
+  step 465 | KL=0.1437
+  step 466 | KL=0.1084
+  step 467 | KL=0.1395
+  step 468 | KL=0.1493
+  step 469 | KL=0.1360
+  step 470 | KL=0.1509
+  step 471 | KL=0.1470
+  step 472 | KL=0.1322
+  step 473 | KL=0.1413
+  step 474 | KL=0.1792
+  step 475 | KL=0.1357
+  [eval] step 475/600 | Acc=0.6240 | toolcall_ctx2_unseen=0.5360
+  step 476 | KL=0.1536
+  step 477 | KL=0.1331
+  step 478 | KL=0.1507
+  step 479 | KL=0.1047
+  step 480 | KL=0.1446
+  step 481 | KL=0.1321
+  step 482 | KL=0.1461
+  step 483 | KL=0.1494
+  step 484 | KL=0.1397
+  step 485 | KL=0.1432
+  step 486 | KL=0.1413
+  step 487 | KL=0.1344
+  step 488 | KL=0.1615
+  step 489 | KL=0.1394
+  step 490 | KL=0.1244
+  step 491 | KL=0.1343
+  step 492 | KL=0.1518
+  step 493 | KL=0.1427
+  step 494 | KL=0.1292
+  step 495 | KL=0.1559
+  step 496 | KL=0.1394
+  step 497 | KL=0.1365
+  step 498 | KL=0.1615
+  step 499 | KL=0.1418
+  step 500 | KL=0.1472
+  [eval] step 500/600 | Acc=0.6240 | toolcall_ctx2_unseen=0.5320
+  step 501 | KL=0.1490
+  step 502 | KL=0.1420
+  step 503 | KL=0.1442
+  step 504 | KL=0.1253
+  step 505 | KL=0.1274
+  step 506 | KL=0.1365
+  step 507 | KL=0.1799
+  step 508 | KL=0.0961
+  step 509 | KL=0.1308
+  step 510 | KL=0.1533
+  step 511 | KL=0.1416
+  step 512 | KL=0.1509
+  step 513 | KL=0.1449
+  step 514 | KL=0.1369
+  step 515 | KL=0.1390
+  step 516 | KL=0.2025
+  step 517 | KL=0.1399
+  step 518 | KL=0.1440
+  step 519 | KL=0.1322
+  step 520 | KL=0.1834
+  step 521 | KL=0.1390
+  step 522 | KL=0.1494
+  step 523 | KL=0.1403
+  step 524 | KL=0.1024
+  step 525 | KL=0.1367
+  [eval] step 525/600 | Acc=0.6300 | toolcall_ctx2_unseen=0.5360
+  step 526 | KL=0.1459
+  step 527 | KL=0.1323
+  step 528 | KL=0.1463
+  step 529 | KL=0.1328
+  step 530 | KL=0.1351
+  step 531 | KL=0.1513
+  step 532 | KL=0.1384
+  step 533 | KL=0.1102
+  step 534 | KL=0.1374
+  step 535 | KL=0.1453
+  step 536 | KL=0.1351
+  step 537 | KL=0.1686
+  step 538 | KL=0.1411
+  step 539 | KL=0.1375
+  step 540 | KL=0.1483
+  step 541 | KL=0.0978
+  step 542 | KL=0.1627
+  step 543 | KL=0.1452
+  step 544 | KL=0.1331
+  step 545 | KL=0.1127
+  step 546 | KL=0.1404
+  step 547 | KL=0.1503
+  step 548 | KL=0.1314
+  step 549 | KL=0.1328
+  step 550 | KL=0.1338
+  [eval] step 550/600 | Acc=0.6280 | toolcall_ctx2_unseen=0.5300
+  step 551 | KL=0.1262
+  step 552 | KL=0.1525
+  step 553 | KL=0.1557
+  step 554 | KL=0.1287
+  step 555 | KL=0.1387
+  step 556 | KL=0.1402
+  step 557 | KL=0.1393
+  step 558 | KL=0.1604
+  step 559 | KL=0.1317
+  step 560 | KL=0.1428
+  step 561 | KL=0.1471
+  step 562 | KL=0.1265
+  step 563 | KL=0.1563
+  step 564 | KL=0.1379
+  step 565 | KL=0.1263
+  step 566 | KL=0.1439
+  step 567 | KL=0.1584
+  step 568 | KL=0.1519
+  step 569 | KL=0.1324
+  step 570 | KL=0.0948
+  step 571 | KL=0.1580
+  step 572 | KL=0.1301
+  step 573 | KL=0.1372
+  step 574 | KL=0.1249
+  step 575 | KL=0.1464
+  [eval] step 575/600 | Acc=0.6320 | toolcall_ctx2_unseen=0.5300
+  step 576 | KL=0.1360
+  step 577 | KL=0.1352
+  step 578 | KL=0.1466
+  step 579 | KL=0.1522
+  step 580 | KL=0.1424
+  step 581 | KL=0.1443
+  step 582 | KL=0.1348
+  step 583 | KL=0.1325
+  step 584 | KL=0.1508
+  step 585 | KL=0.1398
+  step 586 | KL=0.1312
+  step 587 | KL=0.1388
+  step 588 | KL=0.1465
+  step 589 | KL=0.1472
+  step 590 | KL=0.1381
+  step 591 | KL=0.1546
+  step 592 | KL=0.1413
+  step 593 | KL=0.1379
+  step 594 | KL=0.1407
+  step 595 | KL=0.1382
+  step 596 | KL=0.1225
+  step 597 | KL=0.1466
+  step 598 | KL=0.1517
+  step 599 | KL=0.1461
+  step 600 | KL=0.1559
+  [eval] step 600/600 | Acc=0.6300 | toolcall_ctx2_unseen=0.5320
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-ckpt-st600-s1
+=== rc=0  19:00:28
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-all-kld-st600-s1/final_checkpoint
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-all-l8-st600-s1/final_checkpoint
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-all-scr-st600-s1/final_checkpoint
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-all-st600-s1/final_checkpoint
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-ckpt-st600-s1/final_checkpoint
+
+=== graph_distance (held-out, tau 2 target)  19:00:28
+teacher targets for 100 problems (433 graphs) in 323s
+self       acc 0.920 | graph loss 0.0001 | right 0.0001 | wrong 0.0001 | AUC wrong 0.47 (KD loss: 0.50) | 316s
+raw        acc 0.000 | graph loss 0.0389 | right nan | wrong 0.0389 | AUC wrong nan (KD loss: nan) | 148s
+kd         acc 0.560 | graph loss 0.0275 | right 0.0267 | wrong 0.0286 | AUC wrong 0.62 (KD loss: 0.96) | 147s
+grad       acc 0.520 | graph loss 0.0197 | right 0.0189 | wrong 0.0205 | AUC wrong 0.63 (KD loss: 0.98) | 147s
+grad_l8    acc 0.490 | graph loss 0.0195 | right 0.0188 | wrong 0.0201 | AUC wrong 0.60 (KD loss: 0.99) | 148s
+grad_kld   acc 0.510 | graph loss 0.0194 | right 0.0186 | wrong 0.0202 | AUC wrong 0.63 (KD loss: 0.99) | 148s
+scrambled  acc 0.340 | graph loss 0.0673 | right 0.0643 | wrong 0.0689 | AUC wrong 0.63 (KD loss: 0.95) | 146s
+
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_distance_v2_n100_t2.json
+=== rc=0  19:26:01
+
+=== dump_decision_graphs (held-out, tau 2 target)  19:26:01
+teacher      acc 0.920 | 433 graphs | 334s -> /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/graph_dumps_v2/toolcall_ctx2_unseen/teacher.pt
+untrained    acc 0.000 | 433 graphs | 163s -> /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/graph_dumps_v2/toolcall_ctx2_unseen/untrained.pt
+kd           acc 0.560 | 433 graphs | 162s -> /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/graph_dumps_v2/toolcall_ctx2_unseen/kd.pt
+grad         acc 0.520 | 433 graphs | 162s -> /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/graph_dumps_v2/toolcall_ctx2_unseen/grad.pt
+grad_kld     acc 0.510 | 433 graphs | 161s -> /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/graph_dumps_v2/toolcall_ctx2_unseen/grad_kld.pt
+=== rc=0  19:42:31
+
+=== membership_check  19:42:31
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/6bdfc81dd7f5f4f6-mecbe62844a.pt (1174 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/6bdfc81dd7f5f4f6.pt (1174 prompts cached)
+1992 test cuts, scoring 48
+  base: 8/48 cuts, GPU allocated 4.9 GB, peak 19.1 GB
+  base: 16/48 cuts, GPU allocated 4.9 GB, peak 19.1 GB
+  base: 24/48 cuts, GPU allocated 4.9 GB, peak 19.1 GB
+  base: 32/48 cuts, GPU allocated 4.9 GB, peak 19.1 GB
+  base: 40/48 cuts, GPU allocated 4.9 GB, peak 19.1 GB
+  base: 48/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+base       loss pinned 0.0379 | loss fresh 0.0379 | jaccard fresh-vs-pinned: scored 1.000, all 1.000
+  grad: 8/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad: 16/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad: 24/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad: 32/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad: 40/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad: 48/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+grad       loss pinned 0.0196 | loss fresh 0.0180 | jaccard fresh-vs-pinned: scored 0.300, all 0.175
+  kd: 8/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  kd: 16/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  kd: 24/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  kd: 32/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  kd: 40/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  kd: 48/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+kd         loss pinned 0.0303 | loss fresh 0.0256 | jaccard fresh-vs-pinned: scored 0.326, all 0.181
+  grad_kld: 8/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad_kld: 16/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad_kld: 24/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad_kld: 32/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad_kld: 40/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+  grad_kld: 48/48 cuts, GPU allocated 4.9 GB, peak 20.0 GB
+grad_kld   loss pinned 0.0182 | loss fresh 0.0175 | jaccard fresh-vs-pinned: scored 0.298, all 0.173
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/membership_check_s1.json
+=== rc=0  19:46:36
+DIAG_DONE

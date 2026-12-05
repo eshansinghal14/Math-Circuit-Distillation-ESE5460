@@ -1,0 +1,53 @@
+=== KD-600 seed 2  19:46:36
+  [eval] step 300/600 | Acc=0.6500 | toolcall_ctx2_unseen=0.5420
+  [eval] step 600/600 | Acc=0.6560 | toolcall_ctx2_unseen=0.5400
+=== KD-600 seed 3  19:49:35
+  [eval] step 300/600 | Acc=0.6400 | toolcall_ctx2_unseen=0.5320
+  [eval] step 600/600 | Acc=0.6520 | toolcall_ctx2_unseen=0.5400
+=== limit 500  19:52:26
+limit500 kd_s1      toolcall_ctx2 0.630
+limit500 kd_s1      toolcall_ctx2_unseen 0.532
+limit500 grad_s1    toolcall_ctx2 0.638
+limit500 grad_s1    toolcall_ctx2_unseen 0.572
+limit500 kld_s1     toolcall_ctx2 0.650
+limit500 kld_s1     toolcall_ctx2_unseen 0.578
+limit500 kd_s2      toolcall_ctx2 0.656
+limit500 kd_s2      toolcall_ctx2_unseen 0.540
+limit500 grad_s2    toolcall_ctx2 0.662
+limit500 grad_s2    toolcall_ctx2_unseen 0.556
+limit500 kld_s2     toolcall_ctx2 0.680
+limit500 kld_s2     toolcall_ctx2_unseen 0.572
+limit500 kd_s3      toolcall_ctx2 0.652
+limit500 kd_s3      toolcall_ctx2_unseen 0.540
+limit500 grad_s3    toolcall_ctx2 0.648
+limit500 grad_s3    toolcall_ctx2_unseen 0.598
+limit500 kld_s3     toolcall_ctx2 0.644
+limit500 kld_s3     toolcall_ctx2_unseen 0.602
+limit500 l8_s1      toolcall_ctx2 0.644
+limit500 l8_s1      toolcall_ctx2_unseen 0.566
+limit500 last_s1    toolcall_ctx2 0.646
+limit500 last_s1    toolcall_ctx2_unseen 0.562
+=== limit 1000  19:52:53
+limit1000 kd_s1      toolcall_ctx2 0.629
+limit1000 kd_s1      toolcall_ctx2_unseen 0.548
+limit1000 grad_s1    toolcall_ctx2 0.639
+limit1000 grad_s1    toolcall_ctx2_unseen 0.582
+limit1000 kld_s1     toolcall_ctx2 0.645
+limit1000 kld_s1     toolcall_ctx2_unseen 0.585
+limit1000 kd_s2      toolcall_ctx2 0.653
+limit1000 kd_s2      toolcall_ctx2_unseen 0.551
+limit1000 grad_s2    toolcall_ctx2 0.662
+limit1000 grad_s2    toolcall_ctx2_unseen 0.579
+limit1000 kld_s2     toolcall_ctx2 0.682
+limit1000 kld_s2     toolcall_ctx2_unseen 0.578
+limit1000 kd_s3      toolcall_ctx2 0.636
+limit1000 kd_s3      toolcall_ctx2_unseen 0.545
+limit1000 grad_s3    toolcall_ctx2 0.642
+limit1000 grad_s3    toolcall_ctx2_unseen 0.600
+limit1000 kld_s3     toolcall_ctx2 0.650
+limit1000 kld_s3     toolcall_ctx2_unseen 0.612
+limit1000 l8_s1      toolcall_ctx2 0.637
+limit1000 l8_s1      toolcall_ctx2_unseen 0.592
+limit1000 last_s1    toolcall_ctx2 0.647
+limit1000 last_s1    toolcall_ctx2_unseen 0.587
+FRESH_EVAL_DONE 19:53:31

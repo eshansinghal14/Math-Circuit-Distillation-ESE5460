@@ -1,0 +1,27 @@
+2026-12-05T07:40:28Z START bash /content/kg.sh grad-all 1 2 600
+2026-12-05T08:51:06Z END rc=0 bash /content/kg.sh grad-all 1 2 600
+2026-12-05T08:51:06Z START bash /content/kg.sh grad-last 1 2 600 --output-node-positions last
+2026-12-05T09:54:29Z END rc=0 bash /content/kg.sh grad-last 1 2 600 --output-node-positions last
+2026-12-05T09:54:29Z START bash /content/kd.sh kd 1 2 1200
+2026-12-05T09:59:59Z END rc=0 bash /content/kd.sh kd 1 2 1200
+2026-12-05T09:59:59Z START bash /content/kg.sh grad-all 2 2 600
+2026-12-05T11:14:02Z END rc=0 bash /content/kg.sh grad-all 2 2 600
+2026-12-05T11:14:02Z START bash /content/kg.sh grad-all 3 2 600
+2026-12-05T12:27:30Z END rc=0 bash /content/kg.sh grad-all 3 2 600
+2026-12-05T12:27:30Z START bash /content/kg.sh grad-all-scr 1 2 600 --scramble-teacher-graph
+2026-12-05T13:32:46Z END rc=0 bash /content/kg.sh grad-all-scr 1 2 600 --scramble-teacher-graph
+2026-12-05T13:32:46Z START bash /content/kg.sh grad-all-topk10 1 2 600 --graph-edge-topk 10
+2026-12-05T14:37:15Z END rc=0 bash /content/kg.sh grad-all-topk10 1 2 600 --graph-edge-topk 10
+2026-12-05T14:37:15Z START bash /content/kg.sh grad-all-kld 1 2 600 --graph-loss-type kld
+2026-12-05T15:42:07Z END rc=0 bash /content/kg.sh grad-all-kld 1 2 600 --graph-loss-type kld
+2026-12-05T15:42:07Z START bash /content/kg.sh grad-all-l8 1 2 600 --lambda-graph 8
+2026-12-05T16:46:41Z END rc=0 bash /content/kg.sh grad-all-l8 1 2 600 --lambda-graph 8
+2026-12-05T16:46:41Z START bash /content/kg.sh grad-all-kld 2 2 600 --graph-loss-type kld
+2026-12-05T17:52:46Z END rc=0 bash /content/kg.sh grad-all-kld 2 2 600 --graph-loss-type kld
+2026-12-05T17:52:46Z START bash /content/kg.sh grad-all-kld 3 2 600 --graph-loss-type kld
+2026-12-05T18:57:39Z END rc=0 bash /content/kg.sh grad-all-kld 3 2 600 --graph-loss-type kld
+2026-12-05T18:57:39Z START bash /content/diag.sh
+2026-12-05T19:46:36Z END rc=0 bash /content/diag.sh
+2026-12-05T19:46:36Z START bash /content/fresh_eval.sh
+2026-12-05T19:53:31Z END rc=0 bash /content/fresh_eval.sh
+2026-12-05T19:57:51Z START bash /content/rtcheck.sh

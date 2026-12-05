@@ -1,0 +1,3 @@
+torch 2.14.1+cu130 | transformers 5.22.1 | cuda True NVIDIA GeForce RTX 5090
+bf16 matmul ok True
+SETUP_DONE
