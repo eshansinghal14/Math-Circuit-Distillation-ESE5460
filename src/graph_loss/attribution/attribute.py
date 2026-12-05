@@ -273,6 +273,16 @@ class _ReplayRows(torch.autograd.Function):
 # Whether the shared-forward first pass works on this torch (see attribute_edges).
 _SHARED_FORWARD = {"ok": True}
 
+# The replay's double backward from one forward of the sequence (HFAttributionContext.
+# compute_rows_shared_graph) instead of a copy per target: "use" switches it on, "ok" is cleared for the
+# rest of the process when this torch cannot batch a backward that keeps its graph.
+_SHARED_REPLAY = {"use": False, "ok": True}
+
+
+def set_shared_replay(use: bool) -> None:
+    """Replay the full graph gradient from one forward per chunk (same gradient, fewer forward copies)."""
+    _SHARED_REPLAY["use"] = bool(use)
+
 # Draws the rows of a sampled replay. Its own generator, so sampling rows does not move the
 # trainer's random stream (which picks the prompts a step graphs).
 _REPLAY_SAMPLER = torch.Generator(device="cpu")
@@ -332,6 +342,17 @@ def _replay_adjacency(
     def chunk_grads(rows, g):
         """The parameter gradients of sum(rows * g), or None when the chunk ran out of memory."""
         try:
+            if _SHARED_REPLAY["use"] and _SHARED_REPLAY["ok"]:
+                try:
+                    out = ctx.compute_rows_shared_graph(rows)
+                    return torch.autograd.grad((out * g.to(out.dtype)).sum(), params, retain_graph=True,
+                                               allow_unused=True)
+                except oom:
+                    raise
+                except (RuntimeError, NotImplementedError) as exc:
+                    _SHARED_REPLAY["ok"] = False
+                    warnings.warn(f"shared-forward replay failed ({type(exc).__name__}: {str(exc)[:200]}); "
+                                  "replaying with a forward copy per target from here on", stacklevel=2)
             out = ctx.compute_neuron_rows(rows, create_graph=True)
             return torch.autograd.grad((out * g.to(out.dtype)).sum(), params, retain_graph=True, allow_unused=True)
         except oom:

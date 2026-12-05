@@ -272,6 +272,51 @@ class HFAttributionContext:
             del mlp_in, mlp_out, embed
         return out
 
+    def compute_rows_shared_graph(self, rows) -> torch.Tensor:
+        """``[len(rows), source_count]`` inbound edges of ``rows``, in their order, differentiable with
+        respect to the model: what ``compute_neuron_rows(rows, create_graph=True)`` returns, from ONE
+        forward of the sequence instead of one copy per target.
+
+        The backward is batched over the targets (``is_grads_batched``) and keeps its graph, so a
+        later backward through the rows runs the double backward. The copies the other method
+        forwards are identical, so their forward, and the part of the double backward that runs
+        back through it, are paid once here instead of once per target. The forward stops at the
+        highest layer and last position the targets read.
+        """
+        adapter = self.adapter
+        rows = [int(r) for r in rows]
+        loc = self.neuron_locations[torch.tensor(rows, device=self.neuron_locations.device,
+                                                 dtype=torch.long)].tolist()
+        n, n_layers, enc = len(rows), adapter.n_layers, self.target_encoders
+        order = sorted(range(n), key=lambda i: (loc[i][0], loc[i][1]))
+        layers = [loc[i][0] for i in order]
+        positions = torch.tensor([loc[i][1] for i in order], device=adapter.device, dtype=torch.long)
+        members = torch.tensor([rows[i] for i in order], device=enc.device, dtype=torch.long)
+        n_tokens = min(self.n_tokens, max(2, int(positions.max()) + 1))
+        mlp_in, mlp_out, embed = self._expanded_forward(1, math_attention=True, n_tokens=n_tokens,
+                                                        last_layer=layers[-1])
+        terms, a = [], 0
+        while a < n:                                  # consecutive targets of one layer
+            b = a
+            while b < n and layers[b] == layers[a]:
+                b += 1
+            x = mlp_in[layers[a]][0, positions[a:b]].to(enc.dtype)
+            terms.append((x * enc[members[a:b]].detach()).sum(dim=-1))
+            a = b
+        targets = torch.cat(terms)
+        read = layers[-1]                             # MLP outputs these targets read: the layers below
+        grads = torch.autograd.grad(
+            targets, [mlp_out[i] for i in range(read)] + [embed],
+            grad_outputs=torch.eye(n, dtype=targets.dtype, device=targets.device),
+            is_grads_batched=True, create_graph=True, retain_graph=True, allow_unused=True)
+        grads = [None if grad is None else grad.squeeze(1) for grad in grads]
+        grads = tuple(grads[:read]) + (None,) * (n_layers - read) + (grads[read],)
+        scores = self._source_scores_from_grads(grads, n)
+        back = [0] * n
+        for k, i in enumerate(order):
+            back[i] = k
+        return scores[torch.tensor(back, device=scores.device, dtype=torch.long)]
+
     def compute_neuron_rows(self, rows, *, create_graph: bool, math_attention: bool | None = None,
                             truncate: bool = True, detach: bool = False) -> torch.Tensor:
         """``[len(rows), source_count]`` inbound edges of the listed neurons.

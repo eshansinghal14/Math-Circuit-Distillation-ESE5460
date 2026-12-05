@@ -95,6 +95,7 @@ def gpu_part(args):
     from training.utils import subset_train_data
     import graph_loss.training as GT
     import graph_loss.create_graph as CG
+    import graph_loss.attribution.attribute as AT
     from graph_loss.attribution.attribute import attribute_edges, setup_attribution
     from graph_loss.graph import OUTPUT_NODE_LABEL, scored_supernodes
     from graph_loss.hf_adapter import HFLlamaGraphAdapter
@@ -214,16 +215,26 @@ def gpu_part(args):
     CG.aggregate_supernode_adjacency = timed(CG.aggregate_supernode_adjacency, "aggregate")
     n_time = min(args.n_time, len(cuts))
     anchors: dict = {}
-    variants = [("exact, every row replayed", {}), ("exact, 32 rows replayed", dict(replay_rows=32))]
-    variants += [(f"sample {a},{b}", dict(row_sample=(a, b)))
+    variants = [("exact, every row replayed", {}, 0), ("exact, 32 rows replayed", dict(replay_rows=32), 0)]
+    variants += [(f"sample {a},{b}", dict(row_sample=(a, b)), 0)
                  for a, b in ((16, 32), (8, 24), (8, 16), (4, 12), (4, 8), (2, 6))]
-    variants += [(f"anchored {a},{b}", dict(row_sample=(a, b), row_anchor=True, row_anchor_cache=anchors))
+    variants += [(f"anchored {a},{b}", dict(row_sample=(a, b), row_anchor=True, row_anchor_cache=anchors), 0)
                  for a, b in ((8, 24), (4, 12), (4, 8), (2, 6), (2, 2))]
+    # the replay from one forward per chunk (third entry: its chunk size; 0 = a forward copy per target)
+    for chunk in (16, 32, 64):
+        variants += [(f"exact, shared x{chunk}", {}, chunk),
+                     (f"sample 8,24, shared x{chunk}", dict(row_sample=(8, 24)), chunk),
+                     (f"anchored 4,12, shared x{chunk}",
+                      dict(row_sample=(4, 12), row_anchor=True, row_anchor_cache=anchors), chunk),
+                     (f"anchored 2,6, shared x{chunk}",
+                      dict(row_sample=(2, 6), row_anchor=True, row_anchor_cache=anchors), chunk)]
     print(f"\ncost of one student graph, mean of {n_time} cuts (float32 weights, bf16 autocast, replay chunk 16):")
-    print(f"{'graph':>26s} | {'total':>6s} | {'build':>6s} {'setup':>6s} {'1st pass':>8s} {'aggreg.':>7s} "
+    print(f"{'graph':>28s} | {'total':>6s} | {'build':>6s} {'setup':>6s} {'1st pass':>8s} {'aggreg.':>7s} "
           f"{'other':>6s} | {'backward':>8s} | {'peak GB':>7s} | {'loss':>7s}")
-    for label, kw in variants:
-        c = cfg(membership_adapter=ad, membership_cache=cache, **kw)
+    for label, kw, shared_chunk in variants:
+        AT.set_shared_replay(shared_chunk > 0)
+        c = cfg(membership_adapter=ad, membership_cache=cache, **kw,
+                **({"student_graph_batch_size": shared_chunk} if shared_chunk else {}))
         for warm in (True, False):
             stages.clear()
             torch.cuda.reset_peak_memory_stats()
@@ -246,10 +257,12 @@ def gpu_part(args):
         k = float(n_time)
         st_ = {key: v / k for key, v in stages.items()}
         other = tb / k - sum(st_.values())
-        print(f"{label:>26s} | {(tb + tk) / k:>6.3f} | {tb / k:>6.3f} {st_.get('setup', 0):>6.3f} "
+        print(f"{label:>28s} | {(tb + tk) / k:>6.3f} | {tb / k:>6.3f} {st_.get('setup', 0):>6.3f} "
               f"{st_.get('first pass', 0):>8.3f} {st_.get('aggregate', 0):>7.3f} {other:>6.3f} | {tk / k:>8.3f} | "
               f"{torch.cuda.max_memory_allocated() / 2**30:>7.1f} | {ls / k:>7.4f}", flush=True)
     CG.setup_attribution, CG.attribute_edges, CG.aggregate_supernode_adjacency = plain_fns
+    print(f"shared replay still on: {AT._SHARED_REPLAY['ok']}", flush=True)
+    AT.set_shared_replay(False)
 
     # 5. the parameter gradient of a sampled graph against the exact graph's, all in float32
     at = dict(students).get(args.grad_at) or students[-1][1]
@@ -277,7 +290,8 @@ def gpu_part(args):
     def dot(a, b):
         return float(sum((x * y).sum(dtype=torch.float64) for x, y in zip(a, b) if x is not None and y is not None))
 
-    tests = [("exact, 32 rows replayed", dict(replay_rows=32)), ("exact, 16 rows replayed", dict(replay_rows=16))]
+    tests = [("exact, shared replay", dict(shared=True)),
+             ("exact, 32 rows replayed", dict(replay_rows=32)), ("exact, 16 rows replayed", dict(replay_rows=16))]
     tests += [(f"sample {a},{b}", dict(row_sample=(a, b))) for a, b in ((16, 32), (8, 24), (4, 12), (2, 6))]
     tests += [(f"anchored {a},{b}", dict(row_sample=(a, b), row_anchor=True, row_anchor_cache=anchors32))
               for a, b in ((8, 24), (4, 12), (2, 6), (2, 2))]
@@ -288,9 +302,11 @@ def gpu_part(args):
         exact_loss.append(l_ref)
         nn_ref = dot(g_ref, g_ref) ** 0.5
         for label, kw in tests:
+            kw = dict(kw)
+            AT.set_shared_replay(bool(kw.pop("shared", False)))
             c = cfg(**base, **kw)
             total = None
-            for _ in range(args.grad_draws):
+            for _ in range(1 if label.startswith("exact, shared") else args.grad_draws):
                 l_s, g_s = grads_of(c, p, tgt)
                 nn_s = dot(g_s, g_s) ** 0.5
                 acc[label]["cos"].append(dot(g_s, g_ref) / max(nn_s * nn_ref, 1e-30))
@@ -301,6 +317,7 @@ def gpu_part(args):
                 del g_s
             acc[label]["mean_cos"].append(dot(total, g_ref) / max(dot(total, total) ** 0.5 * nn_ref, 1e-30))
             del total
+            AT.set_shared_replay(False)
         del g_ref
         torch.cuda.empty_cache()
     print(f"\nparameter gradient against the exact graph's (float32, weights of {args.grad_at or students[-1][0]}, "
