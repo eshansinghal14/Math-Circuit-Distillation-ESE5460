@@ -212,6 +212,84 @@ def scored_supernodes(supernode_labels, graph_rows: str) -> set[int]:
 SUPERGRAPH_AGGREGATIONS = ("normalised", "raw-signed")
 
 
+class RowAnchor(NamedTuple):
+    """Every member's term of one supernode's row at an earlier state of the model (detached).
+
+    ``weights`` ``[members]`` are the members' frac_external and ``terms`` ``[members, K]`` the weight
+    times the member's edges summed into each source supernode, in the supernode's member order, so
+    the exact row is ``term_sum / weight_sum``. See aggregate_supernode_adjacency's ``row_anchor``.
+    """
+
+    weights: torch.Tensor
+    terms: torch.Tensor
+    weight_sum: torch.Tensor
+    term_sum: torch.Tensor
+
+
+def spread_members(members: list[int], locations: torch.Tensor, m: int, generator: torch.Generator) -> list[int]:
+    """``m`` of a supernode's ``members`` (neuron indices into ``locations``), evenly spaced over the
+    members sorted by (position, layer), from a random start. Every member is equally likely to be
+    drawn (m / len(members)), and every stretch of positions and layers is represented.
+
+    A node's row is a weighted mean of its members' own inbound distributions. Those differ mostly by
+    where the member sits (a member sees only the sources at or before its own position), so a spread
+    draw is a stratified sample: measured on tool-call graphs (2026-12-05), 16 spread members of an
+    output node reproduce its row as well as 35 random ones.
+    """
+    n = len(members)
+    if m <= 0 or m >= n:
+        return list(members)
+    loc = locations[torch.tensor(members, dtype=torch.long, device=locations.device)].tolist()
+    order = sorted(range(n), key=lambda i: (loc[i][1], loc[i][0], loc[i][2]))
+    start = float(torch.rand(1, generator=generator)) * (n / m)
+    return [members[order[min(n - 1, int(start + k * n / m))]] for k in range(m)]
+
+
+def _member_matrix(adj_norm: torch.Tensor, supernodes: list[list[int]], n_neurons: int) -> torch.Tensor:
+    """``[n_neurons, K]``: entry (j, s) counts neuron j in supernode s, so
+    ``block[:, :n_neurons] @ member_matrix`` sums every source supernode's columns at once."""
+    cols = [s for s, sn in enumerate(supernodes) for _ in sn]
+    idx = [j for sn in supernodes for j in sn]
+    member_matrix = adj_norm.new_zeros(n_neurons, len(supernodes))
+    member_matrix.index_put_(
+        (torch.tensor(idx, device=adj_norm.device, dtype=torch.long),
+         torch.tensor(cols, device=adj_norm.device, dtype=torch.long)),
+        adj_norm.new_ones(len(idx)), accumulate=True)
+    return member_matrix
+
+
+def _member_terms(adj_norm, member_matrix, target_members, row_of, n_neurons, epsilon):
+    """``(frac_external [m], edges into each source supernode [m, K])`` of the members ``row_of``."""
+    block = adj_norm[row_of]                              # the row members' inbound rows
+    total_input = block.sum(dim=1)
+    internal_input = block[:, target_members].sum(dim=1)
+    if _SHARE_FLOOR > 0:
+        # floored external mass: a quiet member weighs ~0 (set_share_floor)
+        frac_external = total_input - internal_input
+    else:
+        frac_external = (total_input - internal_input) / total_input.clamp(min=epsilon)
+    return frac_external, block[:, :n_neurons] @ member_matrix
+
+
+def supernode_member_terms(
+    graph: Graph, supernodes: list[list[int]], nodes, *, epsilon: float = 1e-10,
+) -> dict[int, RowAnchor]:
+    """A :class:`RowAnchor` for each supernode in ``nodes`` whose members' rows ``graph`` attributes
+    (``normalised`` aggregation), with the arithmetic of aggregate_supernode_adjacency."""
+    adj_norm = normalize_matrix(graph.adjacency_matrix.detach())
+    row_has_mass = (adj_norm != 0).any(dim=1).tolist()
+    member_matrix = _member_matrix(adj_norm, supernodes, graph.n_neurons)
+    out: dict[int, RowAnchor] = {}
+    for t in sorted(nodes):
+        members = supernodes[t]
+        if not any(row_has_mass[i] for i in members):
+            continue
+        weights, edges = _member_terms(adj_norm, member_matrix, members, members, graph.n_neurons, epsilon)
+        terms = weights.unsqueeze(1) * edges
+        out[t] = RowAnchor(weights, terms, weights.sum(dim=0), terms.sum(dim=0))
+    return out
+
+
 def aggregate_supernode_adjacency(
     graph: Graph,
     supernodes: list[list[int]],
@@ -219,6 +297,7 @@ def aggregate_supernode_adjacency(
     aggregation: str = "normalised",
     epsilon: float = 1e-10,
     row_members: list[list[int]] | None = None,
+    row_anchor: dict[int, RowAnchor] | None = None,
 ) -> torch.Tensor:
     """The ``K x K`` supernode adjacency for fixed membership; the one arithmetic the
     teacher's target and the student's differentiable graph both go through.
@@ -236,8 +315,19 @@ def aggregate_supernode_adjacency(
 
     ``row_members``: per supernode, the members whose inbound rows are averaged into
     its row (create_graph's ``row_targets``: a scored node's top few members; an empty
-    list gives a zero row). None averages over every member. The source columns, and
-    the internal mass a member's weight discounts, always use the full membership.
+    list gives a zero row; create_graph's ``row_sample``: a fresh spread draw of its
+    members). None averages over every member. The source columns, and the internal
+    mass a member's weight discounts, always use the full membership.
+
+    ``row_anchor`` (``normalised`` only): for a supernode listed there whose
+    ``row_members`` are a sample of n of its N members, the row is the anchor's exact
+    row plus the change of those n members' terms since the anchor, scaled by N / n:
+    ``(term_sum + N/n * sum(term_i - anchor_term_i)) / (weight_sum + N/n * sum(w_i -
+    anchor_w_i))``. With equally likely members this is unbiased for the exact
+    numerator and denominator whatever the anchor's age, and its error comes from
+    how differently the members have drifted since the anchor rather than from how
+    different they are from each other. The gradient flows through the sampled
+    members' terms. Entries the correction drives below zero are clamped.
 
     Built out of place (torch.stack) so gradient flows through the student's
     adjacency into the model.
@@ -255,15 +345,7 @@ def aggregate_supernode_adjacency(
         # Which neurons have an attributed (non-zero) row, read with one host sync for the
         # whole matrix instead of one per target supernode.
         row_has_mass = (adj_norm != 0).any(dim=1).tolist()
-        # member_matrix[j, s] = times neuron j appears in supernode s, so
-        # block[:, :n_neurons] @ member_matrix sums every source supernode's columns at once.
-        cols = [s for s, sn in enumerate(supernodes) for _ in sn]
-        idx = [j for sn in supernodes for j in sn]
-        member_matrix = adj_norm.new_zeros(n_neurons, num_supernodes)
-        member_matrix.index_put_(
-            (torch.tensor(idx, device=adj_norm.device, dtype=torch.long),
-             torch.tensor(cols, device=adj_norm.device, dtype=torch.long)),
-            adj_norm.new_ones(len(idx)), accumulate=True)
+        member_matrix = _member_matrix(adj_norm, supernodes, n_neurons)
         rows = []
         for t, target_members in enumerate(supernodes):
             row_of = target_members if row_members is None else row_members[t]
@@ -272,16 +354,19 @@ def aggregate_supernode_adjacency(
                 # supernodes): every entry below would be 0 / epsilon = 0.
                 rows.append(adj_norm.new_zeros(num_supernodes))
                 continue
-            block = adj_norm[row_of]                              # the row members' inbound rows
-            total_input = block.sum(dim=1)
-            internal_input = block[:, target_members].sum(dim=1)
-            if _SHARE_FLOOR > 0:
-                # floored external mass: a quiet member weighs ~0 (set_share_floor)
-                frac_external = total_input - internal_input
-            else:
-                frac_external = (total_input - internal_input) / total_input.clamp(min=epsilon)
+            frac_external, sum_edges = _member_terms(adj_norm, member_matrix, target_members, row_of,
+                                                     n_neurons, epsilon)
+            anchor = None if row_anchor is None else row_anchor.get(t)
+            if anchor is not None and len(row_of) < len(target_members):
+                place = {j: i for i, j in enumerate(target_members)}
+                at = torch.tensor([place[j] for j in row_of], device=adj_norm.device, dtype=torch.long)
+                scale = len(target_members) / len(row_of)
+                terms = frac_external.unsqueeze(1) * sum_edges
+                numer = anchor.term_sum + scale * (terms - anchor.terms[at]).sum(dim=0)
+                denom = anchor.weight_sum + scale * (frac_external - anchor.weights[at]).sum(dim=0)
+                rows.append(numer.clamp(min=0) / denom.clamp(min=epsilon))
+                continue
             weight_sum = frac_external.sum(dim=0).clamp(min=epsilon)
-            sum_edges = block[:, :n_neurons] @ member_matrix      # [members, K]
             rows.append((frac_external.unsqueeze(1) * sum_edges).sum(dim=0) / weight_sum)
         return torch.stack(rows)
 

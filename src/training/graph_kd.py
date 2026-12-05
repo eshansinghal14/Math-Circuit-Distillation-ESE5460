@@ -123,6 +123,19 @@ def listed_tools(prompt: str) -> List[str]:
     return [part.split("(")[0].strip() for part in m.group(1).split("; ")] if m else []
 
 
+def parse_row_sample(spec: Any) -> Optional[tuple]:
+    """--graph-row-sample: 'P,O' or 'M' -> (position-node members, output-node members); '0' -> None."""
+    try:
+        parts = [int(x) for x in str(spec).split(",")]
+    except ValueError:
+        raise ValueError(f"--graph-row-sample takes 'P,O' or one number, got {spec!r}") from None
+    if len(parts) == 1:
+        parts = parts * 2
+    if len(parts) != 2 or min(parts) < 0:
+        raise ValueError(f"--graph-row-sample takes 'P,O' or one number, each >= 0, got {spec!r}")
+    return None if parts == [0, 0] else (parts[0], parts[1])
+
+
 def decision_token_cuts(tok, prompts: List[str], responses: List[Any],
                         name_tokens: str = "choice") -> tuple[List[str], List[str], List[int]]:
     """Tool calls (answer_type "call"): answer_token_cuts restricted to the tokens that carry a choice.
@@ -264,6 +277,10 @@ class GraphKDConfig:
     graph_restrict_rows: bool = False
     # Target neurons per scored supernode (0 = every member); see --graph-row-targets.
     graph_row_targets: int = 0
+    # Members attributed per scored node on each visit, "position,output" ("0" = all); see --graph-row-sample.
+    graph_row_sample: str = "0"
+    # Visits of a prompt between exact re-anchors of its sampled rows (0 = no anchor); see --graph-row-anchor.
+    graph_row_anchor: int = 0
     # Rows the graph gradient is replayed on (0 = all); see --graph-replay-rows.
     graph_replay_rows: int = 0
     # Row chunk of the student's first pass; see --student-first-pass-batch-size.
@@ -382,6 +399,9 @@ class GraphKDTrainer:
             graph_edge_topk=config.graph_edge_topk,
             restrict_target_rows=config.graph_restrict_rows,
             row_targets=config.graph_row_targets,
+            row_sample=parse_row_sample(config.graph_row_sample),
+            row_anchor=config.graph_row_anchor > 0,
+            row_anchor_refresh=max(0, config.graph_row_anchor),
             replay_rows=config.graph_replay_rows,
             student_first_pass_batch_size=config.student_first_pass_batch_size,
             membership_adapter=membership_adapter,
@@ -1017,6 +1037,9 @@ class GraphKDTrainer:
             + (f" | graph rows: {cfg.graph_rows}" if cfg.graph_rows != "all" else "")
             + (" (only those rows attributed)" if cfg.graph_restrict_rows and cfg.graph_rows != "all" else "")
             + (f" | top {cfg.graph_row_targets} members of a node as row targets" if cfg.graph_row_targets else "")
+            + (f" | {cfg.graph_row_sample} sampled members (position, output node) per row"
+               + (f", anchored on the exact row every {cfg.graph_row_anchor} visits" if cfg.graph_row_anchor else "")
+               if parse_row_sample(cfg.graph_row_sample) else "")
             + (f" | graph gradient replayed on {cfg.graph_replay_rows} sampled rows" if cfg.graph_replay_rows else "")
             + (f" | tool-name tokens graphed: {cfg.decision_name_tokens}"
                if cfg.graph_position == "decision-tokens" else "")
@@ -1252,6 +1275,23 @@ def build_parser() -> argparse.ArgumentParser:
              "10x cheaper, which is what pays for every row (--graph-rows all) or for more graphs per step.",
     )
     group.add_argument(
+        "--graph-row-sample", type=str, nargs="+", default=["0"], dest="graph_row_sample",
+        help="Student only: members attributed per scored supernode on each visit, as 'P,O' (a position "
+             "node, the output node) or one number for both. They are drawn afresh every visit, evenly "
+             "spread over the node's positions and layers, and the row is their weighted mean; the teacher's "
+             "target stays exact. '0' (default): every member. Each member is one backward pass and one row "
+             "of the double backward, so '8,24' costs about a sixth of the exact graph. Measured row error "
+             "(JSD to the exact row, 2026-12-05): position node 0.002 at 8 members, output node 0.005 at 24.",
+    )
+    group.add_argument(
+        "--graph-row-anchor", type=int, nargs="+", default=[0], dest="graph_row_anchor",
+        help="With --graph-row-sample and --pin-student-membership: n > 0 estimates each sampled row as the "
+             "exact row stored at the prompt's last anchor plus the sampled members' change since, and "
+             "re-anchors (one exact detached pass) after n visits of that prompt. Unbiased at any anchor age; "
+             "its error comes from how differently members drift, not from how different they are. 0 "
+             "(default): no anchor, the row is the sampled members' weighted mean.",
+    )
+    group.add_argument(
         "--graph-replay-rows", type=int, nargs="+", default=[0], dest="graph_replay_rows",
         help="Rows of a graph the full gradient is replayed on. 0 (default): every attributed row. n > 0: n "
              "rows sampled uniformly each time and weighted up, an unbiased estimate of the full gradient. "
@@ -1349,6 +1389,8 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_edge_topk=args.graph_edge_topk,
         graph_restrict_rows=args.graph_restrict_rows,
         graph_row_targets=args.graph_row_targets,
+        graph_row_sample=args.graph_row_sample,
+        graph_row_anchor=args.graph_row_anchor,
         graph_replay_rows=args.graph_replay_rows,
         student_first_pass_batch_size=args.student_first_pass_batch_size,
         decision_name_tokens=args.decision_name_tokens,

@@ -76,6 +76,16 @@ class GraphAuxConfig:
     # row_targets members are attributed and averaged into its row; every member is
     # still a source. The same rule on the teacher and the student.
     row_targets: int = 0
+    # Student only: members attributed per scored node on each visit, (position node, output node),
+    # drawn afresh and spread over the node (create_graph's row_sample); None = every member. The
+    # teacher's target stays exact: it is built once per prompt and cached.
+    row_sample: tuple[int, int] | None = None
+    # With row_sample and pinned membership: estimate each sampled row from the exact row stored at
+    # the prompt's first visit plus the sampled members' change since (graph.aggregate_supernode_
+    # adjacency's row_anchor), re-anchoring after row_anchor_refresh visits of a prompt (0 = never).
+    row_anchor: bool = False
+    row_anchor_refresh: int = 0
+    row_anchor_cache: dict = field(default_factory=dict)
     # Rows the full graph gradient is replayed on (0 = every attributed row): a sampled, importance-
     # weighted subset gives an unbiased gradient while the graph and its loss stay exact.
     replay_rows: int = 0
@@ -593,9 +603,7 @@ def compute_prompt_graph_loss(
     pinned = None
     if config.membership_adapter is not None:
         pinned = _pinned_membership(prompt, config, logit_token_ids, teacher_dla_logits)
-    result = create_graph(
-        student_adapter,
-        prompt,
+    shared = dict(
         membership=pinned,
         nodes_per_label=config.nodes_per_label,
         position_bands=config.position_bands,
@@ -604,18 +612,44 @@ def compute_prompt_graph_loss(
         dla_model_logits=teacher_dla_logits,
         top_k_logits=config.top_k_logits,
         temperature=config.temperature,
-        batch_size=config.student_graph_batch_size,
         dtype=config.graph_dtype,
         verbose=config.verbose,
-        build_create_graph="replay" if config.full_graph_gradient_replay else config.full_graph_gradient,
-        detach_result=False,
         supergraph_aggregation=config.supergraph_aggregation,
         freeze_attention=config.freeze_attention,
         freeze_rms_norm=config.freeze_rms_norm,
         target_rows=_target_rows(config),
+    )
+    anchor = None
+    anchor_age = 0
+    if config.row_sample is not None and config.row_anchor:
+        if pinned is None:
+            raise ValueError("row_anchor needs pinned student membership: an anchor is per member")
+        key = prompt if isinstance(prompt, str) else tuple(torch.as_tensor(prompt).reshape(-1).tolist())
+        entry = config.row_anchor_cache.get(key)
+        if (entry is None or entry["membership"] is not pinned
+                or (config.row_anchor_refresh and entry["visits"] >= config.row_anchor_refresh)):
+            # every member's term of the scored rows, once, from a detached exact pass
+            exact = create_graph(
+                student_adapter, prompt, batch_size=config.student_graph_batch_size,
+                build_create_graph=False, detach_result=True, member_terms=True,
+                first_pass_batch_size=config.student_first_pass_batch_size, **shared)
+            entry = {"membership": pinned, "visits": 0, "terms": exact.member_terms}
+            config.row_anchor_cache[key] = entry
+            del exact
+        anchor, anchor_age = entry["terms"], entry["visits"]
+        entry["visits"] += 1
+    result = create_graph(
+        student_adapter,
+        prompt,
+        batch_size=config.student_graph_batch_size,
+        build_create_graph="replay" if config.full_graph_gradient_replay else config.full_graph_gradient,
+        detach_result=False,
         row_targets=config.row_targets,
+        row_sample=config.row_sample,
+        row_anchor=anchor,
         replay_rows=config.replay_rows,
         first_pass_batch_size=config.student_first_pass_batch_size,
+        **shared,
     )
     student_supergraph = result.supergraph
     if config.verbose:
@@ -656,6 +690,8 @@ def compute_prompt_graph_loss(
         "scored_rows": len(keep_rows) if keep_rows is not None else len(teacher_ids),
         **loss_breakdown,
     }
+    if anchor is not None:
+        metrics["row_anchor_age"] = float(anchor_age)
     if real_target_loss is not None:
         metrics["edge_loss_real_target"] = float(real_target_loss.item())
     return graph_loss, metrics

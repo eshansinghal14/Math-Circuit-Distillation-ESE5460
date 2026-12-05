@@ -16,15 +16,24 @@ import torch
 
 from graph_loss.attribution.attribute import attribute_edges, score_neurons, setup_attribution
 from graph_loss.graph import (
+    OUTPUT_NODE_LABEL,
     Graph,
+    RowAnchor,
     SuperGraph,
     aggregate_supernode_adjacency,
     scored_supernodes,
     select_membership,
+    spread_members,
+    supernode_member_terms,
 )
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
 
 TARGET_ROWS = ("all", "last")
+
+# Draws the members a sampled row is built from (row_sample). Its own generator, so the draw does not
+# move the trainer's random stream.
+_ROW_SAMPLER = torch.Generator(device="cpu")
+_ROW_SAMPLER.manual_seed(0)
 
 
 @dataclass
@@ -35,6 +44,8 @@ class GraphPipelineResult:
     logit_token_ids: torch.Tensor | None = None
     # The model's own logits at the target position, when the membership was chosen here.
     target_position_logits: torch.Tensor | None = None
+    # Each scored supernode's members' terms of its row (create_graph's ``member_terms``).
+    member_terms: dict[int, RowAnchor] | None = None
 
 
 def choose_membership(
@@ -95,6 +106,9 @@ def create_graph(
     freeze_rms_norm: bool = False,
     target_rows: str = "all",
     row_targets: int = 0,
+    row_sample: tuple[int, int] | None = None,
+    row_anchor: dict[int, RowAnchor] | None = None,
+    member_terms: bool = False,
     replay_rows: int = 0,
     first_pass_batch_size: int | None = None,
     verbose: bool = False,
@@ -116,6 +130,13 @@ def create_graph(
     only its top m members (a membership lists them best first) and the supernode's
     row is the average over those m; every member is still a source column. Each
     target costs a backward pass and sources come free, so this sets a graph's cost.
+
+    ``row_sample`` ``(position node, output node)``: attribute that many members of each scored
+    supernode, drawn afresh on every call and spread over the node's positions and layers
+    (graph.spread_members); the row is their weighted mean, or with ``row_anchor`` the anchored
+    estimate of aggregate_supernode_adjacency. A count of 0, or one no smaller than the node, keeps
+    every member. ``member_terms`` returns every scored supernode's members' terms (an anchor) in
+    the result; it needs every member attributed.
 
     ``replay_rows`` / ``first_pass_batch_size``: see attribute_edges. The first leaves the graph exact
     and samples the rows its training gradient is replayed on; the second only changes chunking.
@@ -145,7 +166,17 @@ def create_graph(
     scored = (set(range(len(supernodes))) if target_rows == "all"
               else scored_supernodes(supernode_labels, target_rows))
     row_members = row_subset = None
-    if row_targets > 0:
+    if row_sample is not None:
+        if row_targets > 0:
+            raise ValueError("row_targets and row_sample both choose a row's members; set one")
+        if member_terms:
+            raise ValueError("member_terms needs every member's row; it cannot be combined with row_sample")
+        row_members = [
+            spread_members(sn, locations, row_sample[1] if label == OUTPUT_NODE_LABEL else row_sample[0],
+                           _ROW_SAMPLER) if t in scored else []
+            for t, (sn, (label, _)) in enumerate(zip(supernodes, membership))]
+        row_subset = sorted({i for members in row_members for i in members})
+    elif row_targets > 0:
         row_members = [sn[:row_targets] if t in scored else [] for t, sn in enumerate(supernodes)]
         row_subset = sorted({i for members in row_members for i in members})
     elif target_rows != "all":
@@ -158,10 +189,16 @@ def create_graph(
                             first_pass_batch_size=first_pass_batch_size, verbose=verbose)
     with torch.set_grad_enabled(graph.adjacency_matrix.requires_grad):
         adjacency = aggregate_supernode_adjacency(graph, supernodes, aggregation=supergraph_aggregation,
-                                                  row_members=row_members)
+                                                  row_members=row_members, row_anchor=row_anchor)
+    terms = None
+    if member_terms:
+        if row_targets > 0 or supergraph_aggregation != "normalised":
+            raise ValueError("member_terms needs every member attributed and the normalised aggregation")
+        terms = supernode_member_terms(graph, supernodes, scored)
     return GraphPipelineResult(
         graph=graph,
         supergraph=SuperGraph(adjacency, supernodes, supernode_labels),
         logit_token_ids=logit_ids,
         target_position_logits=target_logits,
+        member_terms=terms,
     )
