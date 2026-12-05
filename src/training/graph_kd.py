@@ -33,6 +33,7 @@ from utils import (
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
+from graph_loss.attribution.attribute import set_shared_replay
 from graph_loss.graph import set_share_floor
 from graph_loss.training import (
     GraphAuxConfig,
@@ -283,6 +284,8 @@ class GraphKDConfig:
     graph_row_anchor: int = 0
     # Rows the graph gradient is replayed on (0 = all); see --graph-replay-rows.
     graph_replay_rows: int = 0
+    # Replay each chunk from one forward of the sequence; see --graph-replay-shared.
+    graph_replay_shared: bool = False
     # Row chunk of the student's first pass; see --student-first-pass-batch-size.
     student_first_pass_batch_size: Optional[int] = None
     # Which tool-name tokens --graph-position decision-tokens graphs; see --decision-name-tokens.
@@ -378,6 +381,7 @@ class GraphKDTrainer:
                 != config.graph_share_floor:
             raise ValueError("--graph-share-floor cannot vary across runs that share a teacher cache")
         set_share_floor(config.graph_share_floor)
+        set_shared_replay(config.graph_replay_shared)     # module state too: how a replay chunk is computed
         self.graph_config = GraphAuxConfig(
             graph_dtype=torch.bfloat16,
             nodes_per_label=config.nodes_per_label,
@@ -1041,6 +1045,7 @@ class GraphKDTrainer:
                + (f", anchored on the exact row every {cfg.graph_row_anchor} visits" if cfg.graph_row_anchor else "")
                if parse_row_sample(cfg.graph_row_sample) else "")
             + (f" | graph gradient replayed on {cfg.graph_replay_rows} sampled rows" if cfg.graph_replay_rows else "")
+            + (" | replay from one forward per chunk" if cfg.graph_replay_shared else "")
             + (f" | tool-name tokens graphed: {cfg.decision_name_tokens}"
                if cfg.graph_position == "decision-tokens" else "")
             + (f" | {cfg.graph_position_bands} depth bands per position" if cfg.graph_position_bands > 1 else "")
@@ -1299,6 +1304,14 @@ def build_parser() -> argparse.ArgumentParser:
              "time, shrinks in proportion.",
     )
     group.add_argument(
+        "--graph-replay-shared", action="store_true", dest="graph_replay_shared",
+        help="Replay each chunk of the full graph gradient from ONE forward of the sequence with a backward "
+             "batched over the chunk's targets, instead of a forward copy per target. Same rows and, to "
+             "rounding, the same gradient. It pays when a chunk holds every replayed row (set "
+             "--student-graph-batch-size to their number): measured with 32 rows, 0.22 s a graph against "
+             "0.26 s in two chunks of 16, and 0.38 s against 0.47 s on the longest prompts, at less memory.",
+    )
+    group.add_argument(
         "--student-first-pass-batch-size", type=int, default=None, dest="student_first_pass_batch_size",
         help="Row chunk of the student's first, plain attribution pass (default: --student-graph-batch-size). "
              "It keeps no double-backward graph, so 2-4x the replay chunk fits. Same numbers, fewer chunks.",
@@ -1392,6 +1405,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_row_sample=args.graph_row_sample,
         graph_row_anchor=args.graph_row_anchor,
         graph_replay_rows=args.graph_replay_rows,
+        graph_replay_shared=args.graph_replay_shared,
         student_first_pass_batch_size=args.student_first_pass_batch_size,
         decision_name_tokens=args.decision_name_tokens,
         graph_position_bands=args.graph_position_bands,
