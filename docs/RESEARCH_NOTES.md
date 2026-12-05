@@ -489,6 +489,102 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
 - Write-up framing: what attribution-graph distillation transfers and when. The gradient gate is a cheap
   pre-run check; the held-out tool-call gain (if it replicates) is the positive.
 
+### 7.1 Experiments suggested by Meta Circuit Distillation (Luo et al., NeurIPS 2026)
+
+MCD is the closest prior work: transcoder attribution graphs plus a sliced-Wasserstein loss, added to any KD
+objective. Paper: `Meta Circuit Distillation.pdf` in the repo root. Code: github.com/luoyashuo/meta_circuit_distillation.
+
+**How MCD differs from GRAD.** Its graph is much narrower than ours.
+- Transcoders sit on the first and last MLP layer only.
+- An edge is layer-0 feature activation × ⟨w_dec,i^(0), w_enc,j^(L)⟩: a weight-only direct path at the
+  same token. There is no attention, no intermediate layer and no cross-token edge.
+- The gradient reaches the student only through its layer-0 features (their eq. 9).
+- Teacher and student features are matched by slot index across independently trained transcoders.
+- Their limitations section names attention circuits and intermediate pathways as future work.
+
+**MCD's results.**
+- Qwen3-8B → 1.7B (students 0.6B–4B) and Gemma3-4B → 1B, on 20k UltraChat prompts.
+- LLM-judged win rates improve by +0.3 to +4 points.
+- GSM8K +0.6 and MATH500 +0.3–0.4. These have no error bars and are inside one standard error (~1.1 and
+  ~2.2 points). Our mix3 ties were the same size (§4.6).
+
+**Gaps in their evidence.**
+- No shuffled-circuit control.
+- λ, K and the retraining interval were swept on the reported test benchmarks.
+- The theorem subtracts 4096-d teacher MLP outputs from 2048-d student ones.
+- The paper does not cite Circuit Tracing (Ameisen et al. 2025) or Biology (Lindsey et al. 2025).
+
+**Baseline for every trial below.** Both GRAD and KD run at their own best temperature. At 100 prompts
+(3 seeds, held-out):
+- KD at τ 1 / 2 / 4: 0.463 / 0.553 / 0.539.
+- GRAD at τ 1 / 2 / 4: 0.523 / 0.575 / 0.561.
+- GRAD − KD at matched τ: about +0.02 held-out; seen tools tie.
+
+The τ = 1 KD runs stop learning by step ~50 (train KL 9e-4, teacher-forced accuracy 1.0); higher τ keeps
+signal. The τ = 1 data-efficiency curve in §4.10 is therefore against a weak KD baseline. Screen each trial at
+100 prompts with seed 1, then run 3 seeds for the winners.
+
+*Ideas taken from MCD, applied to our graphs:*
+1. **Teacher top-K edges per row** (`--graph-edge-topk`, K ∈ {5, 10, 20}). MCD found K = 32 best and all
+   edges worst. Our rows have about one column per prompt token, so top-K keeps the teacher's dominant sources.
+2. **Squared, renormalised edge weights** instead of |edge| shares (their eq. 6). This concentrates the
+   target on dominant paths. It is a small option in `loss.py`.
+3. **Optimal transport with a meaningful ground metric.** MCD's SWD runs over arbitrary feature indices; in
+   the released code it reduces to a random-projection distance on one vector. Our position-supernode
+   columns are token positions, so the 1-D Wasserstein distance along the prompt is exact and cheap (a
+   difference of CDFs).
+   - Routing to the token next to the gold fact then costs less than routing to a distractor sentence.
+   - Variant: a fact-level ground metric, with distance 0 inside one fact sentence.
+   - The output-node column has no position, so it needs a separate mass term.
+   - Implement as a new `--graph-loss-type`.
+4. **Periodic re-anchoring at low data** (`--membership-refresh-every 100` / `200`). MCD's periodic
+   transcoder retraining was its largest ablation effect: without it, results fall below the base. Ours tied
+   at full data (§4.9) and is untested at 100 prompts.
+5. **Graph warm-up** (`--graph-warmup-steps 100`; MCD ramps its loss in over 100 steps). This is low
+   priority: GRAD's lead appears earliest (steps 75–125), so a ramp may cost more than it gives.
+6. **Transcoder features as nodes** inside our position supernodes: the top 100 features per token instead
+   of neurons. This needs transcoders at every layer of both models; MCD trains each in about one epoch, and
+   public transcoders exist for some small models. It is a larger build, after the screen.
+
+*Controls and baselines the comparison needs:*
+7. **Same-token-only GRAD.** Keep only edges whose source and target sit at the same position, plus the
+   output node. This is an MCD-like graph inside our pipeline. Prediction: the held-out gain disappears if
+   cross-token routing is what transfers.
+8. **MCD as a baseline on our task**, plus MCD with the teacher's feature slots randomly permuted (the
+   control their paper lacks). Their code supports Qwen3, Gemma3 and Llama3, not Qwen2.5. Either port the
+   loss into `graph_kd.py`, or add a Qwen3 pair: Qwen3-4B → 0.6B runs their code as released.
+9. **Scrambled teacher graph at the tuned temperature**, to re-check §4.10's −0.27 against the stronger
+   baseline.
+10. **An explicit iso-compute KD row.** At 100 prompts KD-1200 = KD-600, so the extra steps buy nothing;
+    state this as a table row, as MCD does.
+
+*Reporting rules (where MCD falls short):* tune on a validation split, not the reported test sets; report
+seeds and paired tests for every table; run a scrambled-target control for every graph variant that wins.
+
+### 7.2 Settings chosen under compute limits (current tool-call config)
+
+These were set to fit one 32 GB RTX 5090 (peak ~25 GB) at ~8–12 s per graph step. Revisit them with a 96 GB
+card or memory work.
+
+| Setting | Current | Unconstrained | Why / evidence |
+|---|---|---|---|
+| Rows scored | 2 (output node + last token), and only those rows attributed (`--graph-rows last --graph-restrict-rows`) | All rows, i.e. token→token edges such as Raj's → manager | All rows cost ~10× per step and ran out of memory at student-graph batch 4 on 32 GB (Dec 2); estimated ~2 min/step |
+| Neurons per supernode | 100 | 300+ | 300 ran out of memory at student-graph batch 6 on 32 GB (Dec 2). Going 10 → 100 raised the captured effect from ~7% to ~29% |
+| Graphs per step | 4 decision tokens of ~125 in the batch (~3%) | More | 16 per step (seed 1) was not better: +0.038 / +0.045 vs +0.046 / +0.071, so this may not bind |
+| GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
+| Candidate pools | Teacher top 1%, student top 3% of (token, neuron) per layer | Larger (22_add used a 10% teacher pool) | Reason not recorded |
+| Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
+| Graph-setting screens | 1 seed | 3 | Cost |
+| Eval | 500 test prompts per split (±~0.015) | 1000 | Eval time |
+
+Settings that save memory or time without changing results:
+- Replay full gradient: the same gradient to 1e-16.
+- Row chunking (student-graph batch 16, teacher 8), halving on out-of-memory.
+- Teacher targets cached and reused across runs.
+- Pinned memberships cached on disk.
+- `--graph-gc step`.
+- No `--offload-teacher` on 32 GB cards.
+
 ---
 
 ## 8. Where things are
