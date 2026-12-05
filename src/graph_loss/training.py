@@ -72,6 +72,10 @@ class GraphAuxConfig:
     # Attribute only the neurons whose rows graph_rows scores. The scored rows are
     # unchanged; the other supernodes' rows come out zero.
     restrict_target_rows: bool = False
+    # Target neurons per scored supernode (0 = every member): only a node's top
+    # row_targets members are attributed and averaged into its row; every member is
+    # still a source. The same rule on the teacher and the student.
+    row_targets: int = 0
     # Teacher edges kept per row by the loss (0 = all).
     graph_edge_topk: int = 0
     # Pinned student membership (graph_kd --pin-student-membership): each prompt's
@@ -99,6 +103,8 @@ class GraphAuxConfig:
     def __post_init__(self) -> None:
         if self.graph_rows not in GRAPH_ROWS:
             raise ValueError(f"graph_rows must be one of {GRAPH_ROWS}, got {self.graph_rows!r}")
+        if self.row_targets < 0:
+            raise ValueError(f"row_targets must be >= 0, got {self.row_targets}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -224,6 +230,9 @@ def teacher_target_cache_key(config: GraphAuxConfig, teacher_name: str) -> str:
         "bos_mode": bos_mode(),
         "share_floor": share_floor(),
     }
+    if config.row_targets:
+        # Left out at 0 so the targets cached before the option existed keep their key.
+        fields["row_targets"] = config.row_targets
     return hashlib.sha1(json.dumps(fields, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
@@ -532,6 +541,7 @@ def _compute_teacher_target(
             freeze_attention=config.freeze_attention,
             freeze_rms_norm=config.freeze_rms_norm,
             target_rows=_target_rows(config),
+            row_targets=config.row_targets,
         )
     return result.supergraph, result.logit_token_ids.to(device), result.target_position_logits.to(device)
 
@@ -598,6 +608,7 @@ def compute_prompt_graph_loss(
         freeze_attention=config.freeze_attention,
         freeze_rms_norm=config.freeze_rms_norm,
         target_rows=_target_rows(config),
+        row_targets=config.row_targets,
     )
     student_supergraph = result.supergraph
     if config.verbose:

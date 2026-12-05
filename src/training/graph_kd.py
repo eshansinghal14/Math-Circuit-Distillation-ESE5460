@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import random
+import re
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -112,32 +113,57 @@ def answer_token_cuts(tok, prompts: List[str], responses: List[Any]) -> tuple[Li
     return out_p, out_a
 
 
-def decision_token_cuts(tok, prompts: List[str], responses: List[Any]) -> tuple[List[str], List[str], List[int]]:
+DECISION_NAME_TOKENS = ("choice", "all")
+_TOOLS_LINE = re.compile(r"Tools: (.*)\n")
+
+
+def listed_tools(prompt: str) -> List[str]:
+    """Names of the tools a tool-call prompt lists ("Tools: a(x); b(y, z)"); [] when it has no such line."""
+    m = _TOOLS_LINE.search(prompt)
+    return [part.split("(")[0].strip() for part in m.group(1).split("; ")] if m else []
+
+
+def decision_token_cuts(tok, prompts: List[str], responses: List[Any],
+                        name_tokens: str = "choice") -> tuple[List[str], List[str], List[int]]:
     """Tool calls (answer_type "call"): answer_token_cuts restricted to the tokens that carry a choice.
 
-    Those are every token of the tool name (before the token holding "(") and the
-    first non-space token after each ":" (an argument value); the parameter names
-    and punctuation in between are copied from the listed signature. Returns
+    Those are the first non-space token after each ":" (an argument value) and the
+    tool-name tokens chosen by ``name_tokens``:
+      "choice"  the first token of the name, and a later one only while another
+                listed tool still matches the name so far and continues differently
+                (book_flight next to book_hotel: " book" does not decide the tool,
+                "_flight" does). On toolcall_ctx2 that is 13% of calls.
+      "all"     every token of the name (before the token holding "("), the rule of
+                every run before 2026-12-05. Most of those tokens are fixed once the
+                first is chosen.
+    The parameter names and punctuation are copied from the listed signature. Returns
     (prompts, answers, ks), ks the answer-token index of each cut. A cut whose
     prefix does not re-tokenise to the gold tokens before it is dropped, as in
     answer_token_cuts.
     """
+    if name_tokens not in DECISION_NAME_TOKENS:
+        raise ValueError(f"name_tokens must be one of {DECISION_NAME_TOKENS}, got {name_tokens!r}")
     bos = tok.bos_token or ""
     out_p, out_a, out_k = [], [], []
     for p, r in zip(prompts, responses):
         add = not (bos and p.startswith(bos))
         p_ids = tok(p, add_special_tokens=add)["input_ids"]
         a_ids = tok(str(r), add_special_tokens=False)["input_ids"]
-        ks, in_name, after_colon = [], True, False
-        for k, piece in enumerate(tok.decode([t]) for t in a_ids):
-            if in_name and "(" not in piece:
+        pieces = [tok.decode([t]) for t in a_ids]
+        n_name = next((k for k, piece in enumerate(pieces) if "(" in piece), len(pieces))
+        gold = "".join(pieces[:n_name]).strip()
+        others = [t for t in listed_tools(p) if t != gold] if name_tokens == "choice" else []
+        ks, after_colon = [], False
+        for k in range(n_name):
+            said = "".join(pieces[:k]).strip()
+            if name_tokens == "all" or k == 0 or any(
+                    t.startswith(said) and not t[len(said):].startswith(pieces[k]) for t in others):
                 ks.append(k)
-                continue
-            in_name = False
-            if after_colon and piece.strip():
+        for k in range(n_name, len(pieces)):
+            if after_colon and pieces[k].strip():
                 ks.append(k)
                 after_colon = False
-            if piece.rstrip().endswith(":"):
+            if pieces[k].rstrip().endswith(":"):
                 after_colon = True
         for k in ks:
             prefix = tok.decode(a_ids[:k]) if k else ""
@@ -236,6 +262,10 @@ class GraphKDConfig:
     # Attribute only the neurons whose rows graph_rows scores. Same loss, a
     # fraction of the backward passes; what makes ~100 neurons per node affordable.
     graph_restrict_rows: bool = False
+    # Target neurons per scored supernode (0 = every member); see --graph-row-targets.
+    graph_row_targets: int = 0
+    # Which tool-name tokens --graph-position decision-tokens graphs; see --decision-name-tokens.
+    decision_name_tokens: str = "choice"
     # Depth bands each position node is split into; see --graph-position-bands.
     graph_position_bands: int = 1
     # Positions the output node's neurons are taken from; see --output-node-positions.
@@ -347,6 +377,7 @@ class GraphKDTrainer:
             graph_rows=config.graph_rows,
             graph_edge_topk=config.graph_edge_topk,
             restrict_target_rows=config.graph_restrict_rows,
+            row_targets=config.graph_row_targets,
             membership_adapter=membership_adapter,
             membership_cache=membership_cache,
             full_graph_gradient=config.full_graph_gradient or config.full_graph_gradient_replay,
@@ -460,7 +491,8 @@ class GraphKDTrainer:
         elif cfg.graph_position == "decision-tokens":
             # Tool calls: one graph per tool-name token and per argument value's
             # first token (decision_token_cuts); --n-graph-prompts subsamples the cuts.
-            prompts, answers, _ = decision_token_cuts(self.tokenizer, prompts, answers)
+            prompts, answers, _ = decision_token_cuts(self.tokenizer, prompts, answers,
+                                                      cfg.decision_name_tokens)
         if cfg.n_graph_prompts is not None and cfg.n_graph_prompts < len(prompts):
             sel = random.sample(range(len(prompts)), cfg.n_graph_prompts)
             prompts = [prompts[i] for i in sel]
@@ -978,6 +1010,9 @@ class GraphKDTrainer:
             + (f" | graph term on steps 1-{cfg.graph_stop_step} only" if cfg.graph_stop_step > 0 else "")
             + (f" | graph rows: {cfg.graph_rows}" if cfg.graph_rows != "all" else "")
             + (" (only those rows attributed)" if cfg.graph_restrict_rows and cfg.graph_rows != "all" else "")
+            + (f" | top {cfg.graph_row_targets} members of a node as row targets" if cfg.graph_row_targets else "")
+            + (f" | tool-name tokens graphed: {cfg.decision_name_tokens}"
+               if cfg.graph_position == "decision-tokens" else "")
             + (f" | {cfg.graph_position_bands} depth bands per position" if cfg.graph_position_bands > 1 else "")
             + (" | output node from the last token only" if cfg.output_node_positions == "last" else "")
             + (f" | top-{cfg.graph_edge_topk} teacher edges per row" if cfg.graph_edge_topk else "")
@@ -1203,6 +1238,20 @@ def build_parser() -> argparse.ArgumentParser:
              "neurons to the two scored nodes'.",
     )
     group.add_argument(
+        "--graph-row-targets", type=int, nargs="+", default=[0], dest="graph_row_targets",
+        help="Target neurons per scored supernode. 0 (default): every member's inbound row is attributed. "
+             "m > 0: only the node's top m members, and its row is the average over those m; every member "
+             "is still a source. Cost is one backward pass per target, so 10 of 100 makes a graph about "
+             "10x cheaper, which is what pays for every row (--graph-rows all) or for more graphs per step.",
+    )
+    group.add_argument(
+        "--decision-name-tokens", type=str, nargs="+", default=["choice"], choices=list(DECISION_NAME_TOKENS),
+        dest="decision_name_tokens",
+        help="--graph-position decision-tokens: which tool-name tokens get a graph. 'choice' (default): the "
+             "first, plus a later one only while another listed tool still matches the name so far. 'all': "
+             "every tool-name token (every run before 2026-12-05).",
+    )
+    group.add_argument(
         "--graph-edge-topk", type=int, nargs="+", default=[0], dest="graph_edge_topk",
         help="Keep only each teacher row's k strongest edges (0 = all); teacher and student are "
              "compared on those columns. On svamp_cot rows spread over ~70 sources and the top 10 "
@@ -1280,6 +1329,8 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_rows=args.graph_rows,
         graph_edge_topk=args.graph_edge_topk,
         graph_restrict_rows=args.graph_restrict_rows,
+        graph_row_targets=args.graph_row_targets,
+        decision_name_tokens=args.decision_name_tokens,
         graph_position_bands=args.graph_position_bands,
         output_node_positions=args.output_node_positions,
     )

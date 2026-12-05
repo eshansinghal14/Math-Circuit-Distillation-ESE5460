@@ -41,6 +41,10 @@ def main() -> None:
     ap.add_argument("--model", action="append", required=True,
                     help="label=path; repeatable. The label 'teacher' loads the model as graph_kd loads its teacher.")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--decision-name-tokens", choices=["choice", "all"], default="choice",
+                    help="which tool-name tokens get a graph (graph_kd --decision-name-tokens); runs before 2026-12-05 used all")
+    ap.add_argument("--graph-row-targets", type=int, default=0,
+                    help="target neurons per scored supernode, 0 = every member (graph_kd --graph-row-targets)")
     ap.add_argument("--temperature", type=float, default=1.0,
                     help="temperature of the graph target (its salient logits and their weights); pass the training run's --temperature to score the target that run was trained on")
     args = ap.parse_args()
@@ -55,7 +59,7 @@ def main() -> None:
     cfg = GT.GraphAuxConfig(
         graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=args.temperature, teacher_graph_batch_size=16,
         student_graph_batch_size=16, nodes_per_label=K, graph_loss_type="jsd", dataset_name=args.dataset,
-        graph_rows="last", restrict_target_rows=True)
+        graph_rows="last", restrict_target_rows=True, row_targets=args.graph_row_targets)
     for spec in args.model:
         label, path = spec.split("=", 1)
         if label == "teacher":
@@ -68,7 +72,7 @@ def main() -> None:
         ad = HFLlamaGraphAdapter(model, tok, dev)
         entries, calls, cut_of, t0 = {}, {}, {}, time.perf_counter()
         for prompt, answer in items:
-            cut_p, cut_a, _ = decision_token_cuts(tok, [prompt], [answer])
+            cut_p, cut_a, _ = decision_token_cuts(tok, [prompt], [answer], args.decision_name_tokens)
             for cp, ca in zip(cut_p, cut_a):
                 sg, logit_ids, dla = GT._compute_teacher_target(cp, ca, ad, cfg, dev)
                 entries[cp] = GT._teacher_target_entry(sg, logit_ids, dla, answer=ca)
@@ -87,6 +91,7 @@ def main() -> None:
                              "answer": str(answer)}
         acc = sum(c["right"] for c in calls.values()) / len(calls)
         meta = {"model": path, "label": label, "nodes_per_label": K, "temperature": args.temperature,
+                "decision_name_tokens": args.decision_name_tokens, "graph_row_targets": args.graph_row_targets,
                 "dataset": args.dataset, "n": len(items),
                 "accuracy": acc, "calls": calls, "cut_of": cut_of}
         out = os.path.join(args.out_dir, f"{label}.pt")

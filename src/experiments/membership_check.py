@@ -83,7 +83,8 @@ def main() -> None:
         trainer._teacher_to(torch.device("cuda"))
 
     data = test_data if args.cut_split == "test" else train_data
-    cut_p, cut_a, _ = decision_token_cuts(trainer.tokenizer, list(data.keys()), list(data.values()))
+    cut_p, cut_a, _ = decision_token_cuts(trainer.tokenizer, list(data.keys()), list(data.values()),
+                                          cfg.decision_name_tokens)
     idx = sorted(random.Random(0).sample(range(len(cut_p)), min(args.n_cuts, len(cut_p))))
     cuts = [(cut_p[i], cut_a[i]) for i in idx]
     print(f"{len(cut_p)} {args.cut_split} cuts, scoring {len(cuts)}")

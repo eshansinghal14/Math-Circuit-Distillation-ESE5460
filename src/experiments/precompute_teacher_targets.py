@@ -112,6 +112,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Must match graph_kd --graph-restrict-rows: attribute only the neurons of the "
                         "supernodes --graph-rows scores. The target then holds those rows alone and is "
                         "cached under its own key.")
+    p.add_argument("--graph-row-targets", type=int, default=0, dest="graph_row_targets",
+                   help="Must match graph_kd --graph-row-targets (it is part of the cache key).")
+    p.add_argument("--decision-name-tokens", choices=["choice", "all"], default="choice",
+                   dest="decision_name_tokens", help="Must match graph_kd --decision-name-tokens.")
     p.add_argument("--flush-every", type=int, default=100, dest="flush_every")
     p.add_argument("--check-key", type=str, default=None, dest="check_key",
                    help="Abort unless the cache key equals this (the file the training runs use).")
@@ -147,8 +151,11 @@ def main() -> None:
         # The same cuts graph_kd samples from (prompt + answer prefix, answer remainder): the cache
         # is keyed by the cut's prompt string, so these are exactly the strings a run looks up.
         from training.graph_kd import answer_token_cuts, decision_token_cuts
-        cut_fn = decision_token_cuts if args.graph_position == "decision-tokens" else answer_token_cuts
-        cut_p, cut_a = cut_fn(tokenizer, [p for p, _ in items], [a for _, a in items])[:2]
+        if args.graph_position == "decision-tokens":
+            cut_p, cut_a, _ = decision_token_cuts(tokenizer, [p for p, _ in items], [a for _, a in items],
+                                                  args.decision_name_tokens)
+        else:
+            cut_p, cut_a = answer_token_cuts(tokenizer, [p for p, _ in items], [a for _, a in items])[:2]
         print(f"{len(items)} prompts -> {len(cut_p)} {args.graph_position} cuts")
         items = list(zip(cut_p, cut_a))
     teacher.eval()
@@ -172,6 +179,7 @@ def main() -> None:
         dataset_name=args.dataset,
         graph_rows=args.graph_rows,
         restrict_target_rows=args.graph_restrict_rows,
+        row_targets=args.graph_row_targets,
     )
     cache_dir = args.teacher_target_cache_dir
     if not os.path.isabs(cache_dir):

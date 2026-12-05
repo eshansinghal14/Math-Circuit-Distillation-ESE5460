@@ -94,6 +94,7 @@ def create_graph(
     freeze_attention: bool = False,
     freeze_rms_norm: bool = False,
     target_rows: str = "all",
+    row_targets: int = 0,
     verbose: bool = False,
 ) -> GraphPipelineResult:
     """The attribution graph of ``prompt`` over its supernodes' members, and its supernode adjacency.
@@ -108,6 +109,11 @@ def create_graph(
     ``target_rows``: "all" attributes every member's inbound row; "last" only the
     members of the supernodes --graph-rows last scores (graph.scored_supernodes) and
     leaves the other rows zero.
+
+    ``row_targets``: 0 attributes every member of a scored supernode. m > 0 attributes
+    only its top m members (a membership lists them best first) and the supernode's
+    row is the average over those m; every member is still a source column. Each
+    target costs a backward pass and sources come free, so this sets a graph's cost.
 
     ``build_create_graph``: False, True or "replay", see attribute_edges; when it is
     set, the supernode adjacency is differentiable with respect to the model.
@@ -131,16 +137,22 @@ def create_graph(
     index = {tuple(loc): i for i, loc in enumerate(locations.tolist())}
     supernodes = [[index[tuple(loc)] for loc in locs.tolist()] for _, locs in membership]
     supernode_labels = [[label] for label, _ in membership]
-    row_subset = None
-    if target_rows != "all":
-        row_subset = sorted({i for t in scored_supernodes(supernode_labels, target_rows) for i in supernodes[t]})
+    scored = (set(range(len(supernodes))) if target_rows == "all"
+              else scored_supernodes(supernode_labels, target_rows))
+    row_members = row_subset = None
+    if row_targets > 0:
+        row_members = [sn[:row_targets] if t in scored else [] for t, sn in enumerate(supernodes)]
+        row_subset = sorted({i for members in row_members for i in members})
+    elif target_rows != "all":
+        row_subset = sorted({i for t in scored for i in supernodes[t]})
 
     ctx = setup_attribution(adapter, input_ids, locations, dtype,
                             freeze_attention=freeze_attention, freeze_rms_norm=freeze_rms_norm)
     graph = attribute_edges(ctx, batch_size=batch_size, create_graph=build_create_graph,
                             detach_result=detach_result, target_rows=row_subset, verbose=verbose)
     with torch.set_grad_enabled(graph.adjacency_matrix.requires_grad):
-        adjacency = aggregate_supernode_adjacency(graph, supernodes, aggregation=supergraph_aggregation)
+        adjacency = aggregate_supernode_adjacency(graph, supernodes, aggregation=supergraph_aggregation,
+                                                  row_members=row_members)
     return GraphPipelineResult(
         graph=graph,
         supergraph=SuperGraph(adjacency, supernodes, supernode_labels),

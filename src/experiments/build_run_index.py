@@ -28,7 +28,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # Recorded per GRAD run when present. graph_neuron_selection, graph_supernode_type, the two
 # *_prop_neurons_per_layer and graph_warmup_steps exist only in runs from before the candidate pool
 # was removed (2026-12-05); a run without them chose its nodes from every neuron.
-GRAPH_FIELDS = ("graph_position", "graph_rows", "graph_restrict_rows", "nodes_per_label", "n_graph_prompts",
+GRAPH_FIELDS = ("graph_position", "graph_rows", "graph_restrict_rows", "graph_row_targets", "decision_name_tokens",
+                "nodes_per_label", "n_graph_prompts",
                 "graph_neuron_selection", "graph_supernode_type", "graph_position_bands", "output_node_positions", "supergraph_aggregation",
                 "graph_loss_type", "graph_edge_topk", "teacher_prop_neurons_per_layer",
                 "student_prop_neurons_per_layer", "pin_student_membership", "full_graph_gradient",

@@ -218,6 +218,7 @@ def aggregate_supernode_adjacency(
     *,
     aggregation: str = "normalised",
     epsilon: float = 1e-10,
+    row_members: list[list[int]] | None = None,
 ) -> torch.Tensor:
     """The ``K x K`` supernode adjacency for fixed membership; the one arithmetic the
     teacher's target and the student's differentiable graph both go through.
@@ -232,6 +233,11 @@ def aggregate_supernode_adjacency(
     ``raw-signed``: entry (t, s) is the mean over t's members of the sum over s's
     members of the raw signed edges; the whole matrix is then divided once by its
     total |mass|, which removes the two models' overall scales and nothing else.
+
+    ``row_members``: per supernode, the members whose inbound rows are averaged into
+    its row (create_graph's ``row_targets``: a scored node's top few members; an empty
+    list gives a zero row). None averages over every member. The source columns, and
+    the internal mass a member's weight discounts, always use the full membership.
 
     Built out of place (torch.stack) so gradient flows through the student's
     adjacency into the model.
@@ -259,13 +265,14 @@ def aggregate_supernode_adjacency(
              torch.tensor(cols, device=adj_norm.device, dtype=torch.long)),
             adj_norm.new_ones(len(idx)), accumulate=True)
         rows = []
-        for target_members in supernodes:
-            if not any(row_has_mass[i] for i in target_members):
+        for t, target_members in enumerate(supernodes):
+            row_of = target_members if row_members is None else row_members[t]
+            if not any(row_has_mass[i] for i in row_of):
                 # No member has an attributed row (target rows restricted to the scored
                 # supernodes): every entry below would be 0 / epsilon = 0.
                 rows.append(adj_norm.new_zeros(num_supernodes))
                 continue
-            block = adj_norm[target_members]                      # the members' inbound rows
+            block = adj_norm[row_of]                              # the row members' inbound rows
             total_input = block.sum(dim=1)
             internal_input = block[:, target_members].sum(dim=1)
             if _SHARE_FLOOR > 0:
@@ -281,8 +288,12 @@ def aggregate_supernode_adjacency(
     math_dtype = torch.float32 if adjacency.dtype in (torch.float16, torch.bfloat16) else adjacency.dtype
     A = adjacency.to(dtype=math_dtype)
     rows = []
-    for target_members in supernodes:
-        A_t = A[target_members]
+    for t, target_members in enumerate(supernodes):
+        row_of = target_members if row_members is None else row_members[t]
+        if not row_of:
+            rows.append(A.new_zeros(num_supernodes))
+            continue
+        A_t = A[row_of]
         rows.append(torch.stack([A_t[:, source_members].sum(dim=1).mean() for source_members in supernodes]))
     W = torch.stack(rows)
     return W / W.abs().sum().clamp(min=epsilon)
