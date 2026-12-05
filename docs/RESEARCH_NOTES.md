@@ -561,6 +561,64 @@ signal. The τ = 1 data-efficiency curve in §4.10 is therefore against a weak K
 *Reporting rules (where MCD falls short):* tune on a validation split, not the reported test sets; report
 seeds and paired tests for every table; run a scrambled-target control for every graph variant that wins.
 
+**Protocol change (Dec 4, user): fine-tune the student before distilling.** This follows the MiniLLM / GKD
+protocol.
+1. Fine-tune the student on the gold calls of the same N training prompts. Keep the best checkpoint on a
+   fixed validation split that is disjoint from every training subset.
+2. Start KD, GRAD and CKA from that checkpoint, on the same N prompts.
+3. Report "fine-tuning only" as a baseline row.
+
+Why:
+- Every §4.10 run started from the untouched student, which scores 0.0, so the first ~25 steps were mostly
+  format learning.
+- After the warm start, output KD has little left to give on the N prompts. Any held-out gain from GRAD
+  then has to come from the teacher's routing.
+
+The **teacher stays fine-tuned on the task.** It has to emit the synthetic call format. MiniLLM, GKD,
+DistiLLM and Circuit Distillation all fine-tune their teachers too; MCD uses an off-the-shelf instruct
+teacher only because its benchmarks are general instruction following. Optional variant: warm start on the
+plain tool-call set (`generate_tool_dataset.py` without `--context`), which teaches format and tool choice
+but no lookups.
+
+*Graph construction trials (Dec 4):*
+11. **Full supernode adjacency.** Compare every supernode row, not just the output-node and last-token
+    rows, so token→token routing (Raj's → manager → Mei) is trained. Clean the edges as MCD does: square
+    them, or keep the teacher's top-K per row.
+    - Cost scales with the number of target neurons; sources come free from each backward pass.
+    - Keep 100 members per supernode as sources but use only the top 10–20 as targets (~10× today's
+      targets), or sample a few extra rows per step.
+    - All rows ran out of memory on 32 GB (§7.2), so this needs memory work or a 96 GB card.
+12. **Distance screen.** Every tool-call run used JSD on |edge| shares.
+    - Options that already exist but were never tried on tool calls: `kld`, `mse-norm`, and `rel-mse`
+      with `--supergraph-aggregation raw-signed`, which keeps edge sign.
+    - New options: squared-and-renormalised weights, teacher top-K, and the 1-D Wasserstein over token
+      positions (item 3).
+13. **Output node.** It is chosen by direct-logit match (DLA) from candidates at *any* position. On the
+    untrained student, 88% of its neurons sat at earlier tokens, where their write cannot reach the logits
+    directly.
+    - Variant (a): restrict it to the last position (true direct logit attribution).
+    - Variant (b): replace it with the logit nodes, i.e. rows into the teacher's top logits, as circuit
+      tracing does. The graph already attributes logits (`skip_logit_attribution=False`).
+14. **Symmetric source pools.** The two sides are normalised over different source sets, so a member's
+    inbound shares are not comparable:
+    - the student's graph contains only its pinned members (forced locations);
+    - the teacher's graph contains its whole 1% pool, about 25× more sources per position.
+    
+    Variant: one-step selection on both sides. Take the top 100 per token directly from the influence
+    scores, with no pool, and build both graphs over members only. The teacher cache must then be rebuilt.
+15. **Direct-effect edges.** Today an edge is a *total* effect: the gradient runs through attention
+    patterns, norms and every intermediate MLP, so s→u→t is counted in both s→t and u→t.
+    - Stop the first-order gradient through intermediate MLP blocks, so edges are direct effects as in
+      circuit tracing. This matters most for item 11.
+    - Keep the second-order path live, "frozen in the Jacobian, live in the value", so training still
+      reaches the path's weights.
+16. **Frozen attention patterns, in the same live-value way.** The existing `--freeze-attention` detaches
+    the pattern. That would also stop the graph gradient from reaching W_Q / W_K, which is exactly the
+    routing machinery. A plain detach is useful only as a contrast arm. Earlier, the RMSNorm freeze piled
+    edge mass onto BOS, so that one is low priority.
+17. **Choose the 4 graphed decision tokens by teacher–student disagreement** (KL at that token) instead of
+    uniformly at random.
+
 ### 7.2 Settings chosen under compute limits (current tool-call config)
 
 These were set to fit one 32 GB RTX 5090 (peak ~25 GB) at ~8–12 s per graph step. Revisit them with a 96 GB
@@ -572,7 +630,7 @@ card or memory work.
 | Neurons per supernode | 100 | 300+ | 300 ran out of memory at student-graph batch 6 on 32 GB (Dec 2). Going 10 → 100 raised the captured effect from ~7% to ~29% |
 | Graphs per step | 4 decision tokens of ~125 in the batch (~3%) | More | 16 per step (seed 1) was not better: +0.038 / +0.045 vs +0.046 / +0.071, so this may not bind |
 | GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
-| Candidate pools | Teacher top 1%, student top 3% of (token, neuron) per layer | Larger (22_add used a 10% teacher pool) | Reason not recorded |
+| Candidate pools | Teacher: top 1% of (token, neuron) per layer, also the source set of its graph. Student: top 3%, used once to pick its pinned members; its training graph holds only those members | One-step top 100 per token on both sides (§7.1 item 14) | Reason not recorded; the two sides are normalised over different source sets |
 | Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
 | Graph-setting screens | 1 seed | 3 | Cost |
 | Eval | 500 test prompts per split (±~0.015) | 1000 | Eval time |
