@@ -54,6 +54,45 @@ from training.utils import load_student, student_autocast  # noqa: E402
 import graph_loss.training as GT  # noqa: E402
 from training.graph_kd import answer_token_cuts, decision_token_cuts  # noqa: E402
 from graph_loss.hf_adapter import HFLlamaGraphAdapter  # noqa: E402
+from graph_loss.graph import OUTPUT_NODE_LABEL, last_row_supernodes  # noqa: E402
+
+
+def row_jsd(W_T: torch.Tensor, W_S: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
+    """JSD of every row, as loss.edge_similarity computes it (its mean is the all-rows loss)."""
+    t, s = W_T.float().abs(), W_S.float().abs()
+    t = t / t.sum(dim=1, keepdim=True).clamp(min=eps)
+    s = s / s.sum(dim=1, keepdim=True).clamp(min=eps)
+    m = 0.5 * (t + s)
+    log_t, log_s, log_m = (t + eps).log(), (s + eps).log(), (m + eps).log()
+    return 0.5 * ((t * (log_t - log_m)).sum(dim=1) + (s * (log_s - log_m)).sum(dim=1))
+
+
+def row_groups(per_row: torch.Tensor, W_T: torch.Tensor, labels: list[str]) -> dict:
+    """One cut's all-rows loss split into the two rows --graph-rows last scores and the rest.
+
+    ``read`` is how much of the scored rows' inbound share comes from each node in the teacher's graph
+    (mean of the output node's and the last token's rows): the rest of the graph weighted by it is the
+    part of the routing the answer is read from.
+    """
+    keep = sorted(last_row_supernodes([[lab] for lab in labels]))
+    k = len(labels)
+    other = [i for i in range(k) if i not in keep]
+    t = W_T.float().abs()[:, :k]
+    share = t / t.sum(dim=1, keepdim=True).clamp(min=1e-8)
+    read = share[keep].mean(dim=0)
+    rec = {"labels": labels, "jsd": [round(float(v), 6) for v in per_row], "read": [round(float(v), 5) for v in read],
+           "scored": float(per_row[keep].mean()),
+           "output": float(per_row[[i for i in keep if labels[i] == OUTPUT_NODE_LABEL]].mean()),
+           "last": float(per_row[[i for i in keep if labels[i] != OUTPUT_NODE_LABEL]].mean())}
+    if other:
+        o = torch.tensor(other)
+        w = read[o]
+        top = o[w.topk(min(5, len(other))).indices]
+        rec.update(other=float(per_row[o].mean()),
+                   other_weighted=float((per_row[o] * w).sum() / w.sum().clamp(min=1e-8)),
+                   other_top5=float(per_row[top].mean()),
+                   read_other=float(w.sum()), read_top5=float(read[top].sum()))
+    return rec
 
 
 def auc(pos: list[float], neg: list[float]) -> float:
@@ -81,6 +120,8 @@ def main() -> None:
                     help="target neurons per scored supernode, 0 = every member (graph_kd --graph-row-targets)")
     ap.add_argument("--temperature", type=float, default=1.0,
                     help="temperature of the graph target (its salient logits and their weights); pass the training run's --temperature to score the target that run was trained on")
+    ap.add_argument("--dtype", choices=["bfloat16", "float32"], default="bfloat16",
+                    help="weights the scored models are loaded with; float32 for students trained with --dtype float32 (bf16 rounds most of their training away)")
     args = ap.parse_args()
 
     set_bos_mode("on")
@@ -137,13 +178,25 @@ def main() -> None:
            "decision_tokens": args.decision_tokens, "graphs": sum(len(c[0]) for c in cuts),
            "nodes_per_label": K, "graph_rows": rows, "temperature": args.temperature,
            "decision_name_tokens": args.decision_name_tokens, "graph_row_targets": args.graph_row_targets,
-           "models": {}}
+           "dtype": args.dtype, "models": {}}
+    # --graph-rows all: keep each graph's per-row distances (the trainer's loss returns only their mean)
+    seen_rows: list = []
+    if rows == "all":
+        trainer_loss = GT.compute_graph_loss
+
+        def spy(W_T, W_S, mapping, teacher_ids, student_ids, **kw):
+            loss, info = trainer_loss(W_T, W_S, mapping, teacher_ids, student_ids, **kw)
+            with torch.no_grad():
+                seen_rows.append((row_jsd(W_T, W_S.detach()).cpu(), W_T.detach().float().cpu()))
+            return loss, info
+
+        GT.compute_graph_loss = spy
     for spec in args.model:
         label, path = spec.split("=", 1)
-        model, _ = load_student(path, "bfloat16")
+        model, _ = load_student(path, args.dtype)
         model.train()
         ad = HFLlamaGraphAdapter(model, tok, dev)
-        losses, hits, preds, kls = [], [], [], []
+        losses, hits, preds, kls, groups = [], [], [], [], []
         t0 = time.perf_counter()
         for (prompt, answer), ent, (cut_p, cut_a, ks), tl in zip(items, entries, cuts, t_logp):
             cut_losses = []
@@ -153,6 +206,12 @@ def main() -> None:
                     prompt=cp, student_adapter=ad, config=cfg, teacher_supergraph=t_sg,
                     logit_token_ids=logit_ids, teacher_dla_logits=dla, answer=ca)
                 cut_losses.append(float(loss.detach()))
+                if seen_rows:
+                    per_row, w_t = seen_rows.pop()
+                    seen_rows.clear()
+                    if abs(float(per_row.mean()) - cut_losses[-1]) > 1e-3:
+                        print(f"  per-row mean {float(per_row.mean()):.5f} != loss {cut_losses[-1]:.5f}", flush=True)
+                    groups.append(row_groups(per_row, w_t, [(lab[0] if lab else "") for lab in t_sg.supernode_labels]))
                 model.zero_grad(set_to_none=True)
                 del loss, t_sg
             losses.append(sum(cut_losses) / len(cut_losses))
@@ -195,6 +254,15 @@ def main() -> None:
               f"| wrong {rec['graph_loss_wrong']:.4f} | AUC wrong {rec['auc_wrong']:.2f} (KD loss: {rec['auc_wrong_kl']:.2f}) "
               f"| {time.perf_counter() - t0:.0f}s",
               flush=True)
+        if groups:
+            rec["rows"] = groups
+            keys = ("scored", "output", "last", "other", "other_weighted", "other_top5", "read_other", "read_top5")
+            rec["row_means"] = {k: mean([g[k] for g in groups if k in g]) for k in keys}
+            r = rec["row_means"]
+            print(f"{'':10s} rows: scored {r['scored']:.4f} (output {r['output']:.4f}, last token {r['last']:.4f}) | "
+                  f"other rows {r['other']:.4f}, weighted by what the scored rows read {r['other_weighted']:.4f}, "
+                  f"the 5 most read {r['other_top5']:.4f} | scored rows read {r['read_other']:.2f} of their share from "
+                  f"other nodes, {r['read_top5']:.2f} from those 5", flush=True)
         del ad, model
         gc.collect()
         torch.cuda.empty_cache()
