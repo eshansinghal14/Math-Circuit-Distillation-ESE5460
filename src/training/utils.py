@@ -925,6 +925,7 @@ def split_run_key(key: str) -> Tuple[str, int]:
 # change what is written or measured on the side are not differences.
 _SAME_FILE_CONFIG_IGNORED = _RESUME_CONFIG_IGNORED | {
     "seed", "save_dir", "save_every_n_steps", "track_flops", "track_grad_metrics", "graph_verbose",
+    "grad_metrics_device", "graph_replay_shared",
 }
 
 

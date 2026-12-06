@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import os
 import random
 import re
@@ -248,6 +249,8 @@ class GraphKDConfig:
     lambda_graph_final: Optional[float] = None
     graph_verbose: bool = False
     track_grad_metrics: bool = False
+    # Where --track-grad-metrics keeps its copy of the KD gradient; see --grad-metrics-device.
+    grad_metrics_device: str = "cpu"
     track_flops: bool = False
     scramble_teacher_graph: bool = False
     # Fix each prompt's student supernode membership on a frozen copy of the untrained
@@ -657,6 +660,13 @@ class GraphKDTrainer:
         frac = min(max(self._train_step / max(self.config.steps, 1), 0.0), 1.0)
         return self.config.lambda_graph + (final - self.config.lambda_graph) * frac
 
+    def _grad_snapshot(self, grad: torch.Tensor) -> torch.Tensor:
+        """A copy of a gradient for --track-grad-metrics, on the host or (--grad-metrics-device
+        cuda) next to the model: the same numbers either way."""
+        if self.config.grad_metrics_device == "cuda":
+            return grad.detach().clone()
+        return grad.detach().to("cpu", copy=True)
+
     def train_epoch(self, *, max_steps: Optional[int] = None) -> Dict[str, float]:
         self.model.train()
         cfg = self.config
@@ -708,7 +718,7 @@ class GraphKDTrainer:
             grads_at_start = None
             if cfg.track_grad_metrics and grad_accum > 1:
                 grads_at_start = {
-                    n: p.grad.detach().to("cpu", copy=True)
+                    n: self._grad_snapshot(p.grad)
                     for n, p in self.model.named_parameters() if p.grad is not None
                 }
 
@@ -769,9 +779,11 @@ class GraphKDTrainer:
                 # Held on the host: an fp32 copy of every gradient is 4.9 GB on
                 # the 1B student, and it would otherwise sit on the GPU through
                 # the graph term, whose double-backward graph is the run's peak.
-                # Two transfers of that size cost ~2 s against a ~40 s step.
+                # Two transfers of that size cost ~2 s against a ~40 s step. On a short step
+                # they dominate (0.5 s of a 2 s step on the 0.5B student, measured), which is
+                # what --grad-metrics-device cuda is for.
                 grads_before = {
-                    n: p.grad.detach().to("cpu", copy=True) if p.grad is not None else None
+                    n: self._grad_snapshot(p.grad) if p.grad is not None else None
                     for n, p in self.model.named_parameters()
                 }
             # --graph-grad-cap: a host copy of the KD gradient (~2.5 GB in bf16); the graph
@@ -1053,6 +1065,13 @@ class GraphKDTrainer:
             + (f" | top-{cfg.graph_edge_topk} teacher edges per row" if cfg.graph_edge_topk else "")
         )
 
+        # The graph term calls gc.collect() after every step (or prompt) so the reference cycles of a
+        # double-backward graph release their GPU memory. Everything alive now (models, tokenizer,
+        # data, caches) lives for the whole run: frozen, a collection scans only what the run
+        # creates from here on, 0.15 s less per collection on this setup. Reference counting
+        # frees a frozen object as before.
+        gc.collect()
+        gc.freeze()
         while self._train_step < cfg.steps:
             remaining = cfg.steps - self._train_step
             metrics = self.train_epoch(max_steps=min(cfg.eval_every_n_steps, remaining))
@@ -1086,6 +1105,7 @@ class GraphKDTrainer:
                     keep_every=getattr(cfg, "keep_checkpoint_every", 0),
                 )
 
+        gc.unfreeze()
         self._flush_caches()
         save_history(self.history, cfg.save_dir)
         save_curves(
@@ -1175,6 +1195,13 @@ def build_parser() -> argparse.ArgumentParser:
                             "peak memory) or once per step (~3.5 s a step faster on the 0.5B student; "
                             "identical numbers, higher peak).")
     group.add_argument("--graph-verbose", action="store_true", dest="graph_verbose")
+    group.add_argument(
+        "--grad-metrics-device", choices=["cpu", "cuda"], default="cpu", dest="grad_metrics_device",
+        help="Where --track-grad-metrics holds its copy of the KD gradient through the graph backward. cpu "
+             "(default) keeps it off the GPU, whose peak is the graph term, at two host transfers a step: "
+             "2 s on the 1B student, 0.5 s on the 0.5B one. cuda keeps it on the GPU (2 GB in float32 on "
+             "the 0.5B student): the same numbers, no transfer.",
+    )
     group.add_argument(
         "--track-grad-metrics", "--track_grad_metrics", "--track-grad-norms",
         action="store_true", dest="track_grad_metrics",
@@ -1390,6 +1417,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_verbose=args.graph_verbose,
         track_grad_metrics=args.track_grad_metrics,
         track_flops=args.track_flops,
+        grad_metrics_device=args.grad_metrics_device,
         scramble_teacher_graph=args.scramble_teacher_graph,
         pin_student_membership=args.pin_student_membership,
         full_graph_gradient=args.full_graph_gradient,
