@@ -198,6 +198,43 @@ def last_row_supernodes(supernode_labels) -> set[int]:
     return keep
 
 
+def label_token(label: str) -> str | None:
+    """The token string of a position node's label (``pos:<token>``, ``pos:<token>#k``, either
+    with ``/b<i>``); None for any other node."""
+    if not label.startswith("pos:"):
+        return None
+    token = re.sub(r"/b\d+$", "", label[len("pos:"):])
+    stripped = re.sub(r"#\d+$", "", token)
+    return stripped if stripped else token
+
+
+def filler_tokens_by_frequency(tokenizer, sequences, threshold: float) -> dict[str, float]:
+    """Token strings found in at least ``threshold`` of ``sequences`` (lists of token ids, one per
+    training example), with that fraction.
+
+    These are the tokens the prompt format repeats in every example (section names, punctuation,
+    template words); a token particular to some examples (a tool, an argument, a name, a number)
+    stays below the threshold. Strings are decoded one token at a time, as occurrence_labels does.
+    """
+    counts: dict[str, int] = {}
+    n = 0
+    for ids in sequences:
+        n += 1
+        for token_str in {tokenizer.decode([int(t)]) for t in ids}:
+            counts[token_str] = counts.get(token_str, 0) + 1
+    return {tok: c / n for tok, c in counts.items() if n and c / n >= threshold}
+
+
+def content_source_columns(supernode_labels, filler_tokens) -> list[int]:
+    """Source nodes the last-token rows are compared on under a filler mask: every position node
+    whose token is not in ``filler_tokens``, except the last position's own node(s) and the output
+    node (a scored row's own position: flow inside one token, not routing between tokens)."""
+    labels = [(l[0] if l else "") for l in (supernode_labels or [])]
+    own = last_row_supernodes(supernode_labels)
+    return [i for i, lab in enumerate(labels)
+            if i not in own and label_token(lab) is not None and label_token(lab) not in filler_tokens]
+
+
 def scored_supernodes(supernode_labels, graph_rows: str) -> set[int]:
     """Indices of the supernodes whose rows a --graph-rows choice scores."""
     if graph_rows == "last":

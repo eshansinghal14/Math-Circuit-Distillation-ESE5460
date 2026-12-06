@@ -16,6 +16,7 @@ def _compute_edge_loss(
     similarity: Literal["jsd", "kld", "mse", "mse-norm", "mse-scale", "rel-mse"] = "jsd",
     keep_rows: set[int] | None = None,
     edge_topk: int = 0,
+    keep_cols: list[int] | None = None,
 ) -> torch.Tensor:
     """Edge-level structural loss: row-wise similarity between aligned supernode adjacency.
 
@@ -75,6 +76,14 @@ def _compute_edge_loss(
             return torch.tensor(0.0, device=device, dtype=dtype)
         sel_t = torch.tensor(sel, device=device, dtype=torch.long)
         teacher_rows, W_S_aligned = teacher_rows[sel_t], W_S_aligned[sel_t]
+    # Source mask (--graph-filler-frequency): teacher and student rows are compared on these
+    # supernode columns only (the distances below renormalise each row over what is left).
+    # Columns are teacher slots, which the alignment above also gave the student.
+    if keep_cols is not None:
+        cols_t = torch.tensor(sorted(keep_cols), device=device, dtype=torch.long)
+        if cols_t.numel() < 2:
+            return W_S_aligned.sum() * 0.0
+        teacher_rows, W_S_aligned = teacher_rows[:, cols_t], W_S_aligned[:, cols_t]
     # Edge pruning (--graph-edge-topk): each row keeps only the teacher's k
     # strongest |edges|, and teacher and student are both compared on those
     # columns (the distances below renormalise each row over what is left).
@@ -225,8 +234,9 @@ def compute_graph_loss(
     similarity: Literal["jsd", "kld", "mse", "mse-norm", "mse-scale", "rel-mse"] = "jsd",
     keep_rows: set[int] | None = None,
     edge_topk: int = 0,
+    keep_cols: list[int] | None = None,
 ) -> tuple[torch.Tensor, dict]:
     """Graph loss: edge-structure similarity between aligned supernode adjacency rows."""
     loss = _compute_edge_loss(W_T, W_S, mapping, teacher_ids, student_ids, epsilon, similarity,
-                              keep_rows=keep_rows, edge_topk=edge_topk)
+                              keep_rows=keep_rows, edge_topk=edge_topk, keep_cols=keep_cols)
     return loss, {"edge_loss": loss.item()}

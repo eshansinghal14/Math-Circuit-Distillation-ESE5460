@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
 from graph_loss.attribution.attribute import set_shared_replay
-from graph_loss.graph import set_share_floor
+from graph_loss.graph import filler_tokens_by_frequency, set_share_floor
 from graph_loss.training import (
     GraphAuxConfig,
     MembershipCache,
@@ -276,6 +276,8 @@ class GraphKDConfig:
     # Rows the graph loss scores and teacher edges kept per row; see --graph-rows.
     graph_rows: str = "all"
     graph_edge_topk: int = 0
+    # Filler mask on the scored rows' sources; see --graph-filler-frequency (0 = off).
+    graph_filler_frequency: float = 0.0
     # Attribute only the neurons whose rows graph_rows scores. Same loss, a
     # fraction of the backward passes; what makes ~100 neurons per node affordable.
     graph_restrict_rows: bool = False
@@ -385,6 +387,20 @@ class GraphKDTrainer:
             raise ValueError("--graph-share-floor cannot vary across runs that share a teacher cache")
         set_share_floor(config.graph_share_floor)
         set_shared_replay(config.graph_replay_shared)     # module state too: how a replay chunk is computed
+        # --graph-filler-frequency: the tokens most training examples share (prompt + answer, the
+        # sequences the decision-token graphs are cut from), found once from this run's training set.
+        self.graph_filler: Dict[str, float] | None = None
+        if config.graph_filler_frequency > 0:
+            if config.graph_rows != "last":
+                raise ValueError("--graph-filler-frequency masks the sources of the last-token rows; "
+                                 "it needs --graph-rows last")
+            self.graph_filler = filler_tokens_by_frequency(
+                self.tokenizer, (sample["input_ids"].tolist() for sample in dataset.samples),
+                config.graph_filler_frequency)
+            shown = sorted(self.graph_filler, key=lambda t: -self.graph_filler[t])
+            print(f"[graph] filler mask: {len(shown)} token strings occur in at least "
+                  f"{config.graph_filler_frequency:.0%} of the {len(dataset.samples)} training examples: "
+                  + " ".join(repr(t) for t in shown))
         self.graph_config = GraphAuxConfig(
             graph_dtype=torch.bfloat16,
             nodes_per_label=config.nodes_per_label,
@@ -404,6 +420,7 @@ class GraphKDTrainer:
             scramble_seed=config.seed,
             graph_rows=config.graph_rows,
             graph_edge_topk=config.graph_edge_topk,
+            filler_tokens=frozenset(self.graph_filler) if self.graph_filler is not None else None,
             restrict_target_rows=config.graph_restrict_rows,
             row_targets=config.graph_row_targets,
             row_sample=parse_row_sample(config.graph_row_sample),
@@ -686,6 +703,7 @@ class GraphKDTrainer:
         accum_aligned = 0.0
         accum_teacher_sn = 0.0
         accum_graph_real = 0.0
+        accum_graph_whole = 0.0
         accum_flops = 0
         accum_time_teacher = 0.0
         accum_time_student = 0.0
@@ -814,6 +832,7 @@ class GraphKDTrainer:
             accum_aligned += float(graph_metrics.get("aligned_teacher_supernodes", 0.0))
             accum_teacher_sn += float(graph_metrics.get("teacher_supernodes", 0.0))
             accum_graph_real += float(graph_metrics.get("edge_loss_real_target", 0.0))
+            accum_graph_whole += float(graph_metrics.get("edge_loss_whole_rows", 0.0))
             accum_time_teacher += float(graph_metrics.get("graph_time_teacher", 0.0))
             accum_time_student += float(graph_metrics.get("graph_time_student", 0.0))
             accum_cache_hits += float(graph_metrics.get("teacher_cache_hits", 0.0))
@@ -955,6 +974,11 @@ class GraphKDTrainer:
                     scramble_str = f" | Graph(real target)={accum_graph_real:.4f}"
                 else:
                     scramble_str = ""
+                if self.graph_filler is not None:
+                    # The loss on every source (not trained on), comparable with unmasked runs.
+                    self.history["step_graph_loss_whole_rows"].append(accum_graph_whole / grad_accum)
+                    self.history["graph_filler_tokens"] = dict(self.graph_filler)
+                    scramble_str += f" | Graph(whole rows)={accum_graph_whole / grad_accum:.4f}"
                 if cfg.track_flops:
                     self.history["step_flops"].append(accum_flops)
                     flops_str = f" | FLOPs={accum_flops:.3e}"
@@ -999,6 +1023,7 @@ class GraphKDTrainer:
                 accum_aligned = 0.0
                 accum_teacher_sn = 0.0
                 accum_graph_real = 0.0
+                accum_graph_whole = 0.0
                 accum_flops = 0
                 accum_time_teacher = 0.0
                 accum_time_student = 0.0
@@ -1063,6 +1088,8 @@ class GraphKDTrainer:
             + (f" | {cfg.graph_position_bands} depth bands per position" if cfg.graph_position_bands > 1 else "")
             + (" | output node from the last token only" if cfg.output_node_positions == "last" else "")
             + (f" | top-{cfg.graph_edge_topk} teacher edges per row" if cfg.graph_edge_topk else "")
+            + (f" | sources: tokens in under {cfg.graph_filler_frequency:.0%} of training examples, own position dropped"
+               if cfg.graph_filler_frequency else "")
         )
 
         # The graph term calls gc.collect() after every step (or prompt) so the reference cycles of a
@@ -1351,6 +1378,15 @@ def build_parser() -> argparse.ArgumentParser:
              "every tool-name token (every run before 2026-12-05).",
     )
     group.add_argument(
+        "--graph-filler-frequency", type=float, nargs="+", default=[0.0], dest="graph_filler_frequency",
+        help="Filler mask for --graph-rows last (0 = off). A token string found in at least this fraction of "
+             "the training examples (prompt + answer) is filler: section names, punctuation, template words. "
+             "The scored rows are then compared only on the other tokens' nodes, renormalised, and without "
+             "their own position's node or the output node. On toolcall_ctx2 at 0.5 the kept sources hold "
+             "~42%% of a decision row's weight, and the distance on them flags a wrong decision (AUC 0.68 / "
+             "0.79 for the decision / last-token output row) where the whole rows are near chance.",
+    )
+    group.add_argument(
         "--graph-edge-topk", type=int, nargs="+", default=[0], dest="graph_edge_topk",
         help="Keep only each teacher row's k strongest edges (0 = all); teacher and student are "
              "compared on those columns. On svamp_cot rows spread over ~70 sources and the top 10 "
@@ -1428,6 +1464,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_position=args.graph_position,
         graph_rows=args.graph_rows,
         graph_edge_topk=args.graph_edge_topk,
+        graph_filler_frequency=args.graph_filler_frequency,
         graph_restrict_rows=args.graph_restrict_rows,
         graph_row_targets=args.graph_row_targets,
         graph_row_sample=args.graph_row_sample,

@@ -18,7 +18,7 @@ import torch
 from utils import bos_mode
 
 from graph_loss.create_graph import choose_membership, create_graph
-from graph_loss.graph import SuperGraph, last_row_supernodes, share_floor
+from graph_loss.graph import SuperGraph, content_source_columns, last_row_supernodes, share_floor
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
 from graph_loss.loss import compute_graph_loss
 
@@ -93,6 +93,11 @@ class GraphAuxConfig:
     student_first_pass_batch_size: int | None = None
     # Teacher edges kept per row by the loss (0 = all).
     graph_edge_topk: int = 0
+    # Filler mask (graph_kd --graph-filler-frequency): token strings the prompt format repeats in most
+    # training examples. The scored rows are compared only on the other tokens' nodes, without their
+    # own position (graph.content_source_columns). None = every source. Applied by the loss, so the
+    # teacher's cached targets do not depend on it.
+    filler_tokens: frozenset | None = None
     # Pinned student membership (graph_kd --pin-student-membership): each prompt's
     # student supernodes are chosen once on a frozen reference copy of the student
     # (membership_adapter) and stored in membership_cache, so the graph loss is a
@@ -673,6 +678,12 @@ def compute_prompt_graph_loss(
     W_T = teacher_supergraph.supernode_adjacency_matrix.detach().to(device=W_S.device, dtype=W_S.dtype)
     keep_rows = last_row_supernodes(teacher_supergraph.supernode_labels) if config.graph_rows == "last" else None
     loss_kw = dict(similarity=config.graph_loss_type, keep_rows=keep_rows, edge_topk=config.graph_edge_topk)
+    whole_rows_loss: torch.Tensor | None = None
+    if config.filler_tokens is not None:
+        # The unmasked loss (no gradient), so a masked run stays comparable with the earlier ones.
+        with torch.no_grad():
+            whole_rows_loss, _ = compute_graph_loss(W_T, W_S.detach(), mapping, teacher_ids, student_ids, **loss_kw)
+        loss_kw["keep_cols"] = content_source_columns(teacher_supergraph.supernode_labels, config.filler_tokens)
     real_target_loss: torch.Tensor | None = None
     if config.scramble_teacher_graph:
         # Keep measuring the loss against the real target (no gradient) so a
@@ -694,6 +705,9 @@ def compute_prompt_graph_loss(
         metrics["row_anchor_age"] = float(anchor_age)
     if real_target_loss is not None:
         metrics["edge_loss_real_target"] = float(real_target_loss.item())
+    if whole_rows_loss is not None:
+        metrics["edge_loss_whole_rows"] = float(whole_rows_loss.item())
+        metrics["content_sources"] = float(len(loss_kw["keep_cols"]))
     return graph_loss, metrics
 
 
