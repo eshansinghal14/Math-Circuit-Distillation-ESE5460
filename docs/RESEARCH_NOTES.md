@@ -702,6 +702,114 @@ machine's KD).
   time), and whether the held-out comparison is worth the seeds it needs. Not run: graph weight 1.5 and 6 on
   the sampled graph, 4 + 12 members.
 
+**The full adjacency matrix, one run** (Dec 6, seed 1; a third rented RTX 5090 at $0.691/h; commit 256e2c1;
+`--graph-rows all --graph-replay-rows 128 --lambda-graph 15 --offload-teacher`). Every position node's row
+and the output node's row are scored: 47–150 nodes a graph, so 4,700–15,000 target neurons against 200 for
+the two-row loss. The loss is the mean JSD over rows. The weight is 15 because at 3 the all-rows gradient
+was 1.5–2.5 where the two-row runs had 7.9–9.5; the graph / KD gradient ratio was 0.31 over steps 1–50 (two
+rows, exact: 0.23) and 2.0 at the end (1.4).
+
+| Seed 1, evals at steps 300–600 | Held-out | Seen |
+|---|---|---|
+| KD, Dec 5 host / overnight host / this host | 0.5585 / 0.5703 / 0.5186 | 0.6720 / 0.6775 / 0.6714 |
+| Two rows, exact | 0.5375 | 0.6643 |
+| Two rows, 32 replayed | 0.5423 | 0.6826 |
+| Two rows, 8 + 24 sampled members | 0.5665 | 0.6958 |
+| **Every row (full matrix)** | **0.5714** | **0.6774** |
+
+- **No advantage for the full matrix that one seed can show.** It sits at the top of KD's own range on
+  held-out tools and at KD's level on seen tools, below the two cheaper two-row runs there.
+- **Rerun noise is larger than the block above says.** KD seed 1 on three hosts: 0.5186, 0.5585, 0.5703
+  held-out (this host's run departs from the Dec 5 run at step 15); seen stays within 0.006. A one-seed
+  held-out difference under ~0.05 is inside this.
+- **Cost:** 2 h 53 min ($2.0), against 31 min for the 32-row replay on the previous host. Teacher targets
+  are uncached for the first ~150 steps (~30 s a step), then 15 s a step.
+- **The graph loss falls on every row either way.** On 153 held-out decision graphs, mean JSD over all rows:
+  untrained student 0.0255, KD 0.0310, two rows (32 replayed) 0.0179, full matrix 0.0131. KD alone moves
+  the student away from the teacher's graph here; training two rows moves the other rows most of the way
+  (0.0304 → 0.0178, against 0.0129 when they are trained directly).
+
+**Where the full-matrix step goes** (`prof_train.py`, 4 graphs a step, 5 steps after a warm-up). 15.3 s:
+first pass 12.8 s (the batched backward 10.7 s, edges from gradients 1.5 s, forwards 0.4 s), replay of 128
+rows 2.0 s. The backward is bound by compute, not by launch overhead: 498 chunks of 16 rows take 19 ms each
+and 265 chunks of 32 take 40 ms.
+
+| Variant | Graph step, s |
+|---|---|
+| first-pass chunk 8 / 16 / 32 (default) / 64 / 128 (the last with the batched product) | 15.9 / 14.2 / 15.3 / 18.5 / 22.7 |
+| edges from gradients as one batched product (chunk 32; equal to 1.4e-6) | 14.1 |
+| replay with a shared forward (same time, peak memory 12.8 GB instead of 19.2 GB) | 15.3 |
+| replay in chunks of 8 | 17.8 |
+
+Nothing exact is worth more than ~8%; the lever is the number of rows.
+
+**What the teacher's full-matrix graphs look like** (283 cached training graphs). A node's input is 71% other
+nodes, 19% its own position, 10% token embeddings. Rows are peaked but not sparse: the top source holds 14%
+of the other-node weight (uniform would be 2.6%), the top 5 hold 45%; 47% of edges are under 1% of their row
+and hold 10% of the weight. The strong edges make sense: argument name ← tool name (`percent` ← `_tip` 0.34),
+a copied token ← its source (0.053 against 0.017 by chance; the top source in 26% of 738 rows), the decision
+token ← the tokens its answer comes from (numbers 0.082 against 0.031, looked-up words 0.053 against 0.017,
+in the top 3 for 68–69%), and multi-hop chains are visible. Section markers (`Tools`, `Context`, `Request`,
+`Call`, and their colons) take 27% of all node-to-node weight.
+
+**Which edges differ, and which distance flags a wrong decision** (`graph_distance --dump-graphs`,
+`graph_edges.py`, `graph_edges_ci.py`, `cut_hits.py`; 50 held-out problems = 153 decision graphs; seed-1
+students: untrained, KD (this host's weak run), two rows 32 replayed, full matrix; outputs in
+`diagnostics/graph_edges_s1.txt` and `graph_edges_ci_s1.txt`, dumps on B2).
+
+Relative difference Σ|t − s| / Σ(t + s) and share of the all-rows loss, by the kind of source token:
+
+| Source | Teacher weight | Untrained | KD | Two rows | Full matrix |
+|---|---|---|---|---|---|
+| section marker | 0.200 | 0.20 (22% of loss) | 0.26 (29%) | 0.12 (12%) | 0.10 (12%) |
+| punctuation | 0.132 | 0.16 (12%) | 0.19 (12%) | 0.16 (16%) | 0.13 (15%) |
+| own position | 0.225 | 0.12 (12%) | 0.13 (11%) | 0.10 (11%) | 0.09 (12%) |
+| other content | 0.333 | 0.19 (38%) | 0.19 (33%) | 0.17 (41%) | 0.14 (42%) |
+| output node (all positions) | 0.007 | 0.80 (7%) | 0.81 (6%) | 0.72 (9%) | 0.67 (11%) |
+
+- **Filler edges are not the ones that already match.** Marker edges are where the KD student differs most
+  (it gives markers 0.140 of the weight, the teacher 0.200), and on the decision token's row the filler-only
+  distance is 0.068 against 0.041 for content. Graph training fixes them first: afterwards markers are the
+  best-matched kind and content the worst.
+- **Large edges are not better matched than small ones** before graph training (relative difference 0.20–0.22
+  in every weight bin for the KD student).
+- **96% of the all-rows loss is on rows other than the decision token's and the output node's** (KD student: Tools
+  section 24%, Context 38%, Request 25%, Call 9%, decision token 2%, output node 2%).
+
+AUC of each distance for a wrong decision (teacher-forced next token; 25–31 of 153 wrong per trained
+student, 21–28 of them looked-up words), mean of the three trained students, bootstrap over decisions:
+
+| Distance | AUC (95%) | Within decision kind | Untrained student |
+|---|---|---|---|
+| Output row from the last token, content sources only | 0.76 (0.68–0.83) | 0.69 | 0.88 |
+| Output row from the last token | 0.69 (0.61–0.76) | 0.62 | 0.86 |
+| Decision row, content sources only | 0.65 (0.55–0.73) | 0.61 | 0.91 |
+| Decision row | 0.55 (0.46–0.63) | 0.53 | 0.90 |
+| Every row, equal weight (the trained full-matrix loss) | 0.53 (0.45–0.61) | 0.54 | 0.71 |
+| Every row, weighted by influence on the decision | 0.53 (0.45–0.61) | 0.53 | 0.88 |
+| Output (all positions) + decision (the trained two-row loss) | 0.49 (0.41–0.58) | 0.48 | 0.77 |
+| Output row from all positions | 0.46 (0.38–0.54) | 0.48 | 0.33 |
+| Decision row, the teacher's 10 largest sources | 0.43 (0.35–0.51) | 0.41 | 0.85 |
+| Decision row, filler sources only | 0.36 (0.29–0.43) | 0.34 | 0.74 |
+
+("Content only" drops the row's own position, section markers and punctuation as sources and renormalises.
+Content-only minus the whole decision row: +0.10, interval +0.06 to +0.14.)
+
+- **Both trained losses are at chance for the student's errors**; the filler part of a row is below chance,
+  and the content part carries what signal there is. Keeping the teacher's largest edges is worse than
+  keeping the whole row, because the largest edges are mostly markers.
+- **The output node should come from the last token.** Taken from all positions, 96% of its neurons sit
+  elsewhere (73% more than 20 tokens back); its row puts 24% on the first two tokens and 35% on markers,
+  reads the answer's source tokens at chance (0.022 against 0.016, top 3 in 7%), moves 0.031 between two
+  decisions of one prompt (the decision row moves 0.078), and as a source column it is 0.7% of the teacher's
+  weight but 6–11% of the full-matrix loss. Taken from the last token it reads the answer's source tokens at
+  3× chance (0.049; top 3 for 86% of numbers and 74% of words), moves 0.086 between decisions, and is the
+  distance that tracks errors best. Its teacher row is nearly the decision token's row (JSD 0.003, 19 of 100
+  neurons shared), so it is a second choice of members for the same row rather than a new one.
+- Caveats: one seed's students, a hand-written filler list for this prompt format, and a distance that flags
+  errors is not yet a loss whose gradient fixes them. Not trained yet: the last-token rows with content
+  sources only.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

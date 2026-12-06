@@ -1,0 +1,109 @@
+teacher targets for 50 problems (153 graphs) in 78s
+raw        acc 0.000 | graph loss 0.0391 | right nan | wrong 0.0391 | AUC wrong nan (KD loss: nan) | 49s
+kd         acc 0.480 | graph loss 0.0564 | right 0.0557 | wrong 0.0570 | AUC wrong 0.48 (KD loss: 0.98) | 49s
+r32        acc 0.460 | graph loss 0.0176 | right 0.0173 | wrong 0.0179 | AUC wrong 0.59 (KD loss: 0.96) | 49s
+full       acc 0.540 | graph loss 0.0179 | right 0.0172 | wrong 0.0186 | AUC wrong 0.62 (KD loss: 0.95) | 49s
+
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_distance_rows2_outlast_s1.json
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_dump_rows2_outlast_s1.pt (153 graphs, 4 models)
+teacher targets for 50 problems (153 graphs) in 837s
+[W1206 20:25:05.795592591 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 160366592, total: 33766572032).
+[W1206 20:25:05.802297810 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 20:25:05.802368209 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 20:25:05.811609324 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 20:25:05.818655159 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 20:25:05.818724599 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 20:25:05.823579294 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 20:25:05.823647204 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 20:25:05.826705965 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 20:25:05.826771285 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 20:25:05.931922539 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 143589376, total: 33766572032).
+[W1206 20:25:05.932259316 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 158269440, total: 33766572032).
+[W1206 20:25:05.935827813 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 20:25:05.935899773 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/Math-Circuit-Distillation-ESE5460/src/experiments/graph_distance.py", line 320, in <module>
+    main()
+  File "/content/Math-Circuit-Distillation-ESE5460/src/experiments/graph_distance.py", line 236, in main
+    loss, _ = GT.compute_prompt_graph_loss(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/training.py", line 641, in compute_prompt_graph_loss
+    result = create_graph(
+             ^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/experiments/graph_distance.py", line 151, in spy_build
+    res = build(adapter, prompt, **kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/create_graph.py", line 187, in create_graph
+    graph = attribute_edges(ctx, batch_size=batch_size, create_graph=build_create_graph,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py", line 468, in attribute_edges
+    chunk = ctx.compute_neuron_rows(wanted[start:start + step], create_graph=create_graph,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py", line 346, in compute_neuron_rows
+    mlp_inputs, mlp_outputs, embed = self._expanded_forward(
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py", line 125, in _expanded_forward
+    adapter.model(
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 444, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 380, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 288, in forward
+    hidden_states = self.mlp(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1889, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1837, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 46, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+                                                                ^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 31.45 GiB of which 148.94 MiB is free. Including non-PyTorch memory, this process has 31.27 GiB memory in use. Of the allocated memory 30.39 GiB is allocated by PyTorch, and 251.42 MiB is reserved by PyTorch but unallocated.

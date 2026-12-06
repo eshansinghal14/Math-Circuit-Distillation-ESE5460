@@ -1,0 +1,160 @@
+
+########## graph_dump_allrows_outall_s1.pt: 153 graphs, models ['raw', 'kd', 'r32', 'full']
+
+=== raw: accuracy on these problems 0.000 | mean loss 0.0255 (recomputed within 1.1e-08)
+   source of the edge     teacher wt student wt loss share rel. diff  loss/wt
+   self                        0.225      0.251      0.119     0.120     0.53
+   section marker              0.200      0.162      0.219     0.201     1.09
+   punctuation                 0.132      0.145      0.117     0.161     0.89
+   previous 2 tokens           0.083      0.093      0.079     0.163     0.94
+   same token earlier          0.021      0.019      0.014     0.151     0.70
+   other content               0.333      0.329      0.383     0.186     1.15
+   output node                 0.007      0.001      0.069     0.795    10.54
+   edge weight (teacher)  teacher wt loss share rel. diff   (off-diagonal edges)
+   >= 0.10                     0.154      0.148     0.200
+   0.03-0.10                   0.400      0.333     0.169
+   0.01-0.03                   0.299      0.296     0.179
+   < 0.01                      0.147      0.223     0.218
+   target row: mean distance (share of the full-matrix loss, share of rows): Tools section 0.0209 (0.27, 0.33) | Context section 0.0225 (0.34, 0.38) | Request section 0.0333 (0.26, 0.20) | Call section 0.0345 (0.09, 0.07) | decision token 0.0436 (0.02, 0.01) | output node 0.0377 (0.02, 0.01)
+   decision row alone, by source (teacher wt / student wt / share of the row's distance): self 0.09/0.10/0.04 | section marker 0.24/0.23/0.16 | punctuation 0.14/0.18/0.12 | previous 2 tokens 0.02/0.05/0.08 | same token earlier 0.00/0.00/0.00 | other content 0.50/0.44/0.58 | output node 0.01/0.00/0.02
+   decision row, weight on the tokens the answer comes from: teacher 0.039, student 0.023 (150 graphs) | student when its token is right 0.051 (47), wrong 0.011 (103) | AUC of the shortfall for wrong 0.88
+   candidate loss                                           mean  AUC wrong call  AUC wrong decision (106 of 153 decisions wrong)
+   every row, equal weight (trained full-matrix loss)     0.0255             nan                0.71
+   output node + decision token (trained two-row loss)    0.0407             nan                0.77
+   decision token row only                                0.0436             nan                0.90
+   output node row only                                   0.0377             nan                0.33
+   rows of the Call section                               0.0363             nan                0.78
+   every row, weighted by influence on the decision       0.0275             nan                0.88
+   every row, content sources only                        0.0303             nan                0.68
+   decision row, content sources only                     0.0538             nan                0.91
+   influence-weighted, content sources only               0.0405             nan                0.82
+   KD loss at the decision token (reference)              3.2203                                1.00
+
+=== kd: accuracy on these problems 0.480 | mean loss 0.0310 (recomputed within 1.1e-08)
+   source of the edge     teacher wt student wt loss share rel. diff  loss/wt
+   self                        0.225      0.267      0.113     0.131     0.50
+   section marker              0.200      0.140      0.289     0.263     1.44
+   punctuation                 0.132      0.122      0.117     0.185     0.89
+   previous 2 tokens           0.083      0.101      0.075     0.175     0.90
+   same token earlier          0.021      0.021      0.013     0.156     0.64
+   other content               0.333      0.347      0.334     0.192     1.00
+   output node                 0.007      0.001      0.058     0.812     8.86
+   edge weight (teacher)  teacher wt loss share rel. diff   (off-diagonal edges)
+   >= 0.10                     0.154      0.149     0.220
+   0.03-0.10                   0.400      0.364     0.197
+   0.01-0.03                   0.299      0.303     0.206
+   < 0.01                      0.147      0.184     0.224
+   target row: mean distance (share of the full-matrix loss, share of rows): Tools section 0.0227 (0.24, 0.33) | Context section 0.0306 (0.38, 0.38) | Request section 0.0393 (0.25, 0.20) | Call section 0.0418 (0.09, 0.07) | decision token 0.0593 (0.02, 0.01) | output node 0.0533 (0.02, 0.01)
+   decision row alone, by source (teacher wt / student wt / share of the row's distance): self 0.09/0.14/0.08 | section marker 0.24/0.10/0.40 | punctuation 0.14/0.12/0.06 | previous 2 tokens 0.02/0.03/0.01 | same token earlier 0.00/0.00/0.00 | other content 0.50/0.59/0.43 | output node 0.01/0.01/0.02
+   decision row, weight on the tokens the answer comes from: teacher 0.039, student 0.079 (150 graphs) | student when its token is right 0.091 (121), wrong 0.029 (29) | AUC of the shortfall for wrong 0.97
+   candidate loss                                           mean  AUC wrong call  AUC wrong decision (31 of 153 decisions wrong)
+   every row, equal weight (trained full-matrix loss)     0.0310            0.54                0.50
+   output node + decision token (trained two-row loss)    0.0563            0.44                0.42
+   decision token row only                                0.0593            0.46                0.38
+   output node row only                                   0.0533            0.43                0.45
+   rows of the Call section                               0.0482            0.61                0.35
+   every row, weighted by influence on the decision       0.0348            0.47                0.40
+   every row, content sources only                        0.0313            0.52                0.57
+   decision row, content sources only                     0.0409            0.66                0.59
+   influence-weighted, content sources only               0.0391            0.58                0.51
+   KD loss at the decision token (reference)              1.2049                                0.97
+
+=== r32: accuracy on these problems 0.460 | mean loss 0.0179 (recomputed within 1.1e-08)
+   source of the edge     teacher wt student wt loss share rel. diff  loss/wt
+   self                        0.225      0.236      0.114     0.101     0.51
+   section marker              0.200      0.204      0.124     0.116     0.62
+   punctuation                 0.132      0.139      0.157     0.159     1.19
+   previous 2 tokens           0.083      0.087      0.079     0.142     0.95
+   same token earlier          0.021      0.019      0.018     0.142     0.88
+   other content               0.333      0.313      0.414     0.165     1.24
+   output node                 0.007      0.002      0.094     0.718    14.26
+   edge weight (teacher)  teacher wt loss share rel. diff   (off-diagonal edges)
+   >= 0.10                     0.154      0.069     0.106
+   0.03-0.10                   0.400      0.329     0.139
+   0.01-0.03                   0.299      0.361     0.169
+   < 0.01                      0.147      0.241     0.192
+   target row: mean distance (share of the full-matrix loss, share of rows): Tools section 0.0123 (0.22, 0.33) | Context section 0.0200 (0.42, 0.38) | Request section 0.0223 (0.24, 0.20) | Call section 0.0215 (0.08, 0.07) | decision token 0.0173 (0.01, 0.01) | output node 0.0231 (0.02, 0.01)
+   decision row alone, by source (teacher wt / student wt / share of the row's distance): self 0.09/0.10/0.06 | section marker 0.24/0.20/0.20 | punctuation 0.14/0.14/0.09 | previous 2 tokens 0.02/0.02/0.02 | same token earlier 0.00/0.00/0.00 | other content 0.50/0.53/0.60 | output node 0.01/0.01/0.03
+   decision row, weight on the tokens the answer comes from: teacher 0.039, student 0.043 (150 graphs) | student when its token is right 0.047 (128), wrong 0.020 (22) | AUC of the shortfall for wrong 0.81
+   candidate loss                                           mean  AUC wrong call  AUC wrong decision (25 of 153 decisions wrong)
+   every row, equal weight (trained full-matrix loss)     0.0179            0.61                0.56
+   output node + decision token (trained two-row loss)    0.0202            0.55                0.54
+   decision token row only                                0.0173            0.64                0.66
+   output node row only                                   0.0231            0.43                0.44
+   rows of the Call section                               0.0224            0.57                0.42
+   every row, weighted by influence on the decision       0.0154            0.66                0.63
+   every row, content sources only                        0.0243            0.53                0.58
+   decision row, content sources only                     0.0192            0.55                0.68
+   influence-weighted, content sources only               0.0263            0.64                0.60
+   KD loss at the decision token (reference)              0.7294                                0.97
+
+=== full: accuracy on these problems 0.540 | mean loss 0.0131 (recomputed within 7.5e-09)
+   source of the edge     teacher wt student wt loss share rel. diff  loss/wt
+   self                        0.225      0.217      0.116     0.089     0.52
+   section marker              0.200      0.210      0.119     0.096     0.60
+   punctuation                 0.132      0.134      0.146     0.130     1.11
+   previous 2 tokens           0.083      0.080      0.073     0.118     0.87
+   same token earlier          0.021      0.021      0.020     0.124     0.96
+   other content               0.333      0.336      0.415     0.138     1.25
+   output node                 0.007      0.002      0.111     0.673    16.84
+   edge weight (teacher)  teacher wt loss share rel. diff   (off-diagonal edges)
+   >= 0.10                     0.154      0.070     0.090
+   0.03-0.10                   0.400      0.319     0.114
+   0.01-0.03                   0.299      0.347     0.138
+   < 0.01                      0.147      0.263     0.168
+   target row: mean distance (share of the full-matrix loss, share of rows): Tools section 0.0098 (0.24, 0.33) | Context section 0.0136 (0.39, 0.38) | Request section 0.0165 (0.25, 0.20) | Call section 0.0153 (0.08, 0.07) | decision token 0.0180 (0.02, 0.01) | output node 0.0235 (0.02, 0.01)
+   decision row alone, by source (teacher wt / student wt / share of the row's distance): self 0.09/0.10/0.05 | section marker 0.24/0.19/0.24 | punctuation 0.14/0.14/0.08 | previous 2 tokens 0.02/0.02/0.02 | same token earlier 0.00/0.00/0.00 | other content 0.50/0.54/0.58 | output node 0.01/0.01/0.03
+   decision row, weight on the tokens the answer comes from: teacher 0.039, student 0.048 (150 graphs) | student when its token is right 0.052 (127), wrong 0.022 (23) | AUC of the shortfall for wrong 0.84
+   candidate loss                                           mean  AUC wrong call  AUC wrong decision (26 of 153 decisions wrong)
+   every row, equal weight (trained full-matrix loss)     0.0131            0.58                0.52
+   output node + decision token (trained two-row loss)    0.0208            0.52                0.50
+   decision token row only                                0.0180            0.60                0.59
+   output node row only                                   0.0235            0.46                0.47
+   rows of the Call section                               0.0171            0.67                0.47
+   every row, weighted by influence on the decision       0.0128            0.59                0.56
+   every row, content sources only                        0.0177            0.52                0.49
+   decision row, content sources only                     0.0189            0.60                0.67
+   influence-weighted, content sources only               0.0195            0.54                0.53
+   KD loss at the decision token (reference)              0.6311                                0.98
+
+########## output node: every position (all-rows dump) against the last token only (graph_dump_rows2_outlast_s1.pt)
+
+--- output node from ALL positions: 153 graphs
+   teacher  output-node neurons at the decision token: 0.04 | shared with the decision token's own node: 2.3 of 100 | by distance: further back 0.73, 6-20 back 0.17, 1-5 back 0.06, decision token 0.04
+   raw      output-node neurons at the decision token: 0.02 | shared with the decision token's own node: 1.5 of 100 | by distance: further back 0.75, 6-20 back 0.18, 1-5 back 0.05, decision token 0.02
+   kd       output-node neurons at the decision token: 0.04 | shared with the decision token's own node: 3.5 of 100 | by distance: further back 0.69, 6-20 back 0.19, 1-5 back 0.08, decision token 0.04
+   r32      output-node neurons at the decision token: 0.04 | shared with the decision token's own node: 3.2 of 100 | by distance: further back 0.70, 6-20 back 0.18, 1-5 back 0.08, decision token 0.04
+   full     output-node neurons at the decision token: 0.04 | shared with the decision token's own node: 3.2 of 100 | by distance: further back 0.69, 6-20 back 0.19, 1-5 back 0.08, decision token 0.04
+   teacher output row: on the tokens the answer comes from 0.022 (chance 0.016), among its top 3 sources in 7% | on the first two tokens 0.242 | on section markers 0.349
+      by decision: tool choice: 0.036, top 3 in 18% (50) | word: 0.016, top 3 in 1% (72) | number: 0.014, top 3 in 0% (28)
+   teacher output row against the teacher's own decision-token row (JSD, 0 = same row): 0.143
+   same prompt, next decision (shared sources only): output row moves by 0.031, the decision token's row by 0.078 (103 pairs)
+   model  output row   AUC decision row   AUC two-row mean   AUC
+   raw    per decision: AUC wrong, output row 0.33, decision row 0.90, two-row mean 0.77
+   raw        0.0376   nan       0.0439   nan       0.0407   nan
+   kd     per decision: AUC wrong, output row 0.45, decision row 0.38, two-row mean 0.42
+   kd         0.0529  0.43       0.0597  0.46       0.0563  0.44
+   r32    per decision: AUC wrong, output row 0.44, decision row 0.66, two-row mean 0.54
+   r32        0.0229  0.43       0.0175  0.64       0.0202  0.55
+   full   per decision: AUC wrong, output row 0.47, decision row 0.59, two-row mean 0.50
+   full       0.0232  0.46       0.0181  0.60       0.0207  0.52
+
+--- output node from LAST token only: 153 graphs
+   teacher  output-node neurons at the decision token: 1.00 | shared with the decision token's own node: 18.9 of 100 | by distance: decision token 1.00
+   raw      output-node neurons at the decision token: 1.00 | shared with the decision token's own node: 21.1 of 100 | by distance: decision token 1.00
+   kd       output-node neurons at the decision token: 1.00 | shared with the decision token's own node: 27.9 of 100 | by distance: decision token 1.00
+   r32      output-node neurons at the decision token: 1.00 | shared with the decision token's own node: 27.2 of 100 | by distance: decision token 1.00
+   full     output-node neurons at the decision token: 1.00 | shared with the decision token's own node: 26.7 of 100 | by distance: decision token 1.00
+   teacher output row: on the tokens the answer comes from 0.049 (chance 0.016), among its top 3 sources in 52% | on the first two tokens 0.073 | on section markers 0.298
+      by decision: tool choice: 0.035, top 3 in 2% (50) | word: 0.046, top 3 in 74% (72) | number: 0.082, top 3 in 86% (28)
+   teacher output row against the teacher's own decision-token row (JSD, 0 = same row): 0.003
+   same prompt, next decision (shared sources only): output row moves by 0.086, the decision token's row by 0.078 (103 pairs)
+   model  output row   AUC decision row   AUC two-row mean   AUC
+   raw    per decision: AUC wrong, output row 0.86, decision row 0.90, two-row mean 0.90
+   raw        0.0357   nan       0.0425   nan       0.0391   nan
+   kd     per decision: AUC wrong, output row 0.59, decision row 0.35, two-row mean 0.44
+   kd         0.0524  0.47       0.0604  0.48       0.0564  0.48
+   r32    per decision: AUC wrong, output row 0.73, decision row 0.61, two-row mean 0.67
+   r32        0.0175  0.56       0.0178  0.62       0.0176  0.59
+   full   per decision: AUC wrong, output row 0.73, decision row 0.56, two-row mean 0.66
+   full       0.0173  0.63       0.0184  0.61       0.0179  0.62

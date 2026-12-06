@@ -1,0 +1,85 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Teacher target cache was written under different code (a4324aedb069 -> ed32a88493b6); rebuilding 2 probe prompt(s) to check it still matches...
+  WARNING: cached teacher targets no longer match the current code; setting the file aside as /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/8d472986439bba39.pt.stale-a4324aedb069 and starting an empty cache.
+    "Tools: book_hotel(city, nights); schedule_meeting(person, day, time); stock_price(ticker); set_alarm(time, day)\nContext: Kim's manager is David. Fay's manager is Hal. Val's manager is Irene. Dev is free on Tuesday. Fay wakes up at 1am. Zed is free on Thursday. Raj's manager is Eli. Zed's manager is Lou. Mei's manager is Dev. Hal wakes up at 5pm. Eli wakes up at 2pm. Lou is free on Sunday.\nRequest: Schedule a meeting with Kim's manager on the day Zed's manager is free at Fay's manager's wake-up time.\nCall: schedule_meeting(person:": adjacency differs (max |diff| 0.00762)
+Membership cache /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/8d472986439bba39-mecbe62844a.pt was written under other code (a4324aedb069 -> ed32a88493b6); starting empty
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/8d472986439bba39-mecbe62844a.pt (0 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/8d472986439bba39.pt (0 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph gradient replayed on 128 sampled rows | replay from one forward per chunk | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+[W1206 16:34:58.475075726 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 160366592, total: 33766572032).
+[W1206 16:34:58.495592523 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 158269440, total: 33766572032).
+[W1206 16:34:58.496739024 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:34:58.498138422 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:35:23.467605870 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 162463744, total: 33766572032).
+[W1206 16:35:23.488759252 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 149880832, total: 33766572032).
+[W1206 16:35:23.489846743 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 162463744, total: 33766572032).
+[W1206 16:35:23.489905312 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 162463744, total: 33766572032).
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0230 | |g_KL|=381.3239 | |g_graph|=1.5766 | ratio=0.0041 | cos=+0.0700 | signflip=0.001 | clip=381.437 | dtheta=1.194e-03 | graph 51s (teacher 29s, student 22s, cache hits 0/4) | mem peak 30.5G resident 10.3G
+[W1206 16:35:32.046721647 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:35:32.054080125 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:35:47.143058257 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:35:47.163584984 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 145686528, total: 33766572032).
+[W1206 16:35:47.164520786 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:35:47.164589775 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 16:35:47.168723400 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 16:35:47.168798169 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 16:35:47.171859453 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 16:35:47.171928973 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 16:35:47.174762609 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 16:35:47.174831438 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 147783680, total: 33766572032).
+[W1206 16:35:47.177581045 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 16:35:47.177647754 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 16:35:47.180368791 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 16:35:47.180434941 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 16:35:47.183181697 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 16:35:47.183248317 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py", line 1470, in <module>
+    main()
+  File "/content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py", line 1465, in main
+    run_seeds(args.seeds, args.resume, build, save_dir=save_dir, steps=args.steps,
+  File "/content/Math-Circuit-Distillation-ESE5460/src/training/utils.py", line 1161, in run_seeds
+    histories.append(trainer.train())
+                     ^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py", line 1077, in train
+    metrics = self.train_epoch(max_steps=min(cfg.eval_every_n_steps, remaining))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py", line 798, in train_epoch
+    graph_loss_tensor, graph_metrics = backward_batch_graph_loss(
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/training.py", line 809, in backward_batch_graph_loss
+    scaled_loss.backward()
+  File "/opt/conda/lib/python3.11/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/torch/autograd/function.py", line 366, in apply
+    return user_fn(self, *args)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py", line 269, in backward
+    replay(grad)
+  File "/content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py", line 382, in replay
+    raise RuntimeError("full graph gradient replay: one row does not fit in memory")
+RuntimeError: full graph gradient replay: one row does not fit in memory
+terminate called without an active exception
+/content/kg.sh: line 10:  1244 Aborted                 python -m training.graph_kd "${BASE[@]}" --temperature "$TAU" --steps "$STEPS" --save-every-n-steps 25 --lambda-graph 3 --nodes-per-label 100 --graph-position decision-tokens --graph-rows last --graph-restrict-rows --n-graph-prompts 4 --pin-student-membership --full-graph-gradient --full-graph-gradient-replay --teacher-graph-batch-size 8 --student-graph-batch-size 16 --graph-gc step --track-grad-metrics --seeds "$SEED" --save-dir "$OUT/toolcall_ctx2-$TAG-st$STEPS-s$SEED" "$@"

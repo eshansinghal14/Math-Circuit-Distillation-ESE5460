@@ -1,0 +1,37 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/8d472986439bba39-mecbe62844a.pt was written under other code (a4324aedb069 -> ed32a88493b6); starting empty
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/8d472986439bba39-mecbe62844a.pt (0 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/8d472986439bba39.pt (0 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph gradient replayed on 128 sampled rows | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0230 | |g_KL|=381.3239 | |g_graph|=1.5546 | ratio=0.0041 | cos=+0.0557 | signflip=0.001 | clip=381.414 | dtheta=1.194e-03 | graph 53s (teacher 34s, student 18s, cache hits 0/4) | mem peak 28.4G resident 10.3G
+  step 2 | KL=12.4232 | Graph=0.0268 | |g_KL|=364.5453 | |g_graph|=1.5427 | ratio=0.0042 | cos=+0.0592 | signflip=0.001 | clip=364.640 | dtheta=2.141e-03 | graph 40s (teacher 24s, student 16s, cache hits 0/4) | mem peak 28.8G resident 10.3G
+[W1206 16:38:29.853236483 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 16:38:29.872864864 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 16:38:29.873326960 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 160366592, total: 33766572032).
+  step 3 | KL=12.4874 | Graph=0.0196 | |g_KL|=335.0359 | |g_graph|=2.0108 | ratio=0.0060 | cos=+0.0350 | signflip=0.001 | clip=335.112 | dtheta=3.074e-03 | graph 34s (teacher 21s, student 14s, cache hits 0/4) | mem peak 30.3G resident 10.3G
+[W1206 16:39:06.775176443 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 16:39:06.790643508 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 16:39:06.791544591 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 158269440, total: 33766572032).
+[W1206 16:39:34.719142011 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 16:39:34.729120954 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 162463744, total: 33766572032).
+[W1206 16:39:34.730696920 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 143589376, total: 33766572032).
+[W1206 16:39:34.730755910 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 143589376, total: 33766572032).
+  step 4 | KL=12.1831 | Graph=0.0282 | |g_KL|=413.2794 | |g_graph|=2.4715 | ratio=0.0060 | cos=+0.0935 | signflip=0.001 | clip=413.518 | dtheta=3.748e-03 | graph 58s (teacher 37s, student 21s, cache hits 0/4) | mem peak 30.5G resident 10.3G
+  [eval] step 4/4 | Acc=0.0140 | toolcall_ctx2_unseen=0.0200
+--save-every-n-steps is 0; not writing the trained model
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-all-fpA-st4-s1

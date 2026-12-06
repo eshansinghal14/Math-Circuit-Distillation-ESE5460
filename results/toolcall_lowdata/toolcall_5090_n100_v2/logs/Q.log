@@ -131,4 +131,33 @@
 2026-12-06T13:04:01Z START bash /content/clean_done.sh
 2026-12-06T13:04:01Z END rc=0 bash /content/clean_done.sh
 2026-12-06T13:04:01Z START bash /content/finish.sh
-2026-12-06T13:06:19Z END rc=0 bash /content/finish.sh
+2026-12-06T16:50:53Z START bash /content/kg.sh grad-full-fp32 1 2 600 --dtype float32 --graph-rows all --graph-replay-rows 128 --lambda-graph 15 --grad-metrics-device cuda --offload-teacher --save-every-n-steps 100
+2026-12-06T19:43:54Z END rc=0 bash /content/kg.sh grad-full-fp32 1 2 600 --dtype float32 --graph-rows all --graph-replay-rows 128 --lambda-graph 15 --grad-metrics-device cuda --offload-teacher --save-every-n-steps 100
+2026-12-06T19:43:54Z START bash /content/profsmoke.sh fp32 5 --graph-replay-rows 128
+2026-12-06T19:45:34Z END rc=0 bash /content/profsmoke.sh fp32 5 --graph-replay-rows 128
+2026-12-06T19:45:34Z START bash /content/profsmoke.sh fp16 5 --graph-replay-rows 128 --student-first-pass-batch-size 16
+2026-12-06T19:47:09Z END rc=0 bash /content/profsmoke.sh fp16 5 --graph-replay-rows 128 --student-first-pass-batch-size 16
+2026-12-06T19:47:09Z START bash /content/profsmoke.sh fp64 5 --graph-replay-rows 128 --student-first-pass-batch-size 64
+2026-12-06T19:49:06Z END rc=0 bash /content/profsmoke.sh fp64 5 --graph-replay-rows 128 --student-first-pass-batch-size 64
+2026-12-06T19:49:06Z START bash /content/profsmoke.sh rshared 5 --graph-replay-rows 128 --graph-replay-shared
+2026-12-06T19:50:46Z END rc=0 bash /content/profsmoke.sh rshared 5 --graph-replay-rows 128 --graph-replay-shared
+2026-12-06T19:50:46Z START bash /content/profsmoke.sh sgb8 5 --graph-replay-rows 128 --student-graph-batch-size 8
+2026-12-06T19:52:37Z END rc=0 bash /content/profsmoke.sh sgb8 5 --graph-replay-rows 128 --student-graph-batch-size 8
+2026-12-06T19:52:37Z START bash /content/profsmoke.sh fast32 5 --graph-replay-rows 128
+2026-12-06T19:54:12Z END rc=0 bash /content/profsmoke.sh fast32 5 --graph-replay-rows 128
+2026-12-06T19:54:12Z START bash /content/profsmoke.sh fast64 5 --graph-replay-rows 128 --student-first-pass-batch-size 64
+2026-12-06T19:56:08Z END rc=0 bash /content/profsmoke.sh fast64 5 --graph-replay-rows 128 --student-first-pass-batch-size 64
+2026-12-06T19:56:08Z START bash /content/profsmoke.sh fast128 5 --graph-replay-rows 128 --student-first-pass-batch-size 128
+2026-12-06T19:58:27Z END rc=0 bash /content/profsmoke.sh fast128 5 --graph-replay-rows 128 --student-first-pass-batch-size 128
+2026-12-06T19:58:27Z START bash /content/profsmoke.sh fp8 5 --graph-replay-rows 128 --student-first-pass-batch-size 8
+2026-12-06T20:00:12Z END rc=0 bash /content/profsmoke.sh fp8 5 --graph-replay-rows 128 --student-first-pass-batch-size 8
+2026-12-06T20:00:12Z START bash /content/profsmoke.sh fast16 5 --graph-replay-rows 128 --student-first-pass-batch-size 16
+2026-12-06T20:01:55Z END rc=0 bash /content/profsmoke.sh fast16 5 --graph-replay-rows 128 --student-first-pass-batch-size 16
+2026-12-06T20:01:55Z START bash /content/clean_done.sh
+2026-12-06T20:01:55Z END rc=0 bash /content/clean_done.sh
+2026-12-06T20:01:55Z START bash /content/kd.sh kd-fp32-ck 1 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-06T20:05:29Z END rc=0 bash /content/kd.sh kd-fp32-ck 1 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-06T20:05:29Z START bash /content/offline_rows.sh
+2026-12-06T20:25:06Z END rc=0 bash /content/offline_rows.sh
+2026-12-06T20:25:06Z START bash /content/finish.sh
+2026-12-06T20:25:47Z END rc=0 bash /content/finish.sh

@@ -1,0 +1,41 @@
+153 decisions; wrong: raw 106, kd 31, r32 25, full 26 | kinds: number 28, tool choice 50, word 75
+wrong by kind: raw: number 2, tool choice 34, word 70 | kd: number 0, tool choice 3, word 28 | r32: number 0, tool choice 4, word 21 | full: number 0, tool choice 3, word 23
+
+AUC for a wrong decision, mean of the trained students ['kd', 'r32', 'full'] (95% bootstrap interval over decisions); within decision kind; difference from the full-matrix loss; raw student
+  decision row                                                         0.55 (0.46-0.63) | within kind 0.53 | diff +0.02 (-0.08 to +0.12) | kd 0.38 r32 0.66 full 0.59 | raw 0.90
+  decision row, content sources only                                   0.65 (0.55-0.73) | within kind 0.61 | diff +0.12 (+0.01 to +0.22) | kd 0.59 r32 0.68 full 0.67 | raw 0.91
+  decision row, filler sources only                                    0.36 (0.29-0.43) | within kind 0.34 | diff -0.16 (-0.27 to -0.05) | kd 0.27 r32 0.42 full 0.40 | raw 0.74
+  decision row, teacher's 10 largest sources                           0.43 (0.35-0.51) | within kind 0.41 | diff -0.10 (-0.21 to +0.01) | kd 0.27 r32 0.56 full 0.46 | raw 0.85
+  output row (all positions)                                           0.46 (0.38-0.54) | within kind 0.48 | diff -0.07 (-0.16 to +0.02) | kd 0.45 r32 0.44 full 0.47 | raw 0.33
+  output row (all positions), content sources only                     0.48 (0.40-0.56) | within kind 0.47 | diff -0.04 (-0.13 to +0.04) | kd 0.51 r32 0.51 full 0.43 | raw 0.42
+  output row (all positions), filler sources only                      0.48 (0.40-0.57) | within kind 0.49 | diff -0.04 (-0.15 to +0.06) | kd 0.56 r32 0.43 full 0.47 | raw 0.41
+  output row (all positions), teacher's 10 largest sources             0.54 (0.46-0.61) | within kind 0.48 | diff +0.01 (-0.09 to +0.10) | kd 0.61 r32 0.45 full 0.55 | raw 0.47
+  every row, equal weight (trained full-matrix loss)                   0.53 (0.45-0.61) | within kind 0.54 | diff +0.00 (+0.00 to +0.00) | kd 0.50 r32 0.56 full 0.52 | raw 0.71
+  every row, weighted by influence on the decision                     0.53 (0.45-0.61) | within kind 0.53 | diff +0.00 (-0.06 to +0.07) | kd 0.40 r32 0.63 full 0.56 | raw 0.88
+  two rows: output (all positions) + decision (trained two-row loss)   0.49 (0.41-0.58) | within kind 0.48 | diff -0.04 (-0.13 to +0.05) | kd 0.42 r32 0.54 full 0.50 | raw 0.77
+  output row (last token)                                              0.69 (0.61-0.76) | within kind 0.62 | diff +0.16 (+0.06 to +0.26) | kd 0.59 r32 0.73 full 0.73 | raw 0.86
+  output row (last token), content sources only                        0.76 (0.68-0.83) | within kind 0.69 | diff +0.23 (+0.13 to +0.33) | kd 0.75 r32 0.74 full 0.78 | raw 0.88
+  output row (last token), filler sources only                         0.40 (0.33-0.48) | within kind 0.36 | diff -0.12 (-0.24 to -0.00) | kd 0.38 r32 0.40 full 0.44 | raw 0.65
+  output row (last token), teacher's 10 largest sources                0.51 (0.42-0.59) | within kind 0.47 | diff -0.02 (-0.12 to +0.09) | kd 0.41 r32 0.57 full 0.53 | raw 0.80
+  two rows: output (last token) + decision                             0.61 (0.53-0.68) | within kind 0.57 | diff +0.08 (-0.02 to +0.18) | kd 0.46 r32 0.69 full 0.67 | raw 0.90
+
+mean distance by model (raw, then trained):
+  decision row                                                         raw 0.0436 kd 0.0593 r32 0.0173 full 0.0180
+  decision row, content sources only                                   raw 0.0538 kd 0.0409 r32 0.0192 full 0.0189
+  decision row, filler sources only                                    raw 0.0264 kd 0.0682 r32 0.0115 full 0.0124
+  decision row, teacher's 10 largest sources                           raw 0.0435 kd 0.0791 r32 0.0138 full 0.0155
+  output row (all positions)                                           raw 0.0377 kd 0.0533 r32 0.0231 full 0.0235
+  output row (all positions), content sources only                     raw 0.0304 kd 0.0317 r32 0.0234 full 0.0249
+  output row (all positions), filler sources only                      raw 0.0381 kd 0.0655 r32 0.0188 full 0.0182
+  output row (all positions), teacher's 10 largest sources             raw 0.0293 kd 0.0524 r32 0.0140 full 0.0159
+  every row, equal weight (trained full-matrix loss)                   raw 0.0255 kd 0.0310 r32 0.0179 full 0.0131
+  every row, weighted by influence on the decision                     raw 0.0275 kd 0.0348 r32 0.0154 full 0.0128
+  two rows: output (all positions) + decision (trained two-row loss)   raw 0.0407 kd 0.0563 r32 0.0202 full 0.0208
+  output row (last token)                                              raw 0.0356 kd 0.0521 r32 0.0173 full 0.0173
+  output row (last token), content sources only                        raw 0.0411 kd 0.0379 r32 0.0188 full 0.0183
+  output row (last token), filler sources only                         raw 0.0241 kd 0.0601 r32 0.0124 full 0.0121
+  output row (last token), teacher's 10 largest sources                raw 0.0357 kd 0.0638 r32 0.0140 full 0.0147
+  two rows: output (last token) + decision                             raw 0.0396 kd 0.0557 r32 0.0173 full 0.0177
+
+content-only decision row minus the whole decision row: +0.100 (+0.058 to +0.141)
+output row from the last token minus from all positions: +0.230 (+0.129 to +0.326)

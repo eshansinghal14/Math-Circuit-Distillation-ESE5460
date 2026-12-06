@@ -1,0 +1,59 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/8d472986439bba39-mecbe62844a.pt (284 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/8d472986439bba39.pt (284 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=5 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph gradient replayed on 128 sampled rows | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0230 | |g_KL|=381.3239 | |g_graph|=1.5625 | ratio=0.0041 | cos=+0.0521 | signflip=0.001 | clip=381.408 | dtheta=1.194e-03 | graph 19s (teacher 0s, student 19s, cache hits 4/4) | mem peak 10.3G resident 7.4G
+  step 2 | KL=12.4163 | Graph=0.0268 | |g_KL|=364.3260 | |g_graph|=2.1148 | ratio=0.0058 | cos=+0.0181 | signflip=0.001 | clip=364.370 | dtheta=2.141e-03 | graph 16s (teacher 0s, student 16s, cache hits 4/4) | mem peak 12.8G resident 7.4G
+  step 3 | KL=12.4846 | Graph=0.0196 | |g_KL|=335.1949 | |g_graph|=2.0668 | ratio=0.0062 | cos=+0.0435 | signflip=0.001 | clip=335.291 | dtheta=3.073e-03 | graph 14s (teacher 0s, student 14s, cache hits 4/4) | mem peak 12.8G resident 7.4G
+[W1206 19:59:41.132838237 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 154075136, total: 33766572032).
+[W1206 19:59:42.009029280 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 143589376, total: 33766572032).
+[W1206 19:59:52.675829963 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 151977984, total: 33766572032).
+[W1206 19:59:52.694266238 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 156172288, total: 33766572032).
+[W1206 19:59:52.694876382 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 158269440, total: 33766572032).
+  step 4 | KL=12.1600 | Graph=0.0281 | |g_KL|=413.4890 | |g_graph|=2.4287 | ratio=0.0059 | cos=+0.0625 | signflip=0.001 | clip=413.648 | dtheta=3.745e-03 | graph 22s (teacher 0s, student 22s, cache hits 4/4) | mem peak 12.8G resident 7.4G
+  step 5 | KL=8.6484 | Graph=0.0229 | |g_KL|=356.3924 | |g_graph|=2.5992 | ratio=0.0073 | cos=+0.0969 | signflip=0.001 | clip=356.654 | dtheta=4.568e-03 | graph 11s (teacher 0s, student 11s, cache hits 4/4) | mem peak 12.8G resident 7.4G
+  [eval] step 5/5 | Acc=0.0260 | toolcall_ctx2_unseen=0.0280
+--save-every-n-steps is 0; not writing the trained model
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-prof-fp8-st5-s1
+
+[prof] graph steps timed: 4 (first step dropped)
+[prof] phase                                                                                    s/step calls/step   ms/call  peak +GB
+[prof] Tensor.backward                                                                           0.094        1.0     93.86      2.81
+[prof]       setup_attribution                                                                   0.060        4.0     14.99      1.67
+[prof]           forward                                                                         0.405       32.0     12.67      0.93
+[prof]           autograd.grad                                                                  10.819      970.2     11.15      0.35
+[prof]           edges from gradients                                                            1.650      970.2      1.70      0.72
+[prof]         first pass (shared forward, batched backward)                                    13.407        4.0   3351.82      2.62
+[prof]       attribute_edges                                                                    13.428        4.0   3357.11      3.38
+[prof]       aggregate to supernodes                                                             0.038        4.0      9.39      1.90
+[prof]     create_graph                                                                         13.557        4.0   3389.17      4.96
+[prof]     loss                                                                                  0.001        4.0      0.26      0.00
+[prof]   student graph + loss                                                                   13.559        4.0   3389.76      4.96
+[prof]         forward                                                                           0.191       32.5      5.89      4.95
+[prof]         autograd.grad                                                                     0.219       32.5      6.74      6.42
+[prof]         edges from gradients                                                              0.043       32.5      1.31      0.84
+[prof]       rows, one forward copy per target                                                   0.478       32.5     14.71     12.14
+[prof]       autograd.grad                                                                       1.250       32.5     38.46      5.44
+[prof]     replay                                                                                1.913        4.0    478.16     16.71
+[prof]   Tensor.backward                                                                         2.309        4.0    577.17     15.89
+[prof] graph step                                                                               15.872        1.0  15871.86     19.06
+[prof]       empty_cache                                                                         0.009        0.2     35.33      0.00
+[prof] batched backward by chunk size (targets per chunk): chunks/step, targets/step, s/step, ms per target
+[prof]   first pass    1-16      223.8       2662    2.993    1.124
+[prof]   first pass   17-32      350.8       8194    3.928    0.479
+[prof]   first pass   33-64      395.8      22166    3.898    0.176

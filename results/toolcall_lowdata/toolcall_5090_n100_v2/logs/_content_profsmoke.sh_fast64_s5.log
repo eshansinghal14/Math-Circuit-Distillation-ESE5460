@@ -1,0 +1,33 @@
+== fast64: rc=0 wall 116 s | --graph-replay-rows 128 --student-first-pass-batch-size 64
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%;   graph 21s (teacher 0s, student 21s, cache hits 4/4);   graph 18s (teacher 0s, student 18s, cache hits 4/4);   graph 15s (teacher 0s, student 15s, cache hits 4/4);   graph 24s (teacher 0s, student 24s, cache hits 4/4);   graph 12s (teacher 0s, student 12s, cache hits 4/4);
+   allocation-failure warnings: 6
+graph steps timed: 4 (first step dropped)
+phase                                                                                    s/step calls/step   ms/call  peak +GB
+Tensor.backward                                                                           0.101        1.0    100.76      2.81
+      setup_attribution                                                                   0.060        4.0     15.06      1.67
+          forward                                                                         0.371       32.0     11.59      0.93
+          autograd.grad                                                                  13.876      151.8     91.44      2.41
+          edges from gradients (batched product)                                          0.244      151.8      1.61      0.35
+        first pass (shared forward, batched backward)                                    14.644        4.0   3660.88      4.40
+      attribute_edges                                                                    14.664        4.0   3666.09      4.40
+      aggregate to supernodes                                                             0.038        4.0      9.44      1.90
+    create_graph                                                                         14.792        4.0   3698.03      5.97
+    loss                                                                                  0.001        4.0      0.26      0.00
+  student graph + loss                                                                   14.795        4.0   3698.64      5.97
+        forward                                                                           0.194       33.0      5.89      5.10
+        autograd.grad                                                                     0.221       33.0      6.70      6.60
+        edges from gradients (batched product)                                            0.044       33.0      1.33      0.84
+      rows, one forward copy per target                                                   0.484       33.0     14.68     12.46
+      autograd.grad                                                                       1.260       33.0     38.20      5.18
+    replay                                                                                1.937        4.0    484.35     16.51
+  Tensor.backward                                                                         2.334        4.0    583.42     15.69
+graph step                                                                               17.133        1.0  17133.16     19.15
+      empty_cache                                                                         0.017        0.5     34.66      0.00
+batched-product edges against the original, 60 chunks of the warm-up step: largest |difference| / largest |edge| = 3.02e-06
+batched backward by chunk size (targets per chunk): chunks/step, targets/step, s/step, ms per target
+  first pass    1-16        7.0         74    0.125    1.690
+  first pass   17-32        5.0        118    0.115    0.978
+  first pass   33-64       10.5        523    0.468    0.895
+  first pass   65-128      27.8       2804    1.952    0.696
+  first pass  129-256      53.8       9853    4.809    0.488
+  first pass  257-512      47.8      19651    6.406    0.326

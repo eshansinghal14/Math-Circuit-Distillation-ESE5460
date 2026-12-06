@@ -586,9 +586,63 @@
 2026-12-06T13:05:08Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
 2026-12-06T13:05:10Z done   Total size: 35.657 GiB (38286427708 Byte)
 2026-12-06T13:05:11Z start
-2026-12-06T13:05:45Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
-2026-12-06T13:05:53Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
-2026-12-06T13:06:01Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
-2026-12-06T13:06:09Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
-2026-12-06T13:06:17Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
-2026-12-06T13:06:19Z done   Total size: 35.657 GiB (38286428141 Byte)
+2026-12-06T16:32:11Z start
+2026/12/06 16:33:21 ERROR : sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint/model.safetensors.ab18ca51.partial: Failed to copy: multi-thread copy: failed to open source: lstat /content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint/model.safetensors.ab18ca51.partial: no such file or directory
+2026/12/06 16:33:21 ERROR : Attempt 1/2 failed with 1 errors and: multi-thread copy: failed to open source: lstat /content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint/model.safetensors.ab18ca51.partial: no such file or directory
+2026/12/06 16:33:22 ERROR : Attempt 2/2 succeeded
+2026-12-06T16:33:36Z done   Total size: 35.657 GiB (38286431289 Byte)
+2026-12-06T16:35:48Z start
+2026-12-06T16:36:18Z done   Total size: 35.658 GiB (38287619044 Byte)
+2026-12-06T16:39:46Z start
+2026-12-06T16:40:04Z done   Total size: 35.658 GiB (38287636591 Byte)
+2026-12-06T16:41:37Z start
+2026-12-06T16:41:57Z done   Total size: 35.658 GiB (38287653843 Byte)
+2026-12-06T16:43:41Z start
+2026-12-06T16:43:59Z done   Total size: 35.658 GiB (38287671788 Byte)
+2026-12-06T16:46:30Z start
+2026-12-06T16:46:48Z done   Total size: 35.658 GiB (38287689139 Byte)
+2026-12-06T16:47:50Z start
+2026-12-06T16:48:14Z done   Total size: 35.658 GiB (38287704661 Byte)
+2026-12-06T16:49:18Z start
+2026-12-06T16:49:36Z done   Total size: 35.658 GiB (38287720270 Byte)
+2026-12-06T17:20:53Z start
+2026-12-06T17:21:17Z done   Total size: 35.693 GiB (38324901118 Byte)
+2026-12-06T17:51:17Z start
+2026-12-06T17:56:19Z resume  toolcall_ctx2-grad-full-fp32-st600-s1 (checkpoint)
+2026-12-06T17:56:21Z done   Total size: 41.249 GiB (44291131703 Byte)
+2026-12-06T18:26:21Z start
+2026-12-06T18:26:50Z resume  toolcall_ctx2-grad-full-fp32-st600-s1 (checkpoint.old)
+2026-12-06T18:26:51Z done   Total size: 41.253 GiB (44295553367 Byte)
+2026-12-06T18:56:51Z start
+2026-12-06T19:02:36Z resume  toolcall_ctx2-grad-full-fp32-st600-s1 (checkpoint.old)
+2026-12-06T19:02:38Z done   Total size: 41.254 GiB (44296588548 Byte)
+2026-12-06T19:32:38Z start
+2026-12-06T19:38:58Z resume  toolcall_ctx2-grad-full-fp32-st600-s1 (checkpoint.old)
+2026-12-06T19:38:59Z done   Total size: 41.255 GiB (44297181394 Byte)
+2026-12-06T19:43:54Z start
+2026-12-06T19:44:14Z pruned  toolcall_ctx2-grad-full-fp32-st600-s1/checkpoint
+2026-12-06T19:46:06Z final   toolcall_ctx2-grad-full-fp32-st600-s1
+2026-12-06T19:46:08Z done   Total size: 37.574 GiB (40344629058 Byte)
+2026-12-06T20:05:29Z start
+2026/12/06 20:06:29 ERROR : model.safetensors.75c1d00d.partial: Failed to copy: multi-thread copy: failed to open source: lstat /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-r32-fp32-st600-s1/final_checkpoint/model.safetensors.75c1d00d.partial: no such file or directory
+2026/12/06 20:06:29 ERROR : Attempt 1/2 failed with 1 errors and: multi-thread copy: failed to open source: lstat /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-r32-fp32-st600-s1/final_checkpoint/model.safetensors.75c1d00d.partial: no such file or directory
+2026/12/06 20:06:29 ERROR : Attempt 2/2 succeeded
+2026-12-06T20:06:29Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T20:06:36Z final   toolcall_ctx2-grad-full-fp32-st600-s1
+2026-12-06T20:06:38Z done   Total size: 37.574 GiB (40345005760 Byte)
+2026-12-06T20:08:59Z start
+2026-12-06T20:09:21Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T20:09:29Z final   toolcall_ctx2-grad-full-fp32-st600-s1
+2026-12-06T20:09:30Z done   Total size: 37.574 GiB (40345006865 Byte)
+2026-12-06T20:25:11Z start
+2026-12-06T20:25:39Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T20:25:46Z final   toolcall_ctx2-grad-full-fp32-st600-s1
+2026-12-06T20:25:47Z done   Total size: 37.597 GiB (40369945386 Byte)
+2026-12-06T20:39:30Z start
+2026-12-06T20:39:52Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T20:39:59Z final   toolcall_ctx2-grad-full-fp32-st600-s1
+2026-12-06T20:40:00Z done   Total size: 37.597 GiB (40369945670 Byte)
+2026-12-06T21:10:00Z start
+2026-12-06T21:10:22Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T21:10:29Z final   toolcall_ctx2-grad-full-fp32-st600-s1
+2026-12-06T21:10:31Z done   Total size: 37.597 GiB (40369946974 Byte)

@@ -1,0 +1,29 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/8d472986439bba39-mecbe62844a.pt (16 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/8d472986439bba39.pt (16 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph gradient replayed on 32 sampled rows | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0230 | |g_KL|=381.3239 | |g_graph|=1.8457 | ratio=0.0048 | cos=+0.0248 | signflip=0.001 | clip=381.374 | dtheta=1.194e-03 | graph 16s (teacher 0s, student 16s, cache hits 4/4) | mem peak 25.8G resident 10.3G
+  step 2 | KL=12.4046 | Graph=0.0268 | |g_KL|=364.8170 | |g_graph|=2.2592 | ratio=0.0062 | cos=+0.0295 | signflip=0.001 | clip=364.891 | dtheta=2.141e-03 | graph 15s (teacher 0s, student 15s, cache hits 4/4) | mem peak 28.3G resident 10.3G
+  step 3 | KL=12.4869 | Graph=0.0196 | |g_KL|=335.4158 | |g_graph|=2.1927 | ratio=0.0065 | cos=+0.0262 | signflip=0.001 | clip=335.480 | dtheta=3.074e-03 | graph 12s (teacher 0s, student 12s, cache hits 4/4) | mem peak 29.1G resident 10.3G
+[W1206 16:47:34.732237990 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 149880832, total: 33766572032).
+[W1206 16:47:34.748162268 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 160366592, total: 33766572032).
+[W1206 16:47:34.749517426 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 162463744, total: 33766572032).
+  step 4 | KL=12.1963 | Graph=0.0282 | |g_KL|=411.2775 | |g_graph|=2.3106 | ratio=0.0056 | cos=+0.0432 | signflip=0.001 | clip=411.384 | dtheta=3.746e-03 | graph 20s (teacher 0s, student 20s, cache hits 4/4) | mem peak 30.3G resident 10.3G
+  [eval] step 4/4 | Acc=0.0140 | toolcall_ctx2_unseen=0.0180
+--save-every-n-steps is 0; not writing the trained model
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-all-fpF-st4-s1

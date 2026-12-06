@@ -1,0 +1,12 @@
+teacher targets for 50 problems (153 graphs) in 833s
+raw        acc 0.000 | graph loss 0.0255 | right nan | wrong 0.0255 | AUC wrong nan (KD loss: nan) | 479s
+           rows: scored 0.0407 (output 0.0377, last token 0.0436) | other rows 0.0251, weighted by what the scored rows read 0.0231, the 5 most read 0.0206 | scored rows read 0.94 of their share from other nodes, 0.26 from those 5
+kd         acc 0.480 | graph loss 0.0310 | right 0.0309 | wrong 0.0311 | AUC wrong 0.54 (KD loss: 0.98) | 509s
+           rows: scored 0.0563 (output 0.0533, last token 0.0593) | other rows 0.0304, weighted by what the scored rows read 0.0271, the 5 most read 0.0216 | scored rows read 0.94 of their share from other nodes, 0.26 from those 5
+r32        acc 0.460 | graph loss 0.0179 | right 0.0175 | wrong 0.0182 | AUC wrong 0.61 (KD loss: 0.96) | 510s
+           rows: scored 0.0202 (output 0.0231, last token 0.0173) | other rows 0.0178, weighted by what the scored rows read 0.0158, the 5 most read 0.0136 | scored rows read 0.94 of their share from other nodes, 0.26 from those 5
+full       acc 0.540 | graph loss 0.0131 | right 0.0130 | wrong 0.0133 | AUC wrong 0.58 (KD loss: 0.95) | 500s
+           rows: scored 0.0208 (output 0.0235, last token 0.0180) | other rows 0.0129, weighted by what the scored rows read 0.0114, the 5 most read 0.0098 | scored rows read 0.94 of their share from other nodes, 0.26 from those 5
+
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_distance_allrows_outall_s1.json
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_dump_allrows_outall_s1.pt (153 graphs, 4 models)
