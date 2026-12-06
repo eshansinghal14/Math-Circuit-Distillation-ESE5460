@@ -31,7 +31,7 @@ The graph term is always added to KD, never used on its own as the method.
 | **Tool calling, held-out tools (toolcall_ctx2), 300-step schedule** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (mean 0.807) | **unseen 0.834 / 0.822 / 0.856 (mean 0.837)**; seen ties (+0.004) | +0.031 ± 0.008 on held-out tools, 3 of 3 seeds (p ≈ 0.02), reproduced on RTX 5090s (+0.032). Scrambled teacher graph: −0.18 to −0.20 (3 seeds). **But KD was undertrained at 300 steps** (next row) |
 | **Same, KD converged (lr 1e-5, 1200 steps)** | Qwen 1.5B → 0.5B | unseen 0.871 / 0.878 / 0.886 (mean of late evals) | graph variants within ±0.01 of KD (best: refresh + cap +0.004, 3 seeds) | **No held-out gain at convergence.** The graph term is a large early accelerator (+0.045 to +0.057 unseen at step 100, every variant and seed) that KD closes by step 200–300. Early-only graph (200 steps, then KD): seen tools +0.0045 ± 0.0013 (3 of 3 seeds, ~25% fewer errors) |
 | **Tool calling, low data (100 / 300 training prompts), 600 steps** | Qwen 1.5B → 0.5B | 100: seen 0.609, unseen 0.463; 300: unseen ~0.54 | 100: seen **0.659**, unseen **0.523**; gain +0.05 seen / +0.06–0.065 unseen at 100 and 300, **6 of 6 seeds** | **≈2× data efficiency** (GRAD at 100 prompts = KD at ~190; at 300 = KD at ~450). Fades with data: +0.025 at 1,000, tie at 5,000. Scrambled teacher graph at 100 prompts: unseen 0.191 (−0.27 vs KD, 3 seeds). KD at 1,200 steps = KD at 600 (0.463), so it is not more training (§4.10) |
-| **Same at 100 prompts with float32 master weights (Dec 5, 6 seeds)** | Qwen 1.5B → 0.5B | unseen 0.575, seen 0.674 | unseen **0.593**, seen **0.705** (graph rows from 8 + 24 sampled members) | +0.019 held-out (5 of 6 seeds), +0.031 seen (6 of 6). The bf16 runs of the row above left 82% of the weights unmoved, and float32 KD alone reaches bf16 GRAD's held-out level. With exact rows (1 seed) the graph run is below KD; no scrambled control under float32 yet (§4.11) |
+| **Same at 100 prompts with float32 master weights (Dec 5–6)** | Qwen 1.5B → 0.5B | unseen 0.575, seen 0.674 (6 seeds) | unseen **0.593**, seen **0.705** (graph rows from 8 + 24 sampled members, 6 seeds) | Dec 5: +0.019 held-out (5 of 6 seeds), +0.031 seen (6 of 6). Dec 6, seeds 1–3 run again with their KD on a second machine: seen +0.028, held-out +0.002; exact rows +0.009 held-out / +0.017 seen; exact rows with a 32-row gradient replay +0.014 / +0.028. **The seen-tool gain repeats; the held-out gain is inside seed noise** (paired sd 0.02–0.05). The bf16 runs of the row above left 82% of the weights unmoved, and float32 KD alone reaches bf16 GRAD's held-out level. No scrambled control under float32 yet (§4.11) |
 
 **What we learned (details in §5).**
 1. On most tasks the graph gradient is roughly orthogonal to the KD gradient, and KD alone already moves the
@@ -422,7 +422,7 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   first machine's caches merged in (`g_merge.py`); new machines were seeded machine-to-machine from a running
   one (code, models, HF cache, caches; ~7 GB, 10 minutes).
 
-### 4.11 Pool-free graphs at N = 100, the graph made cheaper, and float32 weights (Dec 5, one RTX 5090)
+### 4.11 Pool-free graphs at N = 100, the graph made cheaper, and float32 weights (Dec 5–6, one RTX 5090 at a time)
 
 Setting: `toolcall_ctx2`, N = 100 training problems, τ = 2, Qwen2.5-1.5B → 0.5B, 600 steps, nodes chosen from
 every neuron (no pool, 41cfac8). Numbers are held-out accuracy (`toolcall_ctx2_unseen`), mean of the evals at
@@ -563,16 +563,13 @@ seen, mean of the evals at steps 300–600; Dec 5, after the measurement above).
   evals). Over steps 100–200: held-out +0.013 (t = 0.8, 4 of 6 seeds), seen +0.028 (t = 4.1, 6 of 6). Under
   bf16 the gain was +0.036 held-out and +0.006 seen (3 seeds): with every weight training the held-out gain
   is about half as large and a seen-tool gain appears.
-- **What this does not yet show.** (i) With exact rows, seed 1 is ahead of KD early (steps 100–200: 0.570 /
-  0.679 against 0.564 / 0.666) and behind in the window (−0.021 held-out, ahead at 1 of 13 evals; −0.008
-  seen). The sampled-row run on the same seed is 0.029 / 0.031 above the exact one in the window and 0.055
-  below it on held-out over steps 50–200. A repeat of the seed-1 KD run (`kd-fp32-rep`) gives the same accuracy
-  at every eval up to step 450 and within 0.006 after (window 0.5583 / 0.6722 against 0.5585 / 0.6720), so
-  the pipeline is repeatable and the difference between the two GRAD runs is the graph term's doing: sampling
-  changes the training run, not only its cost, even though the rows are close (below: a 1.5× larger, noisier
-  graph gradient). Exact rows have one seed, so whether the six-seed gain belongs to the graph target or to
-  this stronger, noisier version of it is open. (ii) No scrambled-teacher control under float32; deferred
-  until the graph design is settled.
+- **What the six seeds left open** (followed up Dec 6, last block of this section). With exact rows, seed 1 is
+  ahead of KD early (steps 100–200: 0.570 / 0.679 against 0.564 / 0.666) and behind in the window (−0.021
+  held-out, ahead at 1 of 13 evals; −0.008 seen), and the sampled-row run on the same seed is 0.029 / 0.031
+  above the exact one in the window. Two more exact-row seeds do not repeat this: it was one seed. A repeat of
+  the seed-1 KD run on the same machine (`kd-fp32-rep`) gives the same accuracy at every eval up to step 450
+  and within 0.006 after (window 0.5583 / 0.6722 against 0.5585 / 0.6720). No scrambled-teacher control under
+  float32; deferred until the graph design is settled.
 
 **Fewer members per row, measured on the GPU** (Dec 5 evening; `row_drift_check.py`, `row_cost_check.py`; 40
 training cuts, pinned membership, the float32 exact-row run's weights at steps 0 / 100 / 300 / 600). Each of a
@@ -652,6 +649,58 @@ teacher's target stays exact). JSD of the sampled row to the exact one, the same
   against 0.50 over steps 26–100, 2.05 against 1.34 over 451–600); the KD loss is the same to 4%.
 - Flags of the cheap graph, appended to `kg.sh`: `--graph-row-sample 8,24 --graph-replay-shared
   --grad-metrics-device cuda`.
+
+**Exact rows, a 32-row replay and sampled rows on the same seeds** (Dec 6, seeds 1–3; a second rented RTX
+5090, on a Ryzen 7 7800X3D, restored from B2 after the first machine's GPU went to another renter; float32
+weights, τ 2, 600 steps; held-out / seen, evals at steps 300–600). The question left by the block above: does
+the exact graph lose to its sampled version? KD and the sampled graph were run again on this machine, so
+every difference below is between runs of one machine, except exact-row seed 1 (the Dec 5 run, against that
+machine's KD).
+
+| Run | Seed 1 | Seed 2 | Seed 3 | Mean | Minus KD, per seed → mean |
+|---|---|---|---|---|---|
+| KD (`kd-fp32-m2`) | 0.5703 / 0.6775 | 0.5855 / 0.6885 | 0.5285 / 0.6032 | 0.5614 / 0.6564 | |
+| GRAD, exact rows (`grad-choice-fp32`) | 0.5375 / 0.6643 (Dec 5) | 0.5709 / 0.7045 | 0.5906 / 0.6451 | 0.5664 / 0.6713 | held-out −0.021, −0.015, +0.062 → **+0.009**; seen −0.008, +0.016, +0.042 → **+0.017** |
+| GRAD, exact rows, gradient replayed on 32 of the 200 rows (`grad-r32-fp32`: `--graph-replay-rows 32`) | 0.5423 / 0.6826 | 0.6163 / 0.7251 | 0.5675 / 0.6468 | 0.5754 / 0.6848 | held-out −0.028, +0.031, +0.039 → **+0.014**; seen +0.005, +0.037, +0.044 → **+0.028** |
+| GRAD, 8 + 24 sampled row members (`grad-rs824-fp32-m2`) | 0.5665 / 0.6958 | 0.5726 / 0.6955 | 0.5508 / 0.6628 | 0.5633 / 0.6847 | held-out −0.004, −0.013, +0.022 → **+0.002**; seen +0.018, +0.007, +0.060 → **+0.028** |
+| KD, lr 5e-6 (`kd-fp32-lr5e-6`) | 0.5437 / 0.6582 | 0.5766 / 0.6554 | 0.5840 / 0.6345 | 0.5681 / 0.6493 | +0.007 / −0.007 |
+| KD, lr 2e-5 (`kd-fp32-lr2e-5`) | 0.4992 / 0.6231 | 0.5228 / 0.6586 | 0.4366 / 0.5632 | 0.4862 / 0.6150 | −0.075 / −0.041 |
+
+- **Exact rows do not lose to sampled rows.** Seed 1's deficit against KD is not repeated: seeds 2 and 3 give
+  −0.015 and +0.062 held-out. Over three seeds exact − KD is +0.009 held-out (sd 0.046) and +0.017 seen
+  (sd 0.025).
+- **The seen-tool gain is the part that repeats**: +0.017 (exact rows), +0.028 (32-row replay, ahead at 33 of
+  39 evals), +0.028 (sampled rows, 35 of 39); the same three seeds gave +0.043 with sampled rows on Dec 5, and
+  six seeds +0.031.
+- **The held-out gain is not resolved.** +0.009, +0.014 and +0.002 for the three graphs, with a seed-to-seed
+  sd of the paired difference of 0.02–0.05: none is separable from zero or from the others on three seeds. The
+  Dec 5 figure of +0.019 over six seeds was +0.008 on seeds 1–3 and +0.029 on seeds 4–6; only seeds 1–3 were
+  run again, and they give +0.002. At the 32-row replay's spread (sd 0.037), showing +0.014 at t = 2 takes
+  about 30 seeds.
+- **Sampled rows are behind early.** Over steps 100–200 the sampled graph is 0.028 below the 32-row replay on
+  held-out tools on all three seeds (−0.029, −0.014, −0.041) and 0.011 below KD, where the two exact-value
+  graphs are above KD (+0.017 the 32-row replay, +0.014 exact rows). From step 300 its gap to the 32-row
+  replay is −0.012 (+0.024, −0.044, −0.017), inside the noise. On seen tools the three graphs do not differ at
+  either stage.
+- **The size of the graph gradient is not what sets the sampled graph apart.** The 32-row replay has the
+  sampled graph's larger gradient (graph / KD norm over steps 451–600: 1.88; sampled 2.02; exact 1.32) with the
+  exact loss value (graph loss over those steps 0.0077; exact 0.0065; sampled 0.0103), and it tracks the exact
+  runs. The sampled graph's difference is its row values: an estimate of the row scored against the exact
+  target (loss inflated 1.3–1.6×, block above).
+- **KD's learning rate stays at 1e-5.** 2e-5 is worse at every eval of every seed (−0.075 held-out, −0.041
+  seen); 5e-6 is level (+0.007 / −0.007, sd 0.04).
+- **Rerun noise.** A run repeated with the same seed is bit-identical up to some step and drifts after it.
+  First step whose KD loss differs between the two machines: KD seeds 1–3 at 58, 316, 103; sampled graph seeds
+  1–3 at 597, 37, 14 (the Dec 5 repeat on one machine: after step 450). The window means then differ by sd
+  0.010 held-out / 0.007 seen for KD (mean +0.001 / −0.001) and for the sampled graph by 0.000 / 0.000,
+  −0.013 / −0.020 and −0.002 / −0.025. A one-seed difference under ~0.02 is inside this.
+- **Cost on this host** (python-bound: ~45% slower per graph step than the Dec 5 host, $0.51/h against
+  $0.71/h, so about the same per run). Exact rows 84 min a run (7.1 s of student graphs a step), 32-row replay
+  31 min (2.6 s), sampled 8 + 24 22.6 min (1.8 s), KD 3.5 min. A fresh machine was training 12 min after it
+  was rented (2 min 39 s of it the restore from B2).
+- Open: which graph the next runs use (the 32-row replay keeps the exact loss at 1.4× the sampled graph's
+  time), and whether the held-out comparison is worth the seeds it needs. Not run: graph weight 1.5 and 6 on
+  the sampled graph, 4 + 12 members.
 
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
@@ -1092,7 +1141,7 @@ card or memory work.
 | GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
 | Member selection | Top 100 per token over all layers by influence; output node top 100 by direct logit match; chosen from every neuron on both sides (no pool since 2026-12-05) | Depth-banded or coverage-sized nodes (§7.1 Decisions); output-node variants (item 13) | Until Dec 5 nodes were filled from per-layer pools (teacher 1%, student 3%), which left 30% / 11% of nodes short of 100. Not a compute limit: scoring every neuron costs one forward and backward |
 | Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
-| Members attributed per scored row | Screening runs from Dec 5 evening: 8 of the position node's 100 and 24 of the output node's, a fresh spread sample per visit (`--graph-row-sample 8,24`). Runs before that: all 100 + 100 | All | A 600-step run is 17–22 min instead of 66. Sampled rows are JSD 0.002 / 0.0055 from exact, but the graph gradient is noisier (norm ~1.5× the exact run's) and the reported graph loss is 1.3–1.6× the exact one (§4.11) |
+| Members attributed per scored row | Screening runs from Dec 5 evening: 8 of the position node's 100 and 24 of the output node's, a fresh spread sample per visit (`--graph-row-sample 8,24`). Runs before that: all 100 + 100 | All | A 600-step run is 17–22 min instead of 66. Dec 6, three seeds: exact rows with the gradient replayed on 32 rows (`--graph-replay-rows 32`, 1.4× the sampled graph's time) do at least as well and are ahead early on held-out tools; which of the two screening uses is open (§4.11). Sampled rows are JSD 0.002 / 0.0055 from exact, but the graph gradient is noisier (norm ~1.5× the exact run's) and the reported graph loss is 1.3–1.6× the exact one (§4.11) |
 | Graph-setting screens | 1 seed | 3 | Cost |
 | Eval | 500 test prompts per split (±~0.015) | 1000 | Eval time |
 

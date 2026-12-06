@@ -78,3 +78,57 @@
 2026-12-06T02:43:19Z END rc=0 bash /content/kg.sh grad-rs824-fp32 6 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
 2026-12-06T02:43:19Z START bash /content/clean_done.sh
 2026-12-06T02:43:19Z END rc=0 bash /content/clean_done.sh
+2026-12-06T07:02:51Z START bash /content/kd.sh kd-fp32-m2 1 2 600 --dtype float32
+2026-12-06T07:06:38Z END rc=0 bash /content/kd.sh kd-fp32-m2 1 2 600 --dtype float32
+2026-12-06T07:06:38Z START bash /content/kg.sh grad-choice-fp32 2 2 600 --dtype float32 --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T08:30:51Z END rc=0 bash /content/kg.sh grad-choice-fp32 2 2 600 --dtype float32 --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T08:30:51Z START bash /content/clean_done.sh
+2026-12-06T08:30:51Z END rc=0 bash /content/clean_done.sh
+2026-12-06T08:30:51Z START bash /content/kd.sh kd-fp32-m2 2 2 600 --dtype float32
+2026-12-06T08:34:20Z END rc=0 bash /content/kd.sh kd-fp32-m2 2 2 600 --dtype float32
+2026-12-06T08:34:20Z START bash /content/kd.sh kd-fp32-m2 3 2 600 --dtype float32
+2026-12-06T08:37:51Z END rc=0 bash /content/kd.sh kd-fp32-m2 3 2 600 --dtype float32
+2026-12-06T08:37:51Z START bash /content/kg.sh grad-choice-fp32 3 2 600 --dtype float32 --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T10:02:01Z END rc=0 bash /content/kg.sh grad-choice-fp32 3 2 600 --dtype float32 --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T10:02:01Z START bash /content/clean_done.sh
+2026-12-06T10:02:01Z END rc=0 bash /content/clean_done.sh
+2026-12-06T10:02:01Z START bash /content/kg.sh grad-r32-fp32 1 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-replay-rows 32
+2026-12-06T10:32:54Z END rc=0 bash /content/kg.sh grad-r32-fp32 1 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-replay-rows 32
+2026-12-06T10:32:54Z START bash /content/clean_done.sh
+2026-12-06T10:32:54Z END rc=0 bash /content/clean_done.sh
+2026-12-06T10:32:54Z START bash /content/kg.sh grad-r32-fp32 2 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-replay-rows 32
+2026-12-06T11:04:07Z END rc=0 bash /content/kg.sh grad-r32-fp32 2 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-replay-rows 32
+2026-12-06T11:04:07Z START bash /content/clean_done.sh
+2026-12-06T11:04:07Z END rc=0 bash /content/clean_done.sh
+2026-12-06T11:04:07Z START bash /content/kg.sh grad-r32-fp32 3 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-replay-rows 32
+2026-12-06T11:35:17Z END rc=0 bash /content/kg.sh grad-r32-fp32 3 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-replay-rows 32
+2026-12-06T11:35:17Z START bash /content/clean_done.sh
+2026-12-06T11:35:17Z END rc=0 bash /content/clean_done.sh
+2026-12-06T11:35:17Z START bash /content/kg.sh grad-rs824-fp32-m2 1 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-row-sample 8,24
+2026-12-06T11:57:57Z END rc=0 bash /content/kg.sh grad-rs824-fp32-m2 1 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-row-sample 8,24
+2026-12-06T11:57:57Z START bash /content/clean_done.sh
+2026-12-06T11:57:57Z END rc=0 bash /content/clean_done.sh
+2026-12-06T11:57:57Z START bash /content/kg.sh grad-rs824-fp32-m2 2 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-row-sample 8,24
+2026-12-06T12:20:36Z END rc=0 bash /content/kg.sh grad-rs824-fp32-m2 2 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-row-sample 8,24
+2026-12-06T12:20:36Z START bash /content/clean_done.sh
+2026-12-06T12:20:37Z END rc=0 bash /content/clean_done.sh
+2026-12-06T12:20:37Z START bash /content/kg.sh grad-rs824-fp32-m2 3 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-row-sample 8,24
+2026-12-06T12:43:07Z END rc=0 bash /content/kg.sh grad-rs824-fp32-m2 3 2 600 --dtype float32 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100 --graph-row-sample 8,24
+2026-12-06T12:43:07Z START bash /content/clean_done.sh
+2026-12-06T12:43:07Z END rc=0 bash /content/clean_done.sh
+2026-12-06T12:43:07Z START bash /content/kd.sh kd-fp32-lr5e-6 1 2 600 --dtype float32 --lr 5e-6
+2026-12-06T12:46:38Z END rc=0 bash /content/kd.sh kd-fp32-lr5e-6 1 2 600 --dtype float32 --lr 5e-6
+2026-12-06T12:46:38Z START bash /content/kd.sh kd-fp32-lr5e-6 2 2 600 --dtype float32 --lr 5e-6
+2026-12-06T12:50:05Z END rc=0 bash /content/kd.sh kd-fp32-lr5e-6 2 2 600 --dtype float32 --lr 5e-6
+2026-12-06T12:50:05Z START bash /content/kd.sh kd-fp32-lr5e-6 3 2 600 --dtype float32 --lr 5e-6
+2026-12-06T12:53:37Z END rc=0 bash /content/kd.sh kd-fp32-lr5e-6 3 2 600 --dtype float32 --lr 5e-6
+2026-12-06T12:53:37Z START bash /content/kd.sh kd-fp32-lr2e-5 1 2 600 --dtype float32 --lr 2e-5
+2026-12-06T12:57:06Z END rc=0 bash /content/kd.sh kd-fp32-lr2e-5 1 2 600 --dtype float32 --lr 2e-5
+2026-12-06T12:57:06Z START bash /content/kd.sh kd-fp32-lr2e-5 2 2 600 --dtype float32 --lr 2e-5
+2026-12-06T13:00:32Z END rc=0 bash /content/kd.sh kd-fp32-lr2e-5 2 2 600 --dtype float32 --lr 2e-5
+2026-12-06T13:00:32Z START bash /content/kd.sh kd-fp32-lr2e-5 3 2 600 --dtype float32 --lr 2e-5
+2026-12-06T13:04:01Z END rc=0 bash /content/kd.sh kd-fp32-lr2e-5 3 2 600 --dtype float32 --lr 2e-5
+2026-12-06T13:04:01Z START bash /content/clean_done.sh
+2026-12-06T13:04:01Z END rc=0 bash /content/clean_done.sh
+2026-12-06T13:04:01Z START bash /content/finish.sh
+2026-12-06T13:06:19Z END rc=0 bash /content/finish.sh

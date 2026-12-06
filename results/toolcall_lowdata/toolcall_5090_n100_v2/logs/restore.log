@@ -1,0 +1,14 @@
+rclone v1.76.0
+rclone installed: 1 s
+datasets, caches, scripts, logs, histories: 93 s
+teacher: 140 s
+python packages: 157 s
+torch 2.14.1+cu130 | transformers 5.22.1 | cuda True NVIDIA GeForce RTX 5090
+bf16 matmul ok True
+2.9G	/content/models
+5.6M	datasets
+662M	cache
+161M	FINAL_RESULTS
+3.5M	/content/logs
+/content/b2_skip.txt /content/b2loop.sh /content/b2sync.sh /content/clean.sh /content/clean_done.sh /content/common.sh /content/cost2.sh /content/drift.sh /content/hold.sh /content/kd.sh /content/kg.sh /content/qrun.sh /content/queue.txt /content/queue_held.txt /content/restore_machine.sh /content/walltime.sh 
+RESTORE_DONE 159 s

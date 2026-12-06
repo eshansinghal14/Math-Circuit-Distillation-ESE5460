@@ -455,11 +455,140 @@
 2026-12-06T02:45:53Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
 2026-12-06T02:45:53Z done   Total size: 26.394 GiB (28340623367 Byte)
 2026-12-06T02:45:53Z start
-2026-12-06T02:46:08Z final   toolcall_ctx2-grad-rs824-fp32-st600-s6
-2026-12-06T02:46:11Z final   toolcall_ctx2-grad-rs824-fp32-st600-s5
-2026-12-06T02:46:13Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
-2026-12-06T02:46:16Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
-2026-12-06T02:46:18Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
-2026-12-06T02:46:20Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
-2026-12-06T02:46:23Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
-2026-12-06T02:46:29Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T07:06:38Z start
+2026/12/06 07:06:49 ERROR : _content_kg.sh_grad-choice-fp32_s2.log: Failed to copy: Post "https://pod-050-1052-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0002": can't copy - source file is being updated (size changed from 77 to 490)
+2026/12/06 07:06:49 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1053-11.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0018": can't copy - source file is being updated (size changed from 43237 to 43508)
+2026/12/06 07:06:50 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1053-11.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0018": can't copy - source file is being updated (size changed from 43237 to 43508)
+2026/12/06 07:06:52 ERROR : Attempt 2/2 succeeded
+2026-12-06T07:07:06Z done   Total size: 26.394 GiB (28340819976 Byte)
+2026-12-06T08:30:51Z start
+2026-12-06T08:32:24Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T08:32:26Z done   Total size: 28.246 GiB (30329381301 Byte)
+2026-12-06T08:34:20Z start
+2026-12-06T08:34:57Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T08:34:59Z done   Total size: 28.247 GiB (30329580002 Byte)
+2026-12-06T08:37:51Z start
+2026-12-06T08:38:26Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T08:38:28Z done   Total size: 28.247 GiB (30329757233 Byte)
+2026-12-06T10:02:01Z start
+2026/12/06 10:02:12 ERROR : _content_kg.sh_grad-r32-fp32_s1.log: Failed to copy: Post "https://pod-050-1053-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0051": can't copy - source file is being updated (size changed from 77 to 490)
+2026/12/06 10:02:12 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "cc38e5968684d9eb6df561fbf8570fc65a898926" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "84e0ae09edef11c058dbc05515d1fe6aef67e5df"
+2026/12/06 10:02:13 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "cc38e5968684d9eb6df561fbf8570fc65a898926" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "84e0ae09edef11c058dbc05515d1fe6aef67e5df"
+2026/12/06 10:02:15 ERROR : Attempt 2/2 succeeded
+2026-12-06T10:03:23Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T10:03:31Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T10:03:33Z done   Total size: 30.099 GiB (32318249570 Byte)
+2026-12-06T10:32:54Z start
+2026/12/06 10:33:05 ERROR : _content_kg.sh_grad-r32-fp32_s2.log: Failed to copy: Post "https://pod-050-1049-17.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501049_t0013": can't copy - source file is being updated (size changed from 77 to 490)
+2026/12/06 10:33:05 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1028-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501028_t0056": can't copy - source file is being updated (size changed from 45780 to 46048)
+2026/12/06 10:33:06 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1028-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501028_t0056": can't copy - source file is being updated (size changed from 45780 to 46048)
+2026/12/06 10:33:07 ERROR : Attempt 2/2 succeeded
+2026-12-06T10:34:28Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T10:34:36Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T10:34:44Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T10:34:46Z done   Total size: 31.950 GiB (34306552144 Byte)
+2026-12-06T11:04:07Z start
+2026/12/06 11:04:17 ERROR : _content_kg.sh_grad-r32-fp32_s3.log: Failed to copy: Post "https://pod-050-1052-02.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0059": can't copy - source file is being updated (size changed from 77 to 490)
+2026/12/06 11:04:18 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1053-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0015": can't copy - source file is being updated (size changed from 46905 to 47173)
+2026/12/06 11:04:19 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1053-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0015": can't copy - source file is being updated (size changed from 46905 to 47173)
+2026/12/06 11:04:20 ERROR : Attempt 2/2 succeeded
+2026-12-06T11:05:19Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T11:05:27Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T11:05:35Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T11:05:48Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T11:05:50Z done   Total size: 33.802 GiB (36294855494 Byte)
+2026-12-06T11:35:17Z start
+2026/12/06 11:35:28 ERROR : _content_kg.sh_grad-rs824-fp32-m2_s1.log: Failed to copy: Post "https://pod-050-1052-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0029": can't copy - source file is being updated (size changed from 77 to 490)
+2026/12/06 11:35:28 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1055-19.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501055_t0036": can't copy - source file is being updated (size changed from 48096 to 48369)
+2026/12/06 11:35:29 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1055-19.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501055_t0036": can't copy - source file is being updated (size changed from 48096 to 48369)
+2026/12/06 11:35:31 ERROR : Attempt 2/2 succeeded
+2026-12-06T11:36:28Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T11:36:36Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T11:36:44Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T11:36:52Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T11:37:00Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T11:37:02Z done   Total size: 35.654 GiB (38283158752 Byte)
+2026-12-06T11:57:57Z start
+2026/12/06 11:58:08 ERROR : _content_kg.sh_grad-rs824-fp32-m2_s2.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "13ea4efece0a552102436f7e95178a71129448c2" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "6fd0a33400e06550942393870b4a55acf1eb4fb4"
+2026/12/06 11:58:08 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a82e0dba1e3192571aa30bd8623807b93372c2cb" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "bbc720b5e83c04dfe5021829e574ddb6bd6cb366"
+2026/12/06 11:58:09 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a82e0dba1e3192571aa30bd8623807b93372c2cb" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "bbc720b5e83c04dfe5021829e574ddb6bd6cb366"
+2026/12/06 11:58:11 ERROR : Attempt 2/2 succeeded
+2026-12-06T11:58:32Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T11:58:40Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T11:58:48Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T11:58:55Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T11:59:03Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T11:59:05Z done   Total size: 35.655 GiB (38283871640 Byte)
+2026-12-06T12:20:36Z start
+2026/12/06 12:20:47 ERROR : _content_kg.sh_grad-rs824-fp32-m2_s3.log: Failed to copy: Post "https://pod-050-1047-14.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0007": can't copy - source file is being updated (size changed from 77 to 490)
+2026/12/06 12:20:47 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1018-13.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0045": can't copy - source file is being updated (size changed from 50710 to 50983)
+2026/12/06 12:20:48 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1018-13.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0045": can't copy - source file is being updated (size changed from 50710 to 50983)
+2026/12/06 12:20:49 ERROR : Attempt 2/2 succeeded
+2026-12-06T12:21:11Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T12:21:19Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T12:21:26Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T12:21:34Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T12:21:42Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T12:21:44Z done   Total size: 35.655 GiB (38284584970 Byte)
+2026-12-06T12:43:07Z start
+2026/12/06 12:43:23 ERROR : _content_kd.sh_kd-fp32-lr5e-6_s1.log: Failed to copy: Post "https://pod-050-1016-11.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501016_t0019": can't copy - source file is being updated (size changed from 1322 to 1386)
+2026/12/06 12:43:23 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1047-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0018": can't copy - source file is being updated (size changed from 51972 to 52244)
+2026/12/06 12:43:25 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1047-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0018": can't copy - source file is being updated (size changed from 51972 to 52244)
+2026/12/06 12:43:26 ERROR : _content_kd.sh_kd-fp32-lr5e-6_s1.log: Failed to copy: Post "https://pod-050-1016-11.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501016_t0019": can't copy - source file is being updated (size changed from 1649 to 1671)
+2026/12/06 12:43:26 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1047-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0018": can't copy - source file is being updated (size changed from 52750 to 53022)
+2026/12/06 12:43:26 ERROR : Attempt 2/2 failed with 2 errors and: Post "https://pod-050-1047-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0018": can't copy - source file is being updated (size changed from 52750 to 53022)
+2026-12-06T12:43:53Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T12:44:01Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T12:44:09Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T12:44:17Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T12:44:25Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T12:44:27Z done   Total size: 35.656 GiB (38285314121 Byte)
+2026-12-06T12:46:38Z start
+2026-12-06T12:47:15Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T12:47:23Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T12:47:31Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T12:47:39Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T12:47:46Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T12:47:48Z done   Total size: 35.656 GiB (38285497656 Byte)
+2026-12-06T12:50:05Z start
+2026-12-06T12:50:41Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T12:50:49Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T12:50:56Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T12:51:04Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T12:51:12Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T12:51:14Z done   Total size: 35.656 GiB (38285674827 Byte)
+2026-12-06T12:53:37Z start
+2026-12-06T12:54:11Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T12:54:19Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T12:54:27Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T12:54:35Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T12:54:43Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T12:54:45Z done   Total size: 35.656 GiB (38285863067 Byte)
+2026-12-06T12:57:06Z start
+2026-12-06T12:57:43Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T12:57:51Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T12:57:59Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T12:58:07Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T12:58:14Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T12:58:16Z done   Total size: 35.657 GiB (38286062268 Byte)
+2026-12-06T13:00:32Z start
+2026-12-06T13:01:08Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T13:01:15Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T13:01:23Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T13:01:31Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T13:01:39Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T13:01:41Z done   Total size: 35.657 GiB (38286239512 Byte)
+2026-12-06T13:04:01Z start
+2026-12-06T13:04:37Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T13:04:44Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T13:04:52Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T13:05:00Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T13:05:08Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T13:05:10Z done   Total size: 35.657 GiB (38286427708 Byte)
+2026-12-06T13:05:11Z start
+2026-12-06T13:05:45Z final   toolcall_ctx2-grad-r32-fp32-st600-s3
+2026-12-06T13:05:53Z final   toolcall_ctx2-grad-r32-fp32-st600-s2
+2026-12-06T13:06:01Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
+2026-12-06T13:06:09Z final   toolcall_ctx2-grad-choice-fp32-st600-s3
+2026-12-06T13:06:17Z final   toolcall_ctx2-grad-choice-fp32-st600-s2
+2026-12-06T13:06:19Z done   Total size: 35.657 GiB (38286428141 Byte)
