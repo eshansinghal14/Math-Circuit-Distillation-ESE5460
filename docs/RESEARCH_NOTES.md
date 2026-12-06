@@ -421,7 +421,7 @@ prompts per split). Results in `results/toolcall_lowdata/toolcall_5090_n{N}/`; f
   first machine's caches merged in (`g_merge.py`); new machines were seeded machine-to-machine from a running
   one (code, models, HF cache, caches; ~7 GB, 10 minutes).
 
-### 4.11 Pool-free graphs at N = 100, and the graph made 4× cheaper (Dec 5, one RTX 5090)
+### 4.11 Pool-free graphs at N = 100, the graph made cheaper, and float32 weights (Dec 5, one RTX 5090)
 
 Setting: `toolcall_ctx2`, N = 100 training problems, τ = 2, Qwen2.5-1.5B → 0.5B, 600 steps, nodes chosen from
 every neuron (no pool, 41cfac8). Numbers are held-out accuracy (`toolcall_ctx2_unseen`), mean of the evals at
@@ -540,29 +540,117 @@ target is half; double-backward replay 1.0 s.
 - What is left of a graph's cost is the backward itself, ~0.9 ms per top-layer target. Going below it means
   fewer targets (50 random members: 2×, row shift 0.002), which changes the row estimate.
 
-**Float32 master weights** (`--dtype float32`, forward still under bf16 autocast; seed 1, τ 2, 600 steps,
-started Dec 5 after the measurement above; held-out / seen, mean of evals at steps 300–600).
+**Float32 master weights** (`--dtype float32`, forward still under bf16 autocast; τ 2, 600 steps; held-out /
+seen, mean of the evals at steps 300–600; started Dec 5 after the measurement above).
 
-| Run | Held-out | Seen | Entries moved at step 1 |
+| Run | Seed 1 | Seed 2 | Seed 3 | Mean |
+|---|---|---|---|---|
+| KD, bf16 weights | 0.5323 / 0.6288 | 0.5402 / 0.6512 | 0.5394 / 0.6451 | 0.5373 / 0.6417 |
+| GRAD, bf16 weights (exact rows, old token rule) | 0.5655 / 0.6378 | 0.5595 / 0.6602 | 0.5958 / 0.6449 | 0.5736 / 0.6476 |
+| **KD, float32 weights** (`kd-fp32`) | 0.5585 / 0.6720 | 0.5869 / 0.6877 | 0.5372 / 0.6112 | **0.5609 / 0.6570** |
+| GRAD, float32, exact rows (`grad-choice-fp32`) | 0.5375 / 0.6643 | | | |
+| **GRAD, float32, 8 + 24 sampled row members** (`grad-rs824-fp32`, below) | 0.5665 / 0.6957 | 0.5860 / 0.7160 | 0.5532 / 0.6882 | **0.5686 / 0.6999** |
+
+- Every weight now trains (entries changed at step 1: 100%, against 2.4% under bf16). Float32 KD converges
+  within ~150 steps, in 3 minutes of GPU.
+- **Float32 alone moves KD most of the way to where bf16 GRAD was on held-out tools** (0.5373 → 0.5609; bf16
+  GRAD 0.5736) and above every bf16 run on seen tools. Seeds also spread far more: sd 0.025 held-out and 0.040
+  seen, against 0.004 and 0.012 under bf16 (seed 3 is 0.05–0.08 below seed 2).
+- **GRAD − KD under float32, per seed** (sampled rows): held-out +0.008 / −0.001 / +0.016, mean **+0.008**
+  (GRAD ahead at 23 of 39 matched evals); seen +0.024 / +0.028 / +0.077, mean **+0.043** (39 of 39). Under
+  bf16 it was the other way round: held-out +0.036, seen +0.006. So with every weight training the graph
+  term's gain is on the tools the student trained on, and the held-out gain is inside the seed noise.
+- Exact rows, seed 1: ahead of KD early (steps 100–200: 0.570 / 0.679 against 0.564 / 0.666) and behind in
+  the window (−0.021 held-out, ahead at 1 of 13 evals; −0.008 seen). The sampled-row run on the same seed is
+  0.029 / 0.031 above it in the window and 0.055 below it on held-out over steps 50–200. One seed: these two
+  runs differ by as much as either differs from KD, so neither ordering is established. A repeat of the
+  seed-1 KD run (`kd-fp32-rep`) measures how far two identical runs drift apart; seeds 4–6 of both arms are
+  running (Dec 5, 8:30 pm EST).
+
+**Fewer members per row, measured on the GPU** (Dec 5 evening; `row_drift_check.py`, `row_cost_check.py`; 40
+training cuts, pinned membership, the float32 exact-row run's weights at steps 0 / 100 / 300 / 600). Each of a
+scored row's 100 members costs one backward pass and one row of the double backward. The question: how few
+can stand in for the row.
+
+A row from m members spread over (position, layer): a systematic sample, redrawn at every visit, every member
+equally likely (`--graph-row-sample P,O`, P members of the position node and O of the output node; the
+teacher's target stays exact). JSD of the sampled row to the exact one, the same at every checkpoint:
+
+| Members | 2 | 4 | 8 | 12 | 16 | 24 | 32 | 50 |
+|---|---|---|---|---|---|---|---|---|
+| Position node | 0.013 | 0.0052 | **0.0022** | 0.0014 | 0.0010 | 0.0006 | 0.0004 | 0.0002 |
+| Output node | | 0.052 | 0.025 | 0.015 | 0.010 | **0.0055** | 0.0034 | |
+
+- For scale: the teacher–student distance the loss trains on is 0.041 / 0.014 / 0.007 / 0.004 for the position
+  node and 0.037 / 0.019 / 0.013 / 0.009 for the output node at steps 0 / 100 / 300 / 600; bf16 rounding is
+  0.0016. The position node's members all sit at one token and look alike (one member's own distribution is
+  JSD 0.032 from the row); the output node's are spread over ~51 tokens (0.203), so it needs three times as
+  many.
+- **8 + 24 members (32 of the 200 targets) is the lowest count that keeps the rows**: cosine 0.991 with the
+  exact row for both, 0.9 of the top-5 sources shared. At 4 + 12 the error (0.005 / 0.015) is as large as the
+  distance being trained from step 100 on.
+- The sampling noise does not average out of the loss: the sampled loss is 1.15–1.5× the exact one for the
+  position node at 8 and 1.3–1.6× for the output node at 24, more as the student closes in. A graph loss
+  reported by a sampled run is not comparable with an exact run's.
+- **Anchored rows** (`--graph-row-anchor n`): every member's exact term from a detached pass at an earlier
+  visit, corrected by how the sampled members changed since (a difference estimator; exact when nothing has
+  moved, re-anchored every n visits of a prompt). It helps once the student has slowed down: with the anchor
+  taken at step 100 and used at step 300, the output node is at 0.0067 with 8 members and 0.0028 with 16
+  (plain sampling 0.025 / 0.010). In the first 100 steps a member's own distribution moves by 0.05 and a
+  step-0 anchor is worse than none (position node, 8 members: 0.0035 against 0.0022). Each re-anchor is an
+  exact first pass (0.22 s), so at equal row error it is not cheaper than plain 8 + 24. Built and tested;
+  no training run uses it.
+
+| One student graph (float32 weights, bf16 graph, 12 cuts of 51–103 tokens) | s | of which the replay |
+|---|---|---|
+| Exact rows, every row replayed (all runs above) | 1.32 | 1.09 |
+| Exact rows, 32 / 16 sampled rows replayed | 0.42 / 0.32 | 0.19 / 0.10 |
+| 8 + 24 sampled members, replayed in two chunks of 16 | 0.26 | 0.18 |
+| 8 + 24, one chunk of 32 from one forward (`--graph-replay-shared`) | 0.22 | 0.14 |
+| 6 + 18 / 4 + 12 / 2 + 6 | 0.18 / 0.155 / 0.148 | 0.12 / 0.09 / 0.085 |
+
+- The floor is ~0.15 s: the context's forward 0.013, the sampled first pass 0.03, layout and loss 0.02, one
+  replay chunk 0.085. A replay chunk (forward 11 ms, backward that keeps its graph 14, edges 2, double backward
+  to the weights 52–61) costs the same for 4 as for 16 targets: it is kernel-launch overhead on the CPU, not
+  arithmetic.
+- **Shared-forward replay** (`--graph-replay-shared`, b391acf): one forward of the sequence per chunk with the
+  backward batched over its targets and its graph kept. Same rows bit for bit; the parameter gradient differs
+  from the forward-copy path by 1.5e-7 relative in float64, traced to the model's RMSNorm computing in float32
+  (6e-16 with the norm in float64). It pays from about 32 targets a chunk (the exact graph: 1.32 → 1.02 s
+  in chunks of 64) and on long prompts (8 + 24 on 150–160-token cuts: 0.38 s against 0.47 s; the forward-copy
+  chunk of 32 runs out of memory there and halves, 0.67 s); below that the batching overhead loses.
+- Parameter gradient against the exact graph's, float32 graphs, 4–5 cuts × 5 draws (±0.1): cosine of one
+  draw / of the mean of 5 draws / norm relative to exact.
+
+| Graph | Step 100 | Step 300 | Step 600 |
 |---|---|---|---|
-| KD, bf16 weights, 600 steps | 0.5323 | 0.6288 | 2.4% |
-| KD, bf16 weights, 1200 steps | 0.5431 | 0.6343 | 2.4% |
-| GRAD, bf16 weights (exact rows, old token rule) | 0.5655 | 0.6378 | 2.4% |
-| **KD, float32 weights, 600 steps** | **0.5585** | **0.6720** | 100% |
+| Exact rows, 32 of 200 rows replayed | 0.75 / 0.96 / 1.2 | 0.64 / 0.88 / 1.6 | 0.55 / 0.95 / 1.7 |
+| Exact rows, 16 replayed (the paused every-token run) | 0.65 / 0.86 / 1.5 | 0.53 / 0.79 / 1.8 | 0.36 / 0.60 / 2.3 |
+| 8 + 24 sampled members | 0.70 / 0.86 / 1.3 | 0.40 / 0.60 / 2.9 | 0.47 / 0.70 / 2.3 |
+| 4 + 12 sampled members | 0.57 / 0.85 / 1.6 | 0.29 / 0.46 / 4.8 | 0.16 / 0.25 / 4.3 |
+| Exact row values, gradient through 8 + 24 spread members | 0.80 / 0.95 / 1.4 | | 0.65 / 0.94 / 1.4 |
 
-- Float32 KD converges within ~150 steps (held-out 0.566 at step 50, peak 0.576 at step 225, then flat to
-  slightly falling), in 3 minutes of GPU. On held-out it sits where bf16 GRAD did; on seen tools it is 0.03
-  above every bf16 run.
-- So on this seed most of the bf16 KD → GRAD gap is recovered by letting every weight train. Whether the
-  graph term adds anything on top is the float32 GRAD run (`grad-choice-fp32`, 4 graphs per step, exact rows,
-  every row replayed), in progress; KD float32 seeds 2 and 3 are queued behind it. Results to be added here.
+  Early on, 32 sampled members give the direction about as well as a 32-row replay of the exact graph. Late in
+  training the noise in the row values themselves adds a part that does not average out (mean of draws 0.70
+  against 0.94 with exact row values): that is what the anchor would buy. A spread sample is a better choice
+  of rows than a uniform one (0.80 against 0.75 at equal count).
+- **In the trainer** (4 graphs per step; wall time per step from a 60-step minus a 20-step run): student graphs
+  5.3 s → 1.2 s per step. Of the remaining 2.08 s step, 0.5 s was `--track-grad-metrics` copying the KD gradient
+  to the host and back and 0.15 s one `gc.collect()` over the whole Python heap (four times that with
+  `--graph-gc prompt`). With `gc.freeze()` before the loop and `--grad-metrics-device cuda` (fa92f44): **1.47 s
+  per step, against about 6.2 s** (5.3 s of graphs plus the same overhead); 4 + 12 would be 0.96 s. A 600-step float32 GRAD run: 66.5 min → 16.6–20 min
+  ($0.79 → ~$0.22 at $0.71/h); KD is 3.2 min.
+- In the seed-1 run the sampled graph term is a stronger, noisier one than λ 3 with exact rows: its gradient
+  norm is 1.25–1.6× the exact run's throughout and its share of the update larger (graph / KD norm 0.72
+  against 0.50 over steps 26–100, 2.05 against 1.34 over 451–600); the KD loss is the same to 4%.
+- Flags of the cheap graph, appended to `kg.sh`: `--graph-row-sample 8,24 --graph-replay-shared
+  --grad-metrics-device cuda`.
 
-**Runs on the new attribution path, bf16 weights** (seed 1). A graph at every decision token of the batch
-(exact rows, 16-row replay) was started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524,
-seen 0.610; KD bf16 at step 125: 0.510 / 0.604) to run the float32 pair first; it resumes from that checkpoint
-after them. Queued behind it: every supernode's row (exact, λ 60, 512-row replay); 4 graphs per step with a
-32-row replay; 4 graphs per step with every row replayed. Whether these stay in bf16 depends on the float32
-result.
+**bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
+started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
+125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,
+32-row replay, every row replayed) were planned before the float32 result, which changes what they would be
+compared with. Not resumed.
 
 ---
 
@@ -607,7 +695,9 @@ result.
 - **Attribution cost (668fd49, Dec 5).** Same edges, ~4× less time per student graph (§4.11): the first
   pass forwards the sequence once and batches only the backward over targets; chunks are sorted by (layer,
   position) and their forward stops where their targets stop reading; a pass nothing is backpropagated through
-  keeps no autograd products; `--graph-replay-rows n` replays the double backward on n sampled rows. Traps:
+  keeps no autograd products; `--graph-replay-rows n` replays the double backward on n sampled rows. Dec 5
+  evening: `--graph-row-sample P,O` attributes a fresh spread sample of each scored node's members (8 + 24
+  keeps the rows; another ~5× per graph), `--graph-replay-shared` replays a chunk from one forward. Traps:
   (i) never truncate a forward to one token: torch 2.14 routes the resulting outer-product `bmm` to a Triton
   kernel that needs a C compiler; (ii) an expanded first pass on a student keeps 0.4 GB per 16 targets
   through the source vectors unless it is detached as it goes; (iii) in bf16 the same graph computed with a
@@ -931,6 +1021,10 @@ but no lookups.
     - Use the same m for every row, so rows are equally reliable in the loss mean.
     - **Measured Dec 5 (§4.11): not faithful below m = 50**, and the top members are the wrong ones to keep:
       random or layer-spread members give a closer row at equal cost.
+    - **Measured Dec 5 evening (§4.11): a fresh spread sample per visit is faithful at 8 members of the position
+      node and 24 of the output node** (`--graph-row-sample 8,24`; row JSD 0.002 / 0.0055 from exact), a
+      student graph at 0.22 s instead of 1.32 s. The same m for every row is the wrong rule: the output node's
+      members are three times as unlike each other as a position node's.
 20. **Faster edges.** *Status Dec 5 (§4.11): (b) is built, with truncated chunks and a sampled replay, ~4×
     per graph with the same edges. (a) and (a′) were scored offline from exact neuron edges and do not
     reproduce the current row: a signed sum keeps 24% of the |edge| mass, and squared edges do not order KD
@@ -991,6 +1085,7 @@ card or memory work.
 | GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
 | Member selection | Top 100 per token over all layers by influence; output node top 100 by direct logit match; chosen from every neuron on both sides (no pool since 2026-12-05) | Depth-banded or coverage-sized nodes (§7.1 Decisions); output-node variants (item 13) | Until Dec 5 nodes were filled from per-layer pools (teacher 1%, student 3%), which left 30% / 11% of nodes short of 100. Not a compute limit: scoring every neuron costs one forward and backward |
 | Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
+| Members attributed per scored row | Screening runs from Dec 5 evening: 8 of the position node's 100 and 24 of the output node's, a fresh spread sample per visit (`--graph-row-sample 8,24`). Runs before that: all 100 + 100 | All | A 600-step run is 17 min instead of 66. Sampled rows are JSD 0.002 / 0.0055 from exact, but the graph gradient is noisier (norm ~1.5× the exact run's) and the reported graph loss is 1.3–1.6× the exact one (§4.11) |
 | Graph-setting screens | 1 seed | 3 | Cost |
 | Eval | 500 test prompts per split (±~0.015) | 1000 | Eval time |
 
@@ -1002,6 +1097,11 @@ Settings that save memory or time without changing results:
 - Teacher targets cached and reused across runs.
 - Pinned memberships cached on disk.
 - `--graph-gc step`.
+- `--graph-replay-shared` (b391acf): each replay chunk from one forward with the backward batched over its
+  targets. Same rows; gradient equal to float32 rounding inside the model's RMSNorm. Pays from about 32 targets
+  a chunk, and uses less memory.
+- `gc.freeze()` before the training loop and `--grad-metrics-device cuda` (fa92f44): 0.15 s and 0.5 s less per
+  step on the 0.5B student.
 - No `--offload-teacher` on 32 GB cards.
 
 ---

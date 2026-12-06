@@ -1,0 +1,4 @@
+8,24, gc frozen, metrics on host: 20 steps 53.614s, 60 steps 132.193s -> 1.964 s/step
+8,24, gc frozen, metrics on GPU: 20 steps 44.2034s, 60 steps 102.855s -> 1.466 s/step
+4,12, gc frozen, metrics on GPU: 20 steps 33.5599s, 60 steps 71.7537s -> 0.955 s/step
+WALL_DONE

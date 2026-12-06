@@ -1,0 +1,4 @@
+8,24 + gc step, no grad metrics: 20 steps 46.4361s, 60 steps 109.187s -> 1.569 s/step
+8,24 + gc prompt + grad metrics: 20 steps 70.0707s, 60 steps 180.73s -> 2.766 s/step
+8,24 + gc prompt, no grad metrics: 20 steps 59.1852s, 60 steps 149.051s -> 2.247 s/step
+WALL_DONE

@@ -41,3 +41,20 @@
 2026-12-05T22:06:58Z START bash /content/kd.sh kd-fp32 1 2 600 --dtype float32
 2026-12-05T22:10:12Z END rc=0 bash /content/kd.sh kd-fp32 1 2 600 --dtype float32
 2026-12-05T22:10:12Z START bash /content/kg.sh grad-choice-fp32 1 2 600 --dtype float32
+2026-12-05T23:16:43Z END rc=0 bash /content/kg.sh grad-choice-fp32 1 2 600 --dtype float32
+2026-12-05T23:16:43Z START bash /content/kd.sh kd-fp32 2 2 600 --dtype float32
+2026-12-05T23:19:56Z END rc=0 bash /content/kd.sh kd-fp32 2 2 600 --dtype float32
+2026-12-05T23:19:56Z START bash /content/kd.sh kd-fp32 3 2 600 --dtype float32
+2026-12-05T23:23:09Z END rc=0 bash /content/kd.sh kd-fp32 3 2 600 --dtype float32
+2026-12-06T00:29:50Z START bash /content/kg.sh grad-rs824-fp32 1 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T00:46:29Z END rc=0 bash /content/kg.sh grad-rs824-fp32 1 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T00:46:29Z START bash /content/clean_done.sh
+2026-12-06T00:46:29Z END rc=0 bash /content/clean_done.sh
+2026-12-06T00:46:29Z START bash /content/kg.sh grad-rs824-fp32 2 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T01:06:44Z END rc=0 bash /content/kg.sh grad-rs824-fp32 2 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T01:06:44Z START bash /content/clean_done.sh
+2026-12-06T01:06:44Z END rc=0 bash /content/clean_done.sh
+2026-12-06T01:06:44Z START bash /content/kg.sh grad-rs824-fp32 3 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T01:26:58Z END rc=0 bash /content/kg.sh grad-rs824-fp32 3 2 600 --dtype float32 --graph-row-sample 8,24 --graph-replay-shared --grad-metrics-device cuda --save-every-n-steps 100
+2026-12-06T01:26:58Z START bash /content/clean_done.sh
+2026-12-06T01:26:58Z END rc=0 bash /content/clean_done.sh

@@ -1,0 +1,54 @@
+
+first pass of the exact graph (200 targets) by its chunk; replay on 16 rows (12 cuts)
+exact, 16 rows replayed, first-pass chunk 32 | total 0.315 | build 0.218 | backward 0.097 | peak 17.0 GB
+exact, 16 rows replayed, first-pass chunk 64 | total 0.328 | build 0.232 | backward 0.096 | peak 17.0 GB
+exact, 16 rows replayed, first-pass chunk 128 | total 0.354 | build 0.258 | backward 0.096 | peak 17.0 GB
+exact, 16 rows replayed, first-pass chunk 256 | total 0.408 | build 0.312 | backward 0.096 | peak 17.0 GB
+
+cost by members attributed (first pass) and rows replayed; first-pass chunk 128
+                          exact, 32 replayed | total 0.452 | build 0.268 | backward 0.184 | peak 18.8 GB
+                          exact, 16 replayed | total 0.363 | build 0.268 | backward 0.094 | peak 15.2 GB
+                           exact, 8 replayed | total 0.352 | build 0.268 | backward 0.084 | peak 10.7 GB
+                   sample 25,50, 16 replayed | total 0.221 | build 0.129 | backward 0.092 | peak 15.2 GB
+                   sample 16,48, 16 replayed | total 0.203 | build 0.112 | backward 0.092 | peak 15.2 GB
+                   sample 16,48, 32 replayed | total 0.293 | build 0.112 | backward 0.180 | peak 17.0 GB
+                   sample 12,36, 16 replayed | total 0.176 | build 0.083 | backward 0.093 | peak 15.2 GB
+                sample 8,24, all 32 replayed | total 0.257 | build 0.076 | backward 0.181 | peak 17.0 GB
+                    sample 8,24, 16 replayed | total 0.168 | build 0.076 | backward 0.092 | peak 15.2 GB
+                sample 4,12, all 16 replayed | total 0.155 | build 0.063 | backward 0.092 | peak 15.2 GB
+sample 8,24, all 32 replayed, replay chunk 20 | total 0.261 | build 0.066 | backward 0.195 | peak 17.7 GB
+sample 8,24, all 32 replayed, replay chunk 24 | total 0.269 | build 0.075 | backward 0.194 | peak 20.3 GB
+
+where one replay chunk's time goes (ms; bf16 autocast, mean of the cuts)
+   4 targets: setup 13 | copies: forward 11 | copies: backward keeping its graph 14 | copies: edges from gradients 2 | copies: double backward to the weights 52 | shared: forward + batched backward + edges 32 | shared: double backward to the weights 59 | context: backward through the source vectors alone 16
+   8 targets: setup 13 | copies: forward 10 | copies: backward keeping its graph 14 | copies: edges from gradients 2 | copies: double backward to the weights 52 | shared: forward + batched backward + edges 32 | shared: double backward to the weights 63 | context: backward through the source vectors alone 16
+  16 targets: setup 13 | copies: forward 11 | copies: backward keeping its graph 15 | copies: edges from gradients 2 | copies: double backward to the weights 61 | shared: forward + batched backward + edges 36 | shared: double backward to the weights 72 | context: backward through the source vectors alone 16
+
+parameter gradient against the exact graph's, float32, weights of s100 (4 cuts, 5 draws); exact loss 0.0226
+                             graph | cos, one draw cos, mean of draws |g| / |g exact|    loss
+                exact, 32 replayed |         0.754              0.955            1.20  0.0226
+                exact, 16 replayed |         0.652              0.861            1.52  0.0226
+                 exact, 8 replayed |         0.564              0.764            2.13  0.0226
+         sample 25,50, 16 replayed |         0.583              0.789            1.53  0.0232
+         sample 16,48, 16 replayed |         0.615              0.805            1.78  0.0232
+         sample 16,48, 32 replayed |         0.680              0.880            1.29  0.0238
+      sample 8,24, all 32 replayed |         0.698              0.856            1.29  0.0249
+      sample 4,12, all 16 replayed |         0.568              0.851            1.62  0.0316
+  exact rows, spread 8,24 replayed |         0.796              0.949            1.36  0.0226
+  exact rows, spread 4,12 replayed |         0.651              0.878            1.61  0.0226
+   exact rows, spread 2,6 replayed |         0.473              0.766            1.57  0.0226
+
+parameter gradient against the exact graph's, float32, weights of s600 (4 cuts, 5 draws); exact loss 0.0110
+                             graph | cos, one draw cos, mean of draws |g| / |g exact|    loss
+                exact, 32 replayed |         0.545              0.949            1.65  0.0110
+                exact, 16 replayed |         0.363              0.595            2.30  0.0110
+                 exact, 8 replayed |         0.266              0.662            3.39  0.0110
+         sample 25,50, 16 replayed |         0.419              0.734            2.31  0.0122
+         sample 16,48, 16 replayed |         0.465              0.791            1.95  0.0124
+         sample 16,48, 32 replayed |         0.565              0.833            2.12  0.0126
+      sample 8,24, all 32 replayed |         0.471              0.704            2.32  0.0163
+      sample 4,12, all 16 replayed |         0.160              0.250            4.31  0.0220
+  exact rows, spread 8,24 replayed |         0.653              0.939            1.44  0.0110
+  exact rows, spread 4,12 replayed |         0.370              0.669            1.34  0.0110
+   exact rows, spread 2,6 replayed |         0.441              0.691            2.20  0.0110
+COST2_DONE

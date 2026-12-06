@@ -1,0 +1,6 @@
+KD only (lambda 0): 20 steps 51.6261s, 60 steps 127.923s -> 1.907 s/step
+8,24 + gc step + grad metrics (kg.sh): 20 steps 56.9419s, 60 steps 139.966s -> 2.076 s/step
+8,24 + gc step: 20 steps 0.879919s, 60 steps 0.880001s -> 0.000 s/step
+8,24 + gc prompt + grad metrics: 20 steps 0.92013s, 60 steps 0.909781s -> -0.000 s/step
+4,12 + gc step + grad metrics: 20 steps 46.5019s, 60 steps 109.341s -> 1.571 s/step
+WALL_DONE

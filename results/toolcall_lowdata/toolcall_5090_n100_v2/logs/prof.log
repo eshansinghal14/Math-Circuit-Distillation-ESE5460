@@ -1,0 +1,103 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/6bdfc81dd7f5f4f6-mecbe62844a.pt (76 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/6bdfc81dd7f5f4f6.pt (284 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=40 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph rows: last (only those rows attributed) | 8,24 sampled members (position, output node) per row | replay from one forward per chunk | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0406 | |g_KL|=381.3239 | |g_graph|=6.6262 | ratio=0.0174 | cos=+0.1738 | signflip=0.004 | clip=382.531 | dtheta=1.194e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.7G resident 10.3G
+  step 2 | KL=12.4096 | Graph=0.0449 | |g_KL|=364.5437 | |g_graph|=15.1057 | ratio=0.0414 | cos=-0.0063 | signflip=0.004 | clip=364.761 | dtheta=2.141e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.6G resident 10.3G
+  step 3 | KL=12.4683 | Graph=0.0444 | |g_KL|=338.3026 | |g_graph|=19.3256 | ratio=0.0571 | cos=+0.0342 | signflip=0.006 | clip=339.514 | dtheta=3.073e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.7G resident 10.3G
+  step 4 | KL=12.2190 | Graph=0.0432 | |g_KL|=412.4001 | |g_graph|=11.8063 | ratio=0.0286 | cos=+0.0254 | signflip=0.003 | clip=412.869 | dtheta=3.745e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 25.0G resident 10.3G
+  step 5 | KL=8.6445 | Graph=0.0314 | |g_KL|=353.9695 | |g_graph|=16.5878 | ratio=0.0469 | cos=+0.0968 | signflip=0.003 | clip=355.958 | dtheta=4.567e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.1G resident 10.3G
+  step 6 | KL=7.3488 | Graph=0.0492 | |g_KL|=329.5922 | |g_graph|=11.8232 | ratio=0.0359 | cos=-0.0079 | signflip=0.005 | clip=329.711 | dtheta=5.352e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.0G resident 10.3G
+  step 7 | KL=3.8475 | Graph=0.0332 | |g_KL|=176.1728 | |g_graph|=16.6395 | ratio=0.0944 | cos=-0.2299 | signflip=0.012 | clip=173.106 | dtheta=5.659e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.8G resident 10.3G
+  step 8 | KL=2.2043 | Graph=0.0318 | |g_KL|=180.9269 | |g_graph|=11.2312 | ratio=0.0621 | cos=-0.1024 | signflip=0.006 | clip=180.123 | dtheta=5.905e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.7G resident 10.3G
+  step 9 | KL=2.7505 | Graph=0.0283 | |g_KL|=217.0813 | |g_graph|=6.4080 | ratio=0.0295 | cos=+0.0933 | signflip=0.005 | clip=217.773 | dtheta=5.877e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 24.6G resident 10.3G
+  step 10 | KL=2.2020 | Graph=0.0345 | |g_KL|=101.1445 | |g_graph|=9.4943 | ratio=0.0939 | cos=-0.1370 | signflip=0.009 | clip=100.285 | dtheta=6.021e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.8G resident 10.3G
+  step 11 | KL=1.2805 | Graph=0.0310 | |g_KL|=61.1752 | |g_graph|=18.8953 | ratio=0.3089 | cos=-0.1001 | signflip=0.017 | clip=62.194 | dtheta=5.663e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.2G resident 10.3G
+  step 12 | KL=1.7454 | Graph=0.0424 | |g_KL|=136.4385 | |g_graph|=6.2125 | ratio=0.0455 | cos=+0.0064 | signflip=0.006 | clip=136.620 | dtheta=5.271e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.5G resident 10.3G
+  step 13 | KL=1.0145 | Graph=0.0361 | |g_KL|=94.2909 | |g_graph|=5.4608 | ratio=0.0579 | cos=+0.0323 | signflip=0.016 | clip=94.625 | dtheta=4.761e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.3G resident 10.3G
+  step 14 | KL=0.8147 | Graph=0.0283 | |g_KL|=31.9600 | |g_graph|=6.4819 | ratio=0.2028 | cos=+0.0059 | signflip=0.033 | clip=32.648 | dtheta=4.427e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.7G resident 10.3G
+  step 15 | KL=0.9816 | Graph=0.0362 | |g_KL|=34.1042 | |g_graph|=6.4010 | ratio=0.1877 | cos=-0.0456 | signflip=0.024 | clip=34.412 | dtheta=4.128e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 21.5G resident 10.3G
+  step 16 | KL=0.9811 | Graph=0.0318 | |g_KL|=95.4283 | |g_graph|=7.5565 | ratio=0.0792 | cos=-0.0326 | signflip=0.010 | clip=95.481 | dtheta=3.880e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.8G resident 10.3G
+  step 17 | KL=0.7144 | Graph=0.0358 | |g_KL|=33.5576 | |g_graph|=10.8714 | ratio=0.3240 | cos=+0.1897 | signflip=0.030 | clip=37.185 | dtheta=3.521e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 21.2G resident 10.3G
+  step 18 | KL=0.6738 | Graph=0.0354 | |g_KL|=20.6998 | |g_graph|=6.1874 | ratio=0.2989 | cos=+0.2442 | signflip=0.059 | clip=23.007 | dtheta=3.216e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 21.6G resident 10.3G
+  step 19 | KL=0.5897 | Graph=0.0302 | |g_KL|=10.6909 | |g_graph|=6.3887 | ratio=0.5976 | cos=+0.1787 | signflip=0.071 | clip=13.399 | dtheta=3.005e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 25.1G resident 10.3G
+  step 20 | KL=0.6522 | Graph=0.0327 | |g_KL|=63.8608 | |g_graph|=6.4990 | ratio=0.1018 | cos=+0.0144 | signflip=0.013 | clip=64.283 | dtheta=2.862e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.4G resident 10.3G
+  step 21 | KL=0.5762 | Graph=0.0404 | |g_KL|=16.4608 | |g_graph|=8.8897 | ratio=0.5400 | cos=-0.2200 | signflip=0.070 | clip=16.899 | dtheta=2.624e-03 | graph 2s (teacher 0s, student 2s, cache hits 4/4) | mem peak 24.0G resident 10.3G
+  step 22 | KL=0.5115 | Graph=0.0337 | |g_KL|=12.7530 | |g_graph|=8.5842 | ratio=0.6731 | cos=+0.1775 | signflip=0.058 | clip=16.589 | dtheta=2.367e-03 | graph 2s (teacher 0s, student 2s, cache hits 4/4) | mem peak 25.1G resident 10.3G
+  step 23 | KL=0.4884 | Graph=0.0264 | |g_KL|=14.0642 | |g_graph|=4.8710 | ratio=0.3463 | cos=-0.2681 | signflip=0.093 | clip=13.594 | dtheta=2.096e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.9G resident 10.3G
+  step 24 | KL=0.4641 | Graph=0.0377 | |g_KL|=10.1572 | |g_graph|=5.5149 | ratio=0.5430 | cos=-0.1738 | signflip=0.131 | clip=10.682 | dtheta=1.940e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.1G resident 10.3G
+  step 25 | KL=0.4721 | Graph=0.0258 | |g_KL|=11.5708 | |g_graph|=3.7461 | ratio=0.3238 | cos=-0.2058 | signflip=0.125 | clip=11.405 | dtheta=1.752e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.6G resident 10.3G
+  step 26 | KL=0.4778 | Graph=0.0291 | |g_KL|=12.9721 | |g_graph|=4.7402 | ratio=0.3654 | cos=+0.1643 | signflip=0.057 | clip=14.524 | dtheta=1.576e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.2G resident 10.3G
+  step 27 | KL=0.4252 | Graph=0.0252 | |g_KL|=5.4915 | |g_graph|=7.1009 | ratio=1.2931 | cos=+0.2397 | signflip=0.127 | clip=9.963 | dtheta=1.399e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 18.7G resident 10.3G
+  step 28 | KL=0.3751 | Graph=0.0360 | |g_KL|=15.4517 | |g_graph|=5.8556 | ratio=0.3790 | cos=-0.0506 | signflip=0.051 | clip=16.245 | dtheta=1.320e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.0G resident 10.3G
+  step 29 | KL=0.4096 | Graph=0.0207 | |g_KL|=8.8176 | |g_graph|=2.5094 | ratio=0.2846 | cos=-0.2802 | signflip=0.082 | clip=8.465 | dtheta=1.184e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.1G resident 10.3G
+  step 30 | KL=0.4623 | Graph=0.0308 | |g_KL|=7.3484 | |g_graph|=2.6364 | ratio=0.3588 | cos=-0.0556 | signflip=0.119 | clip=7.668 | dtheta=1.036e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.4G resident 10.3G
+  step 31 | KL=0.3926 | Graph=0.0367 | |g_KL|=5.3686 | |g_graph|=4.7583 | ratio=0.8863 | cos=+0.1492 | signflip=0.130 | clip=7.687 | dtheta=9.272e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.7G resident 10.3G
+  step 32 | KL=0.3867 | Graph=0.0246 | |g_KL|=16.0380 | |g_graph|=4.5295 | ratio=0.2824 | cos=-0.1137 | signflip=0.066 | clip=16.162 | dtheta=7.561e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 20.4G resident 10.3G
+  step 33 | KL=0.3613 | Graph=0.0368 | |g_KL|=4.9479 | |g_graph|=6.8160 | ratio=1.3775 | cos=-0.2221 | signflip=0.196 | clip=7.481 | dtheta=6.606e-04 | graph 2s (teacher 0s, student 2s, cache hits 4/4) | mem peak 25.9G resident 10.3G
+  step 34 | KL=0.3957 | Graph=0.0275 | |g_KL|=4.2347 | |g_graph|=4.8552 | ratio=1.1465 | cos=+0.1122 | signflip=0.160 | clip=6.791 | dtheta=5.828e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.1G resident 10.3G
+  step 35 | KL=0.4348 | Graph=0.0252 | |g_KL|=6.5383 | |g_graph|=6.6335 | ratio=1.0146 | cos=+0.1245 | signflip=0.124 | clip=9.877 | dtheta=4.869e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.2G resident 10.3G
+  step 36 | KL=0.4734 | Graph=0.0241 | |g_KL|=8.9459 | |g_graph|=6.8534 | ratio=0.7661 | cos=-0.0536 | signflip=0.075 | clip=10.974 | dtheta=4.340e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 18.9G resident 10.3G
+  step 37 | KL=0.4057 | Graph=0.0284 | |g_KL|=5.2486 | |g_graph|=4.3767 | ratio=0.8339 | cos=-0.1626 | signflip=0.136 | clip=6.264 | dtheta=3.949e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 19.1G resident 10.3G
+  step 38 | KL=0.3849 | Graph=0.0266 | |g_KL|=7.6211 | |g_graph|=4.4197 | ratio=0.5799 | cos=-0.1128 | signflip=0.133 | clip=8.368 | dtheta=3.541e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.7G resident 10.3G
+  step 39 | KL=0.3673 | Graph=0.0258 | |g_KL|=2.5504 | |g_graph|=3.1317 | ratio=1.2279 | cos=+0.1353 | signflip=0.169 | clip=4.298 | dtheta=3.460e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.4G resident 10.3G
+  step 40 | KL=0.3243 | Graph=0.0343 | |g_KL|=6.5678 | |g_graph|=3.6824 | ratio=0.5607 | cos=+0.0521 | signflip=0.096 | clip=7.695 | dtheta=3.412e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 24.6G resident 10.3G
+  [eval] step 40/40 | Acc=0.6520 | toolcall_ctx2_unseen=0.4920
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-prof-st40-s1
+         24320162 function calls (22154002 primitive calls) in 104.653 seconds
+   Ordered by: cumulative time
+        1    0.000    0.000  104.667  104.667 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:1(<module>)
+        1    0.016    0.016  103.670  103.670 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:1416(main)
+        1    0.002    0.002  103.645  103.645 /content/Math-Circuit-Distillation-ESE5460/src/training/utils.py:1111(run_seeds)
+        1    0.001    0.001   98.842   98.842 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:1000(train)
+        1    0.958    0.958   89.026   89.026 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:660(train_epoch)
+       40    0.018    0.000   57.583    1.440 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/training.py:755(backward_batch_graph_loss)
+      416    0.004    0.000   44.915    0.108 /opt/conda/lib/python3.11/site-packages/torch/autograd/graph.py:1059(_engine_run_backward)
+      416   44.908    0.108   44.908    0.108 {method 'run_backward' of 'torch._C._EngineBase' objects}
+      200    0.001    0.000   39.243    0.196 /opt/conda/lib/python3.11/site-packages/torch/_tensor.py:566(backward)
+      200    0.002    0.000   39.242    0.196 /opt/conda/lib/python3.11/site-packages/torch/autograd/__init__.py:255(backward)
+      160    0.044    0.000   15.316    0.096 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/training.py:585(compute_prompt_graph_loss)
+       40    0.014    0.000   12.248    0.306 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:773(<dictcomp>)
+      160    0.011    0.000   12.224    0.076 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/create_graph.py:88(create_graph)
+        6    0.000    0.000    8.742    1.457 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:588(_eval_on)
+        6    0.007    0.001    8.738    1.456 /content/Math-Circuit-Distillation-ESE5460/src/utils.py:281(eval_model)
+       12    0.001    0.000    8.386    0.699 /opt/conda/lib/python3.11/site-packages/transformers/generation/utils.py:2574(generate)
+      160    0.065    0.000    8.314    0.052 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py:400(attribute_edges)
+       12    0.028    0.002    8.210    0.684 /opt/conda/lib/python3.11/site-packages/transformers/generation/utils.py:3115(_sample)
+      160    0.042    0.000    8.039    0.050 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py:202(compute_rows_shared)
+        1    0.000    0.000    6.929    6.929 /content/Math-Circuit-Distillation-ESE5460/src/training/utils.py:1189(run_baselines)
+       41    6.020    0.147    6.020    0.147 {built-in method gc.collect}
+      304    4.565    0.015    4.591    0.015 /opt/conda/lib/python3.11/site-packages/transformers/generation/utils.py:393(__call__)
+        1    0.000    0.000    4.576    4.576 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:1422(build)
+        1    0.000    0.000    4.574    4.574 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:308(__init__)
+        2    0.000    0.000    4.060    2.030 /content/Math-Circuit-Distillation-ESE5460/src/utils.py:189(load_model)
+        2    0.000    0.000    3.132    1.566 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:599(_eval)
+      160    0.001    0.000    2.985    0.019 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/training.py:564(_pinned_membership)
+       56    0.016    0.000    2.983    0.053 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/create_graph.py:51(choose_membership)
+        1    0.000    0.000    2.924    2.924 /content/Math-Circuit-Distillation-ESE5460/src/training/utils.py:64(load_student)
+       56    0.041    0.001    2.807    0.050 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py:88(score_neurons)
+        2    0.000    0.000    2.459    1.229 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:606(_eval_all_extra)
+        2    0.000    0.000    2.459    1.229 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:607(<dictcomp>)
+      160    0.285    0.002    2.431    0.015 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py:177(setup_attribution)
+       40    0.006    0.000    2.162    0.054 /content/Math-Circuit-Distillation-ESE5460/src/training/utils.py:539(kl_loss)
+      160    0.010    0.000    1.963    0.012 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/context.py:74(_expanded_forward)
+        1    0.000    0.000    1.625    1.625 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:602(_eval_teacher)
+        1    0.000    0.000    1.527    1.527 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:609(_eval_teacher_all_extra)
+        1    0.000    0.000    1.527    1.527 /content/Math-Circuit-Distillation-ESE5460/src/training/graph_kd.py:611(<dictcomp>)
+     1344    1.421    0.001    1.460    0.001 /content/Math-Circuit-Distillation-ESE5460/src/graph_loss/attribution/attribute.py:62(_output_scores)
+PROF_DONE

@@ -1,0 +1,55 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/6bdfc81dd7f5f4f6-mecbe62844a.pt (76 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/6bdfc81dd7f5f4f6.pt (284 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=20 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph rows: last (only those rows attributed) | 4,12 sampled members (position, output node) per row | tool-name tokens graphed: choice
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0483 | |g_KL|=381.3239 | |g_graph|=7.5563 | ratio=0.0198 | cos=+0.1511 | signflip=0.005 | clip=382.538 | dtheta=1.194e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 25.0G resident 10.3G
+  step 2 | KL=12.4168 | Graph=0.0490 | |g_KL|=364.2356 | |g_graph|=40.6906 | ratio=0.1117 | cos=-0.0793 | signflip=0.005 | clip=363.280 | dtheta=2.141e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 27.0G resident 10.3G
+  step 3 | KL=12.4772 | Graph=0.0439 | |g_KL|=334.8602 | |g_graph|=12.5244 | ratio=0.0374 | cos=+0.0568 | signflip=0.006 | clip=335.805 | dtheta=3.073e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 27.2G resident 10.3G
+[W1205 23:56:13.655201456 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21626880, total: 33766572032).
+[W1205 23:56:13.672972021 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13238272, total: 33766572032).
+[W1205 23:56:13.673843080 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15335424, total: 33766572032).
+[W1205 23:56:14.233442817 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21626880, total: 33766572032).
+[W1205 23:56:14.249263887 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21626880, total: 33766572032).
+[W1205 23:56:14.250206660 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 2752512, total: 33766572032).
+[W1205 23:56:14.250237137 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 2752512, total: 33766572032).
+  step 4 | KL=12.2040 | Graph=0.0535 | |g_KL|=411.7116 | |g_graph|=21.6290 | ratio=0.0525 | cos=-0.0246 | signflip=0.004 | clip=411.748 | dtheta=3.745e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 30.4G resident 10.3G
+  step 5 | KL=8.6501 | Graph=0.0362 | |g_KL|=356.3305 | |g_graph|=15.1660 | ratio=0.0426 | cos=+0.0936 | signflip=0.004 | clip=358.068 | dtheta=4.566e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 21.1G resident 10.3G
+  step 6 | KL=7.3569 | Graph=0.0479 | |g_KL|=330.0981 | |g_graph|=15.5326 | ratio=0.0471 | cos=+0.0334 | signflip=0.006 | clip=330.981 | dtheta=5.349e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.4G resident 10.3G
+  step 7 | KL=3.8391 | Graph=0.0406 | |g_KL|=176.9039 | |g_graph|=13.6962 | ratio=0.0774 | cos=-0.0813 | signflip=0.009 | clip=176.319 | dtheta=5.658e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.0G resident 10.3G
+  step 8 | KL=2.2012 | Graph=0.0397 | |g_KL|=174.4896 | |g_graph|=10.1450 | ratio=0.0581 | cos=-0.0852 | signflip=0.007 | clip=173.920 | dtheta=5.908e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 21.9G resident 10.3G
+[W1205 23:56:22.007611307 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13238272, total: 33766572032).
+[W1205 23:56:22.025135211 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 6946816, total: 33766572032).
+[W1205 23:56:22.026086770 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 9043968, total: 33766572032).
+  step 9 | KL=2.7447 | Graph=0.0361 | |g_KL|=219.4380 | |g_graph|=9.6278 | ratio=0.0439 | cos=+0.1271 | signflip=0.007 | clip=220.868 | dtheta=5.880e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 30.3G resident 10.3G
+  step 10 | KL=2.2036 | Graph=0.0385 | |g_KL|=102.3649 | |g_graph|=14.6492 | ratio=0.1431 | cos=-0.1246 | signflip=0.013 | clip=101.584 | dtheta=6.022e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.7G resident 10.3G
+  step 11 | KL=1.2716 | Graph=0.0334 | |g_KL|=60.8440 | |g_graph|=15.0620 | ratio=0.2476 | cos=-0.0264 | signflip=0.019 | clip=62.293 | dtheta=5.555e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 21.2G resident 10.3G
+  step 12 | KL=1.7542 | Graph=0.0432 | |g_KL|=130.8597 | |g_graph|=12.6154 | ratio=0.0964 | cos=-0.1006 | signflip=0.008 | clip=130.197 | dtheta=4.868e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.2G resident 10.3G
+  step 13 | KL=1.0084 | Graph=0.0380 | |g_KL|=90.8543 | |g_graph|=6.4541 | ratio=0.0710 | cos=+0.0736 | signflip=0.019 | clip=91.556 | dtheta=3.972e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 22.8G resident 10.3G
+  step 14 | KL=0.8193 | Graph=0.0353 | |g_KL|=38.1908 | |g_graph|=19.8850 | ratio=0.5207 | cos=+0.0899 | signflip=0.039 | clip=44.614 | dtheta=3.159e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 26.9G resident 10.3G
+  step 15 | KL=0.9716 | Graph=0.0397 | |g_KL|=33.3741 | |g_graph|=11.8767 | ratio=0.3559 | cos=+0.0105 | signflip=0.030 | clip=35.542 | dtheta=2.414e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 25.0G resident 10.3G
+  step 16 | KL=0.9755 | Graph=0.0395 | |g_KL|=91.9063 | |g_graph|=16.3522 | ratio=0.1779 | cos=-0.0383 | signflip=0.014 | clip=92.731 | dtheta=1.744e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 23.7G resident 10.3G
+  step 17 | KL=0.7136 | Graph=0.0413 | |g_KL|=19.6211 | |g_graph|=8.0229 | ratio=0.4089 | cos=+0.0260 | signflip=0.059 | clip=21.390 | dtheta=1.202e-03 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 24.5G resident 10.3G
+  step 18 | KL=0.7025 | Graph=0.0384 | |g_KL|=12.5698 | |g_graph|=7.4907 | ratio=0.5959 | cos=+0.0679 | signflip=0.080 | clip=15.063 | dtheta=7.713e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 25.3G resident 10.3G
+[W1205 23:56:38.835942830 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 15335424, total: 33766572032).
+[W1205 23:56:38.854217478 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21626880, total: 33766572032).
+[W1205 23:56:38.855441617 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 2752512, total: 33766572032).
+[W1205 23:56:38.855471212 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 2752512, total: 33766572032).
+  step 19 | KL=0.6564 | Graph=0.0326 | |g_KL|=13.2363 | |g_graph|=5.7990 | ratio=0.4381 | cos=+0.0142 | signflip=0.076 | clip=14.526 | dtheta=5.074e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 30.2G resident 10.3G
+  step 20 | KL=0.7950 | Graph=0.0339 | |g_KL|=66.7175 | |g_graph|=7.4499 | ratio=0.1117 | cos=-0.0040 | signflip=0.013 | clip=67.103 | dtheta=4.109e-04 | graph 1s (teacher 0s, student 1s, cache hits 4/4) | mem peak 28.5G resident 10.3G
+  [eval] step 20/20 | Acc=0.6020 | toolcall_ctx2_unseen=0.4340
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-rs-412-st20-s1
