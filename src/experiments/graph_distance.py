@@ -142,6 +142,16 @@ def main() -> None:
         graph_rows=rows, restrict_target_rows=rows == "last", row_targets=args.graph_row_targets,
         output_positions=args.output_node_positions)
 
+    # Nothing is trained here, so every graph is built detached: without this the student's rows keep
+    # their autograd graph, which does not fit in memory for --graph-rows all.
+    plain_build = GT.create_graph
+
+    def detached_build(adapter, prompt, **kw):
+        kw.update(build_create_graph=False, detach_result=True)
+        return plain_build(adapter, prompt, **kw)
+
+    GT.create_graph = detached_build
+
     # --dump-graphs: the (layer, position, neuron) of the two scored nodes' members, of every graph built
     made: list = []
     if args.dump_graphs:
