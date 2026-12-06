@@ -1,0 +1,465 @@
+2026-12-05T22:30:13Z start
+2026-12-05T22:33:42Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T22:34:18Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T22:34:55Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T22:36:52Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T22:36:52Z young   toolcall_ctx2-grad-choice-fp32-st600-s1 (running for 26 min): no resumable copy yet
+2026-12-05T22:37:30Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026/12/05 22:38:47 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to write chunk: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:38:47 ERROR : Cancelling sync due to fatal error: multi-thread copy: failed to write chunk: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:38:47 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:38:49 ERROR : config.json: Failed to copy: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:38:49 ERROR : Cancelling sync due to fatal error: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:38:49 ERROR : tokenizer_config.json: Failed to copy: context canceled
+2026/12/05 22:38:49 ERROR : tokenizer.json: Failed to copy: Post "https://pod-050-1035-01.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501035_t0024": context canceled
+2026/12/05 22:38:49 ERROR : generation_config.json: Failed to copy: context canceled
+2026/12/05 22:38:49 ERROR : chat_template.jinja: Failed to copy: Post "https://pod-050-1041-12.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501041_t0019": context canceled
+2026/12/05 22:38:49 ERROR : model.safetensors: Failed to cancel large file upload: Post "https://api005.backblazeb2.com/b2api/v1/b2_cancel_large_file": context canceled
+2026/12/05 22:38:49 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to write chunk: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_part_url": context canceled
+2026/12/05 22:38:49 ERROR : Fatal error received - not attempting retries
+2026-12-05T22:38:50Z done   Total size: 11.222 GiB (12049070900 Byte)
+2026-12-05T22:42:48Z start
+2026/12/05 22:42:51 ERROR : b2sync.log: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:42:51 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:42:51 ERROR : _content_kg.sh_grad-choice-fp32_s1.log: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:42:51 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:42:51 ERROR : b2_skip.txt: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:42:51 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:42:51 ERROR : kg.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f105093db290fc619_d20261205_m223302_c005_v0501041_t0019_u01796509982736": context canceled
+2026/12/05 22:42:51 ERROR : hold.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f10941640cde902df_d20261205_m223302_c005_v0501052_t0029_u01796509982789": context canceled
+2026/12/05 22:42:51 ERROR : clean.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f117c19da33689a03_d20261205_m223302_c005_v0501032_t0045_u01796509982566": context canceled
+2026/12/05 22:42:51 ERROR : b2loop.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1036b4ae13493a6d_d20261205_m223302_c005_v0501052_t0033_u01796509982685": context canceled
+2026/12/05 22:42:51 ERROR : kd.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1095eff28c0e8463_d20261205_m223302_c005_v0501053_t0022_u01796509982729": context canceled
+2026/12/05 22:42:51 ERROR : common.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1095eff28c0e8371_d20261205_m223301_c005_v0501053_t0019_u01796509981307": context canceled
+2026/12/05 22:42:51 ERROR : qrun.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1133a1d309041391_d20261205_m223302_c005_v0501044_t0002_u01796509982804": context canceled
+2026/12/05 22:42:51 ERROR : queue.txt: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1133a1d309041399_d20261205_m223302_c005_v0501044_t0030_u01796509982938": context canceled
+2026/12/05 22:42:51 ERROR : b2sync.sh: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:42:51 ERROR : b2_budget_gb: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:42:51 ERROR : B2 bucket grad-storage path machine: not deleting files as there were IO errors
+2026/12/05 22:42:51 ERROR : B2 bucket grad-storage path machine: not deleting directories as there were IO errors
+2026/12/05 22:42:51 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:42:52 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-fp32-st600-s1/toolcall_ctx2-grad-choice-fp32-st600-s1.json: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:42:52 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:42:52 ERROR : Fatal error received - not attempting retries
+2026-12-05T22:43:01Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T22:43:06Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T22:43:06Z young   toolcall_ctx2-grad-choice-fp32-st600-s1 (running for 32 min): no resumable copy yet
+2026-12-05T22:43:07Z done   Total size: 6.578 GiB (7062632221 Byte)
+2026-12-05T22:45:14Z start
+2026/12/05 22:45:17 ERROR : snap.log: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:17 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:17 ERROR : _content_kg.sh_grad-choice-fp32_s1.log: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:17 ERROR : b2sync.log: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:17 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:45:17 ERROR : b2_budget_gb: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:17 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:17 ERROR : b2_skip.txt: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f105093db290fc5ff_d20261205_m223302_c005_v0501041_t0037_u01796509982309": context canceled
+2026/12/05 22:45:17 ERROR : b2loop.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1036b4ae13493a6d_d20261205_m223302_c005_v0501052_t0033_u01796509982685": context canceled
+2026/12/05 22:45:17 ERROR : kd.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1095eff28c0e8463_d20261205_m223302_c005_v0501053_t0022_u01796509982729": context canceled
+2026/12/05 22:45:17 ERROR : qrun.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1133a1d309041391_d20261205_m223302_c005_v0501044_t0002_u01796509982804": context canceled
+2026/12/05 22:45:17 ERROR : hold.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f10941640cde902df_d20261205_m223302_c005_v0501052_t0029_u01796509982789": context canceled
+2026/12/05 22:45:17 ERROR : clean.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f117c19da33689a03_d20261205_m223302_c005_v0501032_t0045_u01796509982566": context canceled
+2026/12/05 22:45:17 ERROR : common.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1095eff28c0e8371_d20261205_m223301_c005_v0501053_t0019_u01796509981307": context canceled
+2026/12/05 22:45:17 ERROR : kg.sh: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f105093db290fc619_d20261205_m223302_c005_v0501041_t0019_u01796509982736": context canceled
+2026/12/05 22:45:17 ERROR : queue.txt: Failed to set modification time: failed to HEAD for download: Head "https://f005.backblazeb2.com/b2api/v1/b2_download_file_by_id?fileId=4_zd0fac7a647d74587a62a0615_f1133a1d309041399_d20261205_m223302_c005_v0501044_t0030_u01796509982938": context canceled
+2026/12/05 22:45:17 ERROR : b2sync.sh: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:17 ERROR : B2 bucket grad-storage path machine: not deleting files as there were IO errors
+2026/12/05 22:45:17 ERROR : B2 bucket grad-storage path machine: not deleting directories as there were IO errors
+2026/12/05 22:45:17 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:45:18 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-fp32-st600-s1/toolcall_ctx2-grad-choice-fp32-st600-s1.json: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:18 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:18 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:45:25 ERROR : config.json: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:25 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:25 ERROR : chat_template.jinja: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:25 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to open chunk writer: Post "https://api005.backblazeb2.com/b2api/v1/b2_start_large_file": context canceled
+2026/12/05 22:45:25 ERROR : tokenizer.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:25 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:45:28 ERROR : chat_template.jinja: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:28 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:28 ERROR : generation_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:28 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to open chunk writer: Post "https://api005.backblazeb2.com/b2api/v1/b2_start_large_file": context canceled
+2026/12/05 22:45:28 ERROR : config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:28 ERROR : tokenizer_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:28 ERROR : tokenizer.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:28 ERROR : Fatal error received - not attempting retries
+2026-12-05T22:45:30Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026/12/05 22:45:34 ERROR : config.json: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:34 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:34 ERROR : tokenizer_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:34 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to open chunk writer: Post "https://api005.backblazeb2.com/b2api/v1/b2_start_large_file": context canceled
+2026/12/05 22:45:34 ERROR : chat_template.jinja: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:34 ERROR : generation_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:34 ERROR : tokenizer.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:34 ERROR : Fatal error received - not attempting retries
+2026/12/05 22:45:36 ERROR : chat_template.jinja: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:36 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:36 ERROR : config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:36 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to open chunk writer: Post "https://api005.backblazeb2.com/b2api/v1/b2_start_large_file": context canceled
+2026/12/05 22:45:36 ERROR : generation_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:37 ERROR : tokenizer_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:37 ERROR : tokenizer.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:37 ERROR : Fatal error received - not attempting retries
+2026-12-05T22:45:39Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T22:45:39Z young   toolcall_ctx2-grad-choice-fp32-st600-s1 (running for 35 min): no resumable copy yet
+2026/12/05 22:45:41 ERROR : generation_config.json: Failed to copy: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:41 ERROR : Cancelling sync due to fatal error: failed to get upload URL: Cannot upload files, storage cap exceeded. See the Caps & Alerts page to increase your cap. (403 storage_cap_exceeded)
+2026/12/05 22:45:41 ERROR : config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:41 ERROR : model.safetensors: Failed to copy: multi-thread copy: failed to open chunk writer: Post "https://api005.backblazeb2.com/b2api/v1/b2_start_large_file": context canceled
+2026/12/05 22:45:41 ERROR : chat_template.jinja: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:41 ERROR : tokenizer_config.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:41 ERROR : tokenizer.json: Failed to copy: failed to get upload URL: Post "https://api005.backblazeb2.com/b2api/v1/b2_get_upload_url": context canceled
+2026/12/05 22:45:41 ERROR : B2 bucket grad-storage path FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-allcuts-r16-st600-s1/checkpoint: not deleting files as there were IO errors
+2026/12/05 22:45:41 ERROR : B2 bucket grad-storage path FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-allcuts-r16-st600-s1/checkpoint: not deleting directories as there were IO errors
+2026/12/05 22:45:41 ERROR : Fatal error received - not attempting retries
+2026-12-05T22:45:41Z done   Total size: 6.578 GiB (7062632221 Byte)
+2026-12-05T22:55:25Z start
+2026-12-05T22:55:55Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T22:56:05Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T22:56:07Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T22:56:39Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T22:57:42Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T22:57:44Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:00:13Z another sync is running
+2026/12/05 23:07:51 ERROR : training_state.pt: corrupted on transfer: sizes differ src(Local file system at /content/b2stage/toolcall_ctx2-grad-choice-fp32-st600-s1) 3952634415 vs dst(B2 bucket grad-storage path FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-fp32-st600-s1/checkpoint) 3952625647
+2026/12/05 23:07:51 ERROR : B2 bucket grad-storage path FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-fp32-st600-s1/checkpoint: not deleting files as there were IO errors
+2026/12/05 23:07:51 ERROR : B2 bucket grad-storage path FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-fp32-st600-s1/checkpoint: not deleting directories as there were IO errors
+2026/12/05 23:07:51 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sizes differ src(Local file system at /content/b2stage/toolcall_ctx2-grad-choice-fp32-st600-s1) 3952634415 vs dst(B2 bucket grad-storage path FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-choice-fp32-st600-s1/checkpoint) 3952625647
+2026/12/05 23:10:10 ERROR : Attempt 2/2 succeeded
+2026-12-05T23:10:10Z resume  toolcall_ctx2-grad-choice-fp32-st600-s1 (checkpoint.old)
+2026-12-05T23:11:59Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:11:59Z done   Total size: 18.605 GiB (19977233697 Byte)
+2026-12-05T23:16:43Z start
+2026-12-05T23:16:54Z pruned  toolcall_ctx2-grad-choice-fp32-st600-s1/checkpoint
+2026-12-05T23:17:03Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:17:09Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:17:11Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:17:13Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:17:18Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:17:20Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:17:22Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:17:24Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:17:25Z done   Total size: 14.924 GiB (16024875957 Byte)
+2026-12-05T23:19:56Z start
+2026/12/05 23:19:59 ERROR : _content_kd.sh_kd-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "964cac42232724b1c2fe146c5453a97406cfe0e6" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d99bf217a2e1123df66746f57b1dada3e374cf01"
+2026/12/05 23:19:59 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "964cac42232724b1c2fe146c5453a97406cfe0e6" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d99bf217a2e1123df66746f57b1dada3e374cf01"
+2026/12/05 23:20:00 ERROR : Attempt 2/2 succeeded
+2026-12-05T23:20:08Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:20:13Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:20:16Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:20:18Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:20:22Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:20:25Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:20:27Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:20:29Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:20:29Z done   Total size: 14.925 GiB (16025065084 Byte)
+2026-12-05T23:23:09Z start
+2026-12-05T23:23:21Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:23:26Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:23:29Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:23:31Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:23:35Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:23:37Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:23:39Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:23:41Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:23:42Z done   Total size: 14.925 GiB (16025253172 Byte)
+2026-12-05T23:30:13Z start
+2026-12-05T23:30:24Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:30:30Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:30:32Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:30:34Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:30:38Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:30:41Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:30:43Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:30:45Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:30:45Z done   Total size: 14.925 GiB (16025279968 Byte)
+2026-12-05T23:50:05Z start
+2026-12-05T23:50:19Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:50:26Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:50:28Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:50:31Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:50:35Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:50:37Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:50:39Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:50:41Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:50:42Z done   Total size: 14.886 GiB (15983221229 Byte)
+2026-12-05T23:53:59Z start
+2026-12-05T23:54:11Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:54:16Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:54:19Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:54:21Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:54:25Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:54:27Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:54:30Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:54:31Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:54:32Z done   Total size: 14.886 GiB (15983257835 Byte)
+2026-12-05T23:54:56Z start
+2026-12-05T23:55:09Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:55:14Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:55:17Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:55:19Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:55:23Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:55:26Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:55:28Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:55:30Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:55:30Z done   Total size: 14.886 GiB (15983291724 Byte)
+2026-12-05T23:55:57Z start
+2026-12-05T23:56:10Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:56:15Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:56:17Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:56:20Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:56:24Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:56:26Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:56:28Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:56:30Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:56:30Z done   Total size: 14.886 GiB (15983325619 Byte)
+2026-12-05T23:56:43Z start
+2026-12-05T23:56:57Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-05T23:57:02Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-05T23:57:04Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-05T23:57:06Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-05T23:57:10Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-05T23:57:13Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-05T23:57:15Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-05T23:57:17Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-05T23:57:17Z done   Total size: 14.886 GiB (15983362088 Byte)
+2026-12-06T00:00:45Z start
+2026-12-06T00:01:06Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T00:01:12Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T00:01:14Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T00:01:16Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T00:01:21Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T00:01:23Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T00:01:25Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T00:01:27Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T00:01:28Z done   Total size: 14.896 GiB (15994054340 Byte)
+2026-12-06T00:31:28Z start
+2026-12-06T00:31:45Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T00:31:55Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T00:32:03Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T00:32:06Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T00:32:13Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T00:32:16Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T00:32:20Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T00:32:23Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T00:32:24Z done   Total size: 14.911 GiB (16010382158 Byte)
+2026-12-06T00:46:29Z start
+2026-12-06T00:46:56Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T00:46:59Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T00:47:14Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T00:47:16Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T00:47:18Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T00:47:24Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T00:47:26Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T00:47:29Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T00:47:31Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T00:47:31Z done   Total size: 16.777 GiB (18013964839 Byte)
+2026-12-06T01:02:24Z start
+2026/12/06 01:02:30 ERROR : _content_kg.sh_grad-rs824-fp32_s2.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "9adaa0c9669f3b32075c86eb2eb76fab1ad17d16" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "93bc5f2fb7e5ceeeadd7ca514206937afbc1a4fb"
+2026/12/06 01:02:30 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "9adaa0c9669f3b32075c86eb2eb76fab1ad17d16" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "93bc5f2fb7e5ceeeadd7ca514206937afbc1a4fb"
+2026/12/06 01:02:31 ERROR : Attempt 2/2 succeeded
+2026-12-06T01:02:39Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:02:42Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:02:47Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:02:50Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:02:52Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:03:01Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:03:04Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:03:07Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:03:07Z young   toolcall_ctx2-grad-rs824-fp32-st600-s2 (running for 16 min): no resumable copy yet
+2026-12-06T01:03:09Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:03:10Z done   Total size: 16.852 GiB (18094794010 Byte)
+2026-12-06T01:06:44Z start
+2026-12-06T01:07:18Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:07:20Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:07:23Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:07:28Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:07:31Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:07:34Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:07:39Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:07:41Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:07:44Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:07:45Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:07:46Z done   Total size: 18.703 GiB (20082561151 Byte)
+2026-12-06T01:26:58Z start
+2026-12-06T01:28:27Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T01:28:29Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:28:31Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:28:34Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:28:40Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:28:42Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:28:45Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:28:49Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:28:52Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:28:54Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:28:56Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:28:57Z done   Total size: 20.622 GiB (22142618053 Byte)
+2026-12-06T01:31:02Z start
+2026-12-06T01:31:21Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T01:31:24Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:31:27Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:31:29Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:31:35Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:31:37Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:31:39Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:31:43Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:31:46Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:31:48Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:31:50Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:31:51Z done   Total size: 20.641 GiB (22162639903 Byte)
+2026-12-06T01:33:10Z start
+2026-12-06T01:33:23Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T01:33:25Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:33:28Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:33:30Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:33:36Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:33:38Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:33:41Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:33:45Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:33:48Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:33:50Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:33:52Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:33:53Z done   Total size: 20.641 GiB (22162769411 Byte)
+2026-12-06T01:34:17Z start
+2026-12-06T01:34:31Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T01:34:33Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:34:35Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:34:38Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:34:44Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:34:46Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:34:49Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:34:53Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:34:55Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:34:58Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:34:59Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:35:00Z done   Total size: 20.641 GiB (22162832078 Byte)
+2026-12-06T01:37:32Z start
+2026/12/06 01:37:37 ERROR : _content_kd.sh_kd-fp32_s6.log: Failed to copy: Post "https://pod-050-1035-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501035_t0008": can't copy - source file is being updated (size changed from 77 to 192)
+2026/12/06 01:37:37 ERROR : Attempt 1/2 failed with 1 errors and: Post "https://pod-050-1035-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501035_t0008": can't copy - source file is being updated (size changed from 77 to 192)
+2026/12/06 01:37:38 ERROR : Attempt 2/2 succeeded
+2026-12-06T01:37:53Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T01:37:55Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:37:57Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:38:00Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:38:06Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:38:08Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:38:11Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:38:15Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:38:17Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:38:20Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:38:22Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:38:22Z done   Total size: 20.641 GiB (22163021207 Byte)
+2026-12-06T01:40:47Z start
+2026-12-06T01:41:01Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T01:41:04Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T01:41:06Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T01:41:09Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T01:41:15Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T01:41:17Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T01:41:20Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T01:41:24Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T01:41:27Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T01:41:29Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T01:41:31Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T01:41:32Z done   Total size: 20.641 GiB (22163209586 Byte)
+2026-12-06T02:00:32Z start
+2026-12-06T02:03:09Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:03:12Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:03:14Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:03:17Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:03:19Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:03:26Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T02:03:28Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T02:03:31Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T02:03:35Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T02:03:38Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T02:03:41Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T02:03:42Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T02:03:43Z done   Total size: 22.555 GiB (24217902540 Byte)
+2026-12-06T02:03:53Z start
+2026-12-06T02:04:11Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:04:13Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:04:16Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:04:18Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:04:21Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:04:27Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T02:04:30Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T02:04:32Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T02:04:36Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T02:04:39Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T02:04:42Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T02:04:44Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T02:04:44Z done   Total size: 22.589 GiB (24254273824 Byte)
+2026-12-06T02:22:12Z start
+2026-12-06T02:23:25Z final   toolcall_ctx2-grad-rs824-fp32-st600-s5
+2026-12-06T02:23:28Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:23:31Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:23:33Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:23:36Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:23:39Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:23:44Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T02:23:47Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T02:23:50Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T02:23:54Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T02:23:57Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T02:24:00Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T02:24:01Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T02:24:02Z done   Total size: 24.479 GiB (26284643878 Byte)
+2026-12-06T02:34:44Z start
+2026-12-06T02:35:03Z final   toolcall_ctx2-grad-rs824-fp32-st600-s5
+2026-12-06T02:35:06Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:35:09Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:35:11Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:35:14Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:35:17Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:35:23Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T02:35:25Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T02:35:28Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T02:35:32Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T02:35:35Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T02:35:38Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T02:35:38Z young   toolcall_ctx2-grad-rs824-fp32-st600-s6 (running for 13 min): no resumable copy yet
+2026-12-06T02:35:39Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T02:35:40Z done   Total size: 24.542 GiB (26351966089 Byte)
+2026-12-06T02:42:36Z start
+2026-12-06T02:42:53Z final   toolcall_ctx2-grad-rs824-fp32-st600-s5
+2026-12-06T02:42:55Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:42:58Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:43:00Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:43:03Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:43:05Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:43:11Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T02:43:13Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T02:43:16Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T02:43:19Z another sync is running
+2026-12-06T02:43:20Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T02:43:23Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T02:43:25Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T02:43:25Z young   toolcall_ctx2-grad-rs824-fp32-st600-s6 (running for 0 min): no resumable copy yet
+2026-12-06T02:43:27Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T02:43:28Z done   Total size: 24.543 GiB (26352735769 Byte)
+2026-12-06T02:43:34Z start
+2026-12-06T02:45:14Z final   toolcall_ctx2-grad-rs824-fp32-st600-s6
+2026-12-06T02:45:17Z final   toolcall_ctx2-grad-rs824-fp32-st600-s5
+2026-12-06T02:45:20Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:45:22Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:45:25Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:45:28Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:45:30Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:45:36Z final   toolcall_ctx2-kd-ckpt-st600-s3
+2026-12-06T02:45:39Z final   toolcall_ctx2-kd-ckpt-st600-s2
+2026-12-06T02:45:41Z final   toolcall_ctx2-kd-ckpt-st600-s1
+2026-12-06T02:45:46Z final   toolcall_ctx2-grad-all-st600-s3
+2026-12-06T02:45:48Z final   toolcall_ctx2-grad-all-st600-s2
+2026-12-06T02:45:51Z final   toolcall_ctx2-grad-all-st600-s1
+2026-12-06T02:45:53Z resume  toolcall_ctx2-grad-choice-allcuts-r16-st600-s1 (checkpoint)
+2026-12-06T02:45:53Z done   Total size: 26.394 GiB (28340623367 Byte)
+2026-12-06T02:45:53Z start
+2026-12-06T02:46:08Z final   toolcall_ctx2-grad-rs824-fp32-st600-s6
+2026-12-06T02:46:11Z final   toolcall_ctx2-grad-rs824-fp32-st600-s5
+2026-12-06T02:46:13Z final   toolcall_ctx2-grad-rs824-fp32-st600-s4
+2026-12-06T02:46:16Z final   toolcall_ctx2-grad-rs824-fp32-st600-s3
+2026-12-06T02:46:18Z final   toolcall_ctx2-grad-rs824-fp32-st600-s2
+2026-12-06T02:46:20Z final   toolcall_ctx2-grad-rs824-fp32-st600-s1
+2026-12-06T02:46:23Z final   toolcall_ctx2-grad-choice-fp32-st600-s1
+2026-12-06T02:46:29Z final   toolcall_ctx2-kd-ckpt-st600-s3

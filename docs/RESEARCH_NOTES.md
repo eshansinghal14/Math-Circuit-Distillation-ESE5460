@@ -31,6 +31,7 @@ The graph term is always added to KD, never used on its own as the method.
 | **Tool calling, held-out tools (toolcall_ctx2), 300-step schedule** | Qwen 1.5B → 0.5B | unseen 0.796 / 0.800 / 0.824 (mean 0.807) | **unseen 0.834 / 0.822 / 0.856 (mean 0.837)**; seen ties (+0.004) | +0.031 ± 0.008 on held-out tools, 3 of 3 seeds (p ≈ 0.02), reproduced on RTX 5090s (+0.032). Scrambled teacher graph: −0.18 to −0.20 (3 seeds). **But KD was undertrained at 300 steps** (next row) |
 | **Same, KD converged (lr 1e-5, 1200 steps)** | Qwen 1.5B → 0.5B | unseen 0.871 / 0.878 / 0.886 (mean of late evals) | graph variants within ±0.01 of KD (best: refresh + cap +0.004, 3 seeds) | **No held-out gain at convergence.** The graph term is a large early accelerator (+0.045 to +0.057 unseen at step 100, every variant and seed) that KD closes by step 200–300. Early-only graph (200 steps, then KD): seen tools +0.0045 ± 0.0013 (3 of 3 seeds, ~25% fewer errors) |
 | **Tool calling, low data (100 / 300 training prompts), 600 steps** | Qwen 1.5B → 0.5B | 100: seen 0.609, unseen 0.463; 300: unseen ~0.54 | 100: seen **0.659**, unseen **0.523**; gain +0.05 seen / +0.06–0.065 unseen at 100 and 300, **6 of 6 seeds** | **≈2× data efficiency** (GRAD at 100 prompts = KD at ~190; at 300 = KD at ~450). Fades with data: +0.025 at 1,000, tie at 5,000. Scrambled teacher graph at 100 prompts: unseen 0.191 (−0.27 vs KD, 3 seeds). KD at 1,200 steps = KD at 600 (0.463), so it is not more training (§4.10) |
+| **Same at 100 prompts with float32 master weights (Dec 5, 6 seeds)** | Qwen 1.5B → 0.5B | unseen 0.575, seen 0.674 | unseen **0.593**, seen **0.705** (graph rows from 8 + 24 sampled members) | +0.019 held-out (5 of 6 seeds), +0.031 seen (6 of 6). The bf16 runs of the row above left 82% of the weights unmoved, and float32 KD alone reaches bf16 GRAD's held-out level. With exact rows (1 seed) the graph run is below KD; no scrambled control under float32 yet (§4.11) |
 
 **What we learned (details in §5).**
 1. On most tasks the graph gradient is roughly orthogonal to the KD gradient, and KD alone already moves the
@@ -541,31 +542,37 @@ target is half; double-backward replay 1.0 s.
   fewer targets (50 random members: 2×, row shift 0.002), which changes the row estimate.
 
 **Float32 master weights** (`--dtype float32`, forward still under bf16 autocast; τ 2, 600 steps; held-out /
-seen, mean of the evals at steps 300–600; started Dec 5 after the measurement above).
+seen, mean of the evals at steps 300–600; Dec 5, after the measurement above).
 
-| Run | Seed 1 | Seed 2 | Seed 3 | Mean |
-|---|---|---|---|---|
-| KD, bf16 weights | 0.5323 / 0.6288 | 0.5402 / 0.6512 | 0.5394 / 0.6451 | 0.5373 / 0.6417 |
-| GRAD, bf16 weights (exact rows, old token rule) | 0.5655 / 0.6378 | 0.5595 / 0.6602 | 0.5958 / 0.6449 | 0.5736 / 0.6476 |
-| **KD, float32 weights** (`kd-fp32`) | 0.5585 / 0.6720 | 0.5869 / 0.6877 | 0.5372 / 0.6112 | **0.5609 / 0.6570** |
-| GRAD, float32, exact rows (`grad-choice-fp32`) | 0.5375 / 0.6643 | | | |
-| **GRAD, float32, 8 + 24 sampled row members** (`grad-rs824-fp32`, below) | 0.5665 / 0.6957 | 0.5860 / 0.7160 | 0.5532 / 0.6882 | **0.5686 / 0.6999** |
+| Run | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 | Mean |
+|---|---|---|---|---|---|---|---|
+| KD, bf16 weights | 0.5323 / 0.6288 | 0.5402 / 0.6512 | 0.5394 / 0.6451 | | | | 0.5373 / 0.6417 |
+| GRAD, bf16 weights (exact rows, old token rule) | 0.5655 / 0.6378 | 0.5595 / 0.6602 | 0.5958 / 0.6449 | | | | 0.5736 / 0.6476 |
+| **KD, float32 weights** (`kd-fp32`) | 0.5585 / 0.6720 | 0.5869 / 0.6877 | 0.5372 / 0.6112 | 0.6155 / 0.7111 | 0.5911 / 0.6811 | 0.5600 / 0.6809 | **0.5749 / 0.6740** |
+| GRAD, float32, exact rows (`grad-choice-fp32`) | 0.5375 / 0.6643 | | | | | | |
+| **GRAD, float32, 8 + 24 sampled row members** (`grad-rs824-fp32`, below) | 0.5665 / 0.6957 | 0.5860 / 0.7160 | 0.5532 / 0.6882 | 0.6558 / 0.7325 | 0.6122 / 0.6965 | 0.5865 / 0.7025 | **0.5934 / 0.7052** |
+| GRAD (sampled) − KD, float32 | +0.008 / +0.024 | −0.001 / +0.028 | +0.016 / +0.077 | +0.040 / +0.021 | +0.021 / +0.015 | +0.027 / +0.022 | **+0.019 / +0.031** |
 
 - Every weight now trains (entries changed at step 1: 100%, against 2.4% under bf16). Float32 KD converges
   within ~150 steps, in 3 minutes of GPU.
-- **Float32 alone moves KD most of the way to where bf16 GRAD was on held-out tools** (0.5373 → 0.5609; bf16
-  GRAD 0.5736) and above every bf16 run on seen tools. Seeds also spread far more: sd 0.025 held-out and 0.040
-  seen, against 0.004 and 0.012 under bf16 (seed 3 is 0.05–0.08 below seed 2).
-- **GRAD − KD under float32, per seed** (sampled rows): held-out +0.008 / −0.001 / +0.016, mean **+0.008**
-  (GRAD ahead at 23 of 39 matched evals); seen +0.024 / +0.028 / +0.077, mean **+0.043** (39 of 39). Under
-  bf16 it was the other way round: held-out +0.036, seen +0.006. So with every weight training the graph
-  term's gain is on the tools the student trained on, and the held-out gain is inside the seed noise.
-- Exact rows, seed 1: ahead of KD early (steps 100–200: 0.570 / 0.679 against 0.564 / 0.666) and behind in
-  the window (−0.021 held-out, ahead at 1 of 13 evals; −0.008 seen). The sampled-row run on the same seed is
-  0.029 / 0.031 above it in the window and 0.055 below it on held-out over steps 50–200. One seed: these two
-  runs differ by as much as either differs from KD, so neither ordering is established. A repeat of the
-  seed-1 KD run (`kd-fp32-rep`) measures how far two identical runs drift apart; seeds 4–6 of both arms are
-  running (Dec 5, 8:30 pm EST).
+- **Float32 alone moves KD to where bf16 GRAD was**: held-out 0.5373 → 0.5609 on the same three seeds (0.5749
+  over six), seen 0.6417 → 0.6570 (0.6740); bf16 GRAD was 0.5736 / 0.6476. Seeds spread far more than under
+  bf16: sd 0.028 held-out and 0.033 seen over six seeds, against 0.004 and 0.012.
+- **GRAD − KD under float32, six seeds, sampled rows.** Held-out **+0.019** (sd across seeds 0.014, paired
+  t = 3.1, 5 of 6 seeds, 62 of 78 matched evals); seen **+0.031** (sd 0.023, t = 3.4, 6 of 6 seeds, 78 of 78
+  evals). Over steps 100–200: held-out +0.013 (t = 0.8, 4 of 6 seeds), seen +0.028 (t = 4.1, 6 of 6). Under
+  bf16 the gain was +0.036 held-out and +0.006 seen (3 seeds): with every weight training the held-out gain
+  is about half as large and a seen-tool gain appears.
+- **What this does not yet show.** (i) With exact rows, seed 1 is ahead of KD early (steps 100–200: 0.570 /
+  0.679 against 0.564 / 0.666) and behind in the window (−0.021 held-out, ahead at 1 of 13 evals; −0.008
+  seen). The sampled-row run on the same seed is 0.029 / 0.031 above the exact one in the window and 0.055
+  below it on held-out over steps 50–200. A repeat of the seed-1 KD run (`kd-fp32-rep`) gives the same accuracy
+  at every eval up to step 450 and within 0.006 after (window 0.5583 / 0.6722 against 0.5585 / 0.6720), so
+  the pipeline is repeatable and the difference between the two GRAD runs is the graph term's doing: sampling
+  changes the training run, not only its cost, even though the rows are close (below: a 1.5× larger, noisier
+  graph gradient). Exact rows have one seed, so whether the six-seed gain belongs to the graph target or to
+  this stronger, noisier version of it is open. (ii) No scrambled-teacher control under float32; deferred
+  until the graph design is settled.
 
 **Fewer members per row, measured on the GPU** (Dec 5 evening; `row_drift_check.py`, `row_cost_check.py`; 40
 training cuts, pinned membership, the float32 exact-row run's weights at steps 0 / 100 / 300 / 600). Each of a
@@ -638,8 +645,8 @@ teacher's target stays exact). JSD of the sampled row to the exact one, the same
   5.3 s → 1.2 s per step. Of the remaining 2.08 s step, 0.5 s was `--track-grad-metrics` copying the KD gradient
   to the host and back and 0.15 s one `gc.collect()` over the whole Python heap (four times that with
   `--graph-gc prompt`). With `gc.freeze()` before the loop and `--grad-metrics-device cuda` (fa92f44): **1.47 s
-  per step, against about 6.2 s** (5.3 s of graphs plus the same overhead); 4 + 12 would be 0.96 s. A 600-step float32 GRAD run: 66.5 min → 16.6–20 min
-  ($0.79 → ~$0.22 at $0.71/h); KD is 3.2 min.
+  per step, against about 6.2 s** (5.3 s of graphs plus the same overhead); 4 + 12 would be 0.96 s. A 600-step float32 GRAD run: 66.5 min → 17–22 min
+  over six seeds ($0.79 → ~$0.24 at $0.71/h); KD is 3.2 min.
 - In the seed-1 run the sampled graph term is a stronger, noisier one than λ 3 with exact rows: its gradient
   norm is 1.25–1.6× the exact run's throughout and its share of the update larger (graph / KD norm 0.72
   against 0.50 over steps 26–100, 2.05 against 1.34 over 451–600); the KD loss is the same to 4%.
@@ -1085,7 +1092,7 @@ card or memory work.
 | GRAD schedule | 600 steps (~80 min) | 1200, like KD | The graph loss is still falling at 600 (0.038 → 0.021) |
 | Member selection | Top 100 per token over all layers by influence; output node top 100 by direct logit match; chosen from every neuron on both sides (no pool since 2026-12-05) | Depth-banded or coverage-sized nodes (§7.1 Decisions); output-node variants (item 13) | Until Dec 5 nodes were filled from per-layer pools (teacher 1%, student 3%), which left 30% / 11% of nodes short of 100. Not a compute limit: scoring every neuron costs one forward and backward |
 | Model pair | Qwen2.5-1.5B → 0.5B | A 7–8B teacher | Fits one 32 GB card |
-| Members attributed per scored row | Screening runs from Dec 5 evening: 8 of the position node's 100 and 24 of the output node's, a fresh spread sample per visit (`--graph-row-sample 8,24`). Runs before that: all 100 + 100 | All | A 600-step run is 17 min instead of 66. Sampled rows are JSD 0.002 / 0.0055 from exact, but the graph gradient is noisier (norm ~1.5× the exact run's) and the reported graph loss is 1.3–1.6× the exact one (§4.11) |
+| Members attributed per scored row | Screening runs from Dec 5 evening: 8 of the position node's 100 and 24 of the output node's, a fresh spread sample per visit (`--graph-row-sample 8,24`). Runs before that: all 100 + 100 | All | A 600-step run is 17–22 min instead of 66. Sampled rows are JSD 0.002 / 0.0055 from exact, but the graph gradient is noisier (norm ~1.5× the exact run's) and the reported graph loss is 1.3–1.6× the exact one (§4.11) |
 | Graph-setting screens | 1 seed | 3 | Cost |
 | Eval | 500 test prompts per split (±~0.015) | 1000 | Eval time |
 
