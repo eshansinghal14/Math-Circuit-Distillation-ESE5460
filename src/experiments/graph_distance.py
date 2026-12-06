@@ -122,6 +122,11 @@ def main() -> None:
                     help="temperature of the graph target (its salient logits and their weights); pass the training run's --temperature to score the target that run was trained on")
     ap.add_argument("--dtype", choices=["bfloat16", "float32"], default="bfloat16",
                     help="weights the scored models are loaded with; float32 for students trained with --dtype float32 (bf16 rounds most of their training away)")
+    ap.add_argument("--output-node-positions", choices=["all", "last"], default="all",
+                    help="where the output node's neurons are taken from (graph_kd --output-node-positions)")
+    ap.add_argument("--dump-graphs", action="store_true",
+                    help="save every cut's teacher and student supernode adjacency, and the neurons of the output node "
+                         "and of the last token's node, to graph_dump_<tag>.pt for edge-level analysis")
     args = ap.parse_args()
 
     set_bos_mode("on")
@@ -134,7 +139,26 @@ def main() -> None:
     cfg = GT.GraphAuxConfig(
         graph_dtype=torch.bfloat16, top_k_logits=0.95, temperature=args.temperature, teacher_graph_batch_size=16,
         student_graph_batch_size=32, nodes_per_label=K, graph_loss_type="jsd", dataset_name=args.dataset,
-        graph_rows=rows, restrict_target_rows=rows == "last", row_targets=args.graph_row_targets)
+        graph_rows=rows, restrict_target_rows=rows == "last", row_targets=args.graph_row_targets,
+        output_positions=args.output_node_positions)
+
+    # --dump-graphs: the (layer, position, neuron) of the two scored nodes' members, of every graph built
+    made: list = []
+    if args.dump_graphs:
+        build = GT.create_graph
+
+        def spy_build(adapter, prompt, **kw):
+            res = build(adapter, prompt, **kw)
+            loc = res.graph.neuron_locations.detach().cpu()
+            labs = [(lab[0] if lab else "") for lab in (res.supergraph.supernode_labels or [])]
+            keep = sorted(last_row_supernodes([[lab] for lab in labs]))
+            made.append({("output" if labs[i] == OUTPUT_NODE_LABEL else "last"):
+                         loc[torch.tensor(list(res.supergraph.supernodes[i]), dtype=torch.long)].to(torch.int32)
+                         for i in keep})
+            return res
+
+        GT.create_graph = spy_build
+    dump = {"args": vars(args), "cuts": [], "models": {}}
 
     teacher, tok = load_model(args.teacher)
     teacher.eval()
@@ -159,11 +183,17 @@ def main() -> None:
             n = len(tok(str(a), add_special_tokens=False)["input_ids"]) if args.answer_tokens else 1
             cuts.append((cp, ca, list(range(n))))
     entries, t_logp, t0 = [], [], time.perf_counter()
-    for (prompt, answer), (cut_p, cut_a, ks) in zip(items, cuts):
+    for index, ((prompt, answer), (cut_p, cut_a, ks)) in enumerate(zip(items, cuts)):
         ent = []
         for cp, ca in zip(cut_p, cut_a):
             t_sg, logit_ids, dla = GT._compute_teacher_target(cp, ca, t_ad, cfg, dev)
             ent.append(GT._teacher_target_entry(t_sg, logit_ids, dla, answer=ca))
+            if args.dump_graphs:
+                dump["cuts"].append({
+                    "problem": index, "prompt": cp, "answer": str(ca),
+                    "labels": [(lab[0] if lab else "") for lab in t_sg.supernode_labels],
+                    "W_T": t_sg.supernode_adjacency_matrix.detach().float().cpu(), "members": made.pop()})
+                made.clear()
         entries.append(ent)
         ids, first, _ = answer_input(prompt, answer)
         with torch.no_grad():
@@ -181,13 +211,14 @@ def main() -> None:
            "dtype": args.dtype, "models": {}}
     # --graph-rows all: keep each graph's per-row distances (the trainer's loss returns only their mean)
     seen_rows: list = []
-    if rows == "all":
+    if rows == "all" or args.dump_graphs:
         trainer_loss = GT.compute_graph_loss
 
         def spy(W_T, W_S, mapping, teacher_ids, student_ids, **kw):
             loss, info = trainer_loss(W_T, W_S, mapping, teacher_ids, student_ids, **kw)
             with torch.no_grad():
-                seen_rows.append((row_jsd(W_T, W_S.detach()).cpu(), W_T.detach().float().cpu()))
+                seen_rows.append((row_jsd(W_T, W_S.detach()).cpu(), W_T.detach().float().cpu(),
+                                  W_S.detach().float().cpu()))
             return loss, info
 
         GT.compute_graph_loss = spy
@@ -207,11 +238,16 @@ def main() -> None:
                     logit_token_ids=logit_ids, teacher_dla_logits=dla, answer=ca)
                 cut_losses.append(float(loss.detach()))
                 if seen_rows:
-                    per_row, w_t = seen_rows.pop()
+                    per_row, w_t, w_s = seen_rows.pop()
                     seen_rows.clear()
-                    if abs(float(per_row.mean()) - cut_losses[-1]) > 1e-3:
-                        print(f"  per-row mean {float(per_row.mean()):.5f} != loss {cut_losses[-1]:.5f}", flush=True)
-                    groups.append(row_groups(per_row, w_t, [(lab[0] if lab else "") for lab in t_sg.supernode_labels]))
+                    if rows == "all":
+                        if abs(float(per_row.mean()) - cut_losses[-1]) > 1e-3:
+                            print(f"  per-row mean {float(per_row.mean()):.5f} != loss {cut_losses[-1]:.5f}", flush=True)
+                        groups.append(row_groups(per_row, w_t, [(lab[0] if lab else "") for lab in t_sg.supernode_labels]))
+                    if args.dump_graphs:
+                        dump["models"].setdefault(label, {"graphs": []})["graphs"].append(
+                            {"W_S": w_s, "loss": cut_losses[-1], "members": made.pop() if made else None})
+                        made.clear()
                 model.zero_grad(set_to_none=True)
                 del loss, t_sg
             losses.append(sum(cut_losses) / len(cut_losses))
@@ -250,6 +286,8 @@ def main() -> None:
                "kl": kls, "losses": losses, "hits": hits, "preds": preds,
                "prompts": [p for p, _ in items], "answers": [str(a) for _, a in items]}
         out["models"][label] = rec
+        if args.dump_graphs:
+            dump["models"].setdefault(label, {"graphs": []}).update(hits=[bool(h) for h in hits], kl=kls, path=path)
         print(f"{label:10s} acc {rec['accuracy']:.3f} | graph loss {rec['graph_loss']:.4f} | right {rec['graph_loss_right']:.4f} "
               f"| wrong {rec['graph_loss_wrong']:.4f} | AUC wrong {rec['auc_wrong']:.2f} (KD loss: {rec['auc_wrong_kl']:.2f}) "
               f"| {time.perf_counter() - t0:.0f}s",
@@ -272,6 +310,10 @@ def main() -> None:
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
     print(f"\nwrote {path}")
+    if args.dump_graphs:
+        dump_path = os.path.join(os.path.dirname(path), f"graph_dump_{args.tag}.pt")
+        torch.save(dump, dump_path)
+        print(f"wrote {dump_path} ({len(dump['cuts'])} graphs, {len(dump['models'])} models)")
 
 
 if __name__ == "__main__":
