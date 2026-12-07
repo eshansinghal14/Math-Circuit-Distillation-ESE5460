@@ -840,6 +840,32 @@ Weight 5 because at 3 the masked gradient was ~0.6× the unmasked two-row one.
 - The control differs from the masked arm in weight (3 against 5) as well as the mask. 31–33 min a graph run,
   KD 3.5 min.
 
+**Scrambled target and the weight confound** (Dec 7, seeds 1–3; a fifth rented RTX 5090, 7800X3D, $0.49/h;
+commit d5d36f7; steps 300–600, held-out / seen).
+
+| Run | Seed 1 | Seed 2 | Seed 3 | Mean | Minus this machine's KD |
+|---|---|---|---|---|---|
+| KD (`kd-fp32-m4`) | 0.5383 / 0.6634 | 0.5908 / 0.6866 | 0.5474 / 0.6295 | 0.5588 / 0.6598 | |
+| Masked rows, **scrambled** target, weight 5 | 0.2198 / 0.5285 | 0.1655 / 0.5545 | 0.1763 / 0.4842 | 0.1872 / 0.5224 | −0.372 / −0.138 |
+| Unmasked rows, output node last, weight 5 | 0.4900 / 0.6643 | 0.5731 / 0.7054 | 0.5651 / 0.6620 | 0.5427 / 0.6772 | −0.016 / +0.017 |
+| (Dec 6) masked rows, real target, weight 5 | 0.5277 / 0.7083 | 0.5883 / 0.7389 | 0.4932 / 0.6682 | 0.5364 / 0.7051 | −0.022 / +0.045 (sd 0.007) |
+
+- **The target's content matters.** With each teacher row permuted (`--scramble-teacher-graph`) the same loss
+  at the same weight costs 0.37 held-out and 0.14 seen; the real target is +0.35 / +0.18 above it on every
+  seed. The scrambled loss trains (0.126 → 0.069) and pulls the student away from the real graph (0.048 →
+  0.086). So the term is not a generic regulariser, and a wrong routing target is actively harmful.
+- **The seen-tool gain of the mask is not the weight.** Unmasked rows give +0.017 at weight 5 and +0.018 at
+  weight 3; masked rows are +0.028 above the unmasked rows at equal weight (+0.044, +0.034, +0.006).
+- Held-out: no arm is above KD. KD itself moved +0.009 held-out / −0.002 seen between the two machines (per
+  seed sd 0.034 / 0.025).
+
+**Where the held-out errors are** (153 held-out decisions with the gold prefix, `cut_hits_mask.json`; KD
+reruns of seeds 1–2, masked seeds 1–3). Numbers 1.00 for every model; one-hop context lookups KD 0.83–0.92,
+masked 0.92–1.00; the first tool-name token KD 0.90–0.94, masked 0.86–0.90; **two-hop lookups through
+"X's manager" (52 decisions): teacher 0.94, KD 0.48–0.52, masked 0.58–0.71.** Nearly all remaining errors are
+two-hop lookups, and that is where the masked graph loss helps. Not yet split that way: the 500-problem
+accuracy.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,
