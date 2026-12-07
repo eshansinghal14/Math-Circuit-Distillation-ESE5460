@@ -810,6 +810,36 @@ Content-only minus the whole decision row: +0.10, interval +0.06 to +0.14.)
   errors is not yet a loss whose gradient fixes them. Not trained yet: the last-token rows with content
   sources only.
 
+**An automatic filler mask on the last-token rows** (Dec 6 evening, seeds 1–3; a fourth rented RTX 5090 on a
+Ryzen 7 7800X3D at $0.49/h; commit dd8f285; `--graph-filler-frequency 0.75 --output-node-positions last
+--graph-replay-rows 32 --lambda-graph 5`). A token string found in at least 75% of the training examples
+(prompt + answer) is filler; the decision token's row and the output node's row are compared only on the other
+tokens' nodes, renormalised, without the last position's own node or the output node. On toolcall_ctx2 the
+frequencies have a gap: 14 format tokens at 0.84–1.00 (`Tools`, `Context`, `Request`, `Call`, `:`, `.`, `,`,
+`)`, `);`, the two newline forms, `'s`, ` is`, `<|im_end|>`), then ` manager` at 0.53–0.65 and tool-name
+prefixes such as ` get` / ` set` near 0.5, so 0.75 gives the same list for every training subset. Offline
+(`filler_mask_check.py`, frequencies from the held-out prompts) the automatic mask flags a wrong decision as
+well as the hand list: decision row 0.66–0.68 against 0.65, last-token output row 0.78–0.79 against 0.76.
+Weight 5 because at 3 the masked gradient was ~0.6× the unmasked two-row one.
+
+| Steps 300–600, held-out / seen | Seed 1 | Seed 2 | Seed 3 | Mean | Minus KD (sd) |
+|---|---|---|---|---|---|
+| KD | 0.5674 / 0.6895 | 0.5532 / 0.6898 | 0.5294 / 0.6055 | 0.5500 / 0.6616 | |
+| Masked rows, output node last | 0.5277 / 0.7083 | 0.5883 / 0.7389 | 0.4932 / 0.6682 | 0.5364 / 0.7051 | −0.014 (0.042) / **+0.044** (0.023) |
+| Unmasked rows, output node last (weight 3) | 0.5312 / 0.6778 | 0.5694 / 0.7148 | 0.5300 / 0.6471 | 0.5435 / 0.6799 | −0.007 (0.027) / +0.018 (0.027) |
+
+- **Seen tools: the mask is worth +0.025 over the unmasked rows on every seed** (+0.031, +0.024, +0.021; sd
+  0.005) and +0.044 over KD (3 of 3). **Held-out tools: no gain from either** (inside seed noise).
+- The masked loss falls 0.019 → 0.0016 on the training prompts while the unmasked loss on the same rows stays
+  at 0.036 → 0.032: the student learns the content routing and leaves the filler edges alone.
+- **The content routing transfers to held-out prompts only in part** (153 held-out decisions; KD reruns that
+  keep their weights, seeds 1–2). Distance on content sources: untrained 0.048, KD 0.038 / 0.035, masked 0.015 /
+  0.014 / 0.014, against 0.0016 on the training prompts. Single decisions right given the gold prefix: KD
+  0.78 / 0.79, masked 0.84 / 0.85 / 0.81; whole-call held-out accuracy does not follow. The content distance
+  still flags the masked students' errors (AUC 0.73–0.84; whole rows 0.40–0.42).
+- The control differs from the masked arm in weight (3 against 5) as well as the mask. 31–33 min a graph run,
+  KD 3.5 min.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

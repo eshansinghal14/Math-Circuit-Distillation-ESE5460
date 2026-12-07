@@ -1,0 +1,942 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 2)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=2
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: order_taxi(destination, time); cancel_meeting(person, day); book_train(origin, destination); define_word(word)\nCo'
+  answer:  ' cancel_meeting(person: Henry, day: Wednesday)'
+  tokens:  102 total, 90 prompt
+────────────────────────────────────────────────────────────
+KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=600 | lr=1e-05 | temp=2.0
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.0058
+  step 2 | KL=12.3688
+  step 3 | KL=11.9919
+  step 4 | KL=9.8155
+  step 5 | KL=8.4167
+  step 6 | KL=7.3161
+  step 7 | KL=3.2371
+  step 8 | KL=2.3399
+  step 9 | KL=2.2546
+  step 10 | KL=1.7345
+  step 11 | KL=1.5622
+  step 12 | KL=1.2711
+  step 13 | KL=0.8786
+  step 14 | KL=1.0534
+  step 15 | KL=0.7387
+  step 16 | KL=0.5691
+  step 17 | KL=0.7155
+  step 18 | KL=0.6330
+  step 19 | KL=0.5685
+  step 20 | KL=0.3553
+  step 21 | KL=0.4977
+  step 22 | KL=0.4858
+  step 23 | KL=0.4180
+  step 24 | KL=1.0815
+  step 25 | KL=0.3738
+  [eval] step 25/600 | Acc=0.6180 | toolcall_ctx2_unseen=0.4880
+  step 26 | KL=0.4292
+  step 27 | KL=0.3913
+  step 28 | KL=0.4029
+  step 29 | KL=0.3847
+  step 30 | KL=0.3903
+  step 31 | KL=0.3617
+  step 32 | KL=0.3325
+  step 33 | KL=0.3086
+  step 34 | KL=0.3276
+  step 35 | KL=0.3344
+  step 36 | KL=0.2859
+  step 37 | KL=0.3125
+  step 38 | KL=0.2825
+  step 39 | KL=0.3024
+  step 40 | KL=0.2872
+  step 41 | KL=0.2502
+  step 42 | KL=0.2632
+  step 43 | KL=0.3023
+  step 44 | KL=0.2821
+  step 45 | KL=0.2829
+  step 46 | KL=0.2286
+  step 47 | KL=0.2424
+  step 48 | KL=0.2277
+  step 49 | KL=0.2091
+  step 50 | KL=0.2409
+  [eval] step 50/600 | Acc=0.6580 | toolcall_ctx2_unseen=0.5340
+  step 51 | KL=0.1949
+  step 52 | KL=0.2410
+  step 53 | KL=0.2220
+  step 54 | KL=0.1982
+  step 55 | KL=0.1988
+  step 56 | KL=0.2044
+  step 57 | KL=0.1916
+  step 58 | KL=0.2416
+  step 59 | KL=0.1842
+  step 60 | KL=0.1841
+  step 61 | KL=0.2259
+  step 62 | KL=0.1438
+  step 63 | KL=0.1854
+  step 64 | KL=0.1990
+  step 65 | KL=0.1662
+  step 66 | KL=0.1162
+  step 67 | KL=0.2008
+  step 68 | KL=0.1760
+  step 69 | KL=0.1491
+  step 70 | KL=0.1385
+  step 71 | KL=0.1535
+  step 72 | KL=0.1640
+  step 73 | KL=0.1466
+  step 74 | KL=0.1765
+  step 75 | KL=0.1471
+  [eval] step 75/600 | Acc=0.6560 | toolcall_ctx2_unseen=0.5480
+  step 76 | KL=0.1285
+  step 77 | KL=0.1361
+  step 78 | KL=0.1620
+  step 79 | KL=0.1302
+  step 80 | KL=0.1389
+  step 81 | KL=0.1340
+  step 82 | KL=0.1263
+  step 83 | KL=0.1085
+  step 84 | KL=0.1270
+  step 85 | KL=0.1389
+  step 86 | KL=0.1337
+  step 87 | KL=0.1117
+  step 88 | KL=0.1328
+  step 89 | KL=0.1088
+  step 90 | KL=0.1402
+  step 91 | KL=0.0967
+  step 92 | KL=0.1139
+  step 93 | KL=0.1449
+  step 94 | KL=0.1030
+  step 95 | KL=0.1035
+  step 96 | KL=0.1227
+  step 97 | KL=0.1070
+  step 98 | KL=0.1194
+  step 99 | KL=0.1356
+  step 100 | KL=0.1078
+  [eval] step 100/600 | Acc=0.6700 | toolcall_ctx2_unseen=0.5700
+  step 101 | KL=0.1138
+  step 102 | KL=0.0969
+  step 103 | KL=0.1017
+  step 104 | KL=0.0826
+  step 105 | KL=0.1074
+  step 106 | KL=0.0966
+  step 107 | KL=0.1185
+  step 108 | KL=0.0822
+  step 109 | KL=0.0927
+  step 110 | KL=0.0950
+  step 111 | KL=0.1151
+  step 112 | KL=0.1204
+  step 113 | KL=0.1049
+  step 114 | KL=0.0999
+  step 115 | KL=0.0888
+  step 116 | KL=0.0958
+  step 117 | KL=0.0994
+  step 118 | KL=0.0989
+  step 119 | KL=0.0890
+  step 120 | KL=0.0670
+  step 121 | KL=0.1124
+  step 122 | KL=0.1003
+  step 123 | KL=0.1004
+  step 124 | KL=0.0902
+  step 125 | KL=0.0944
+  [eval] step 125/600 | Acc=0.6840 | toolcall_ctx2_unseen=0.5780
+  step 126 | KL=0.0930
+  step 127 | KL=0.0880
+  step 128 | KL=0.0977
+  step 129 | KL=0.0818
+  step 130 | KL=0.0970
+  step 131 | KL=0.0800
+  step 132 | KL=0.0866
+  step 133 | KL=0.0861
+  step 134 | KL=0.0884
+  step 135 | KL=0.0805
+  step 136 | KL=0.0905
+  step 137 | KL=0.1387
+  step 138 | KL=0.0871
+  step 139 | KL=0.0978
+  step 140 | KL=0.0804
+  step 141 | KL=0.0729
+  step 142 | KL=0.0953
+  step 143 | KL=0.0778
+  step 144 | KL=0.0849
+  step 145 | KL=0.0853
+  step 146 | KL=0.0778
+  step 147 | KL=0.0858
+  step 148 | KL=0.0852
+  step 149 | KL=0.1071
+  step 150 | KL=0.0865
+  [eval] step 150/600 | Acc=0.6680 | toolcall_ctx2_unseen=0.5640
+  step 151 | KL=0.0869
+  step 152 | KL=0.0843
+  step 153 | KL=0.0908
+  step 154 | KL=0.0804
+  step 155 | KL=0.0806
+  step 156 | KL=0.0819
+  step 157 | KL=0.0789
+  step 158 | KL=0.0778
+  step 159 | KL=0.0766
+  step 160 | KL=0.0766
+  step 161 | KL=0.0812
+  step 162 | KL=0.0737
+  step 163 | KL=0.0739
+  step 164 | KL=0.0923
+  step 165 | KL=0.0660
+  step 166 | KL=0.0858
+  step 167 | KL=0.0774
+  step 168 | KL=0.0755
+  step 169 | KL=0.0784
+  step 170 | KL=0.0742
+  step 171 | KL=0.0711
+  step 172 | KL=0.0868
+  step 173 | KL=0.0788
+  step 174 | KL=0.1139
+  step 175 | KL=0.0827
+  [eval] step 175/600 | Acc=0.6820 | toolcall_ctx2_unseen=0.5620
+  step 176 | KL=0.0854
+  step 177 | KL=0.0879
+  step 178 | KL=0.0831
+  step 179 | KL=0.0856
+  step 180 | KL=0.0785
+  step 181 | KL=0.0882
+  step 182 | KL=0.0682
+  step 183 | KL=0.0543
+  step 184 | KL=0.0846
+  step 185 | KL=0.0814
+  step 186 | KL=0.0753
+  step 187 | KL=0.0732
+  step 188 | KL=0.0673
+  step 189 | KL=0.0908
+  step 190 | KL=0.0767
+  step 191 | KL=0.1012
+  step 192 | KL=0.0646
+  step 193 | KL=0.0777
+  step 194 | KL=0.0678
+  step 195 | KL=0.0605
+  step 196 | KL=0.0697
+  step 197 | KL=0.0737
+  step 198 | KL=0.0638
+  step 199 | KL=0.0664
+  step 200 | KL=0.0714
+  [eval] step 200/600 | Acc=0.6760 | toolcall_ctx2_unseen=0.5680
+  step 201 | KL=0.0763
+  step 202 | KL=0.0697
+  step 203 | KL=0.0655
+  step 204 | KL=0.0698
+  step 205 | KL=0.0650
+  step 206 | KL=0.0652
+  step 207 | KL=0.0719
+  step 208 | KL=0.0732
+  step 209 | KL=0.0673
+  step 210 | KL=0.0654
+  step 211 | KL=0.0800
+  step 212 | KL=0.0680
+  step 213 | KL=0.0680
+  step 214 | KL=0.0674
+  step 215 | KL=0.0834
+  step 216 | KL=0.0658
+  step 217 | KL=0.0693
+  step 218 | KL=0.0746
+  step 219 | KL=0.0638
+  step 220 | KL=0.0559
+  step 221 | KL=0.0642
+  step 222 | KL=0.0677
+  step 223 | KL=0.0719
+  step 224 | KL=0.0537
+  step 225 | KL=0.0711
+  [eval] step 225/600 | Acc=0.6720 | toolcall_ctx2_unseen=0.5600
+  step 226 | KL=0.0740
+  step 227 | KL=0.0687
+  step 228 | KL=0.0607
+  step 229 | KL=0.0695
+  step 230 | KL=0.0620
+  step 231 | KL=0.0757
+  step 232 | KL=0.0769
+  step 233 | KL=0.0598
+  step 234 | KL=0.0673
+  step 235 | KL=0.0770
+  step 236 | KL=0.0829
+  step 237 | KL=0.0522
+  step 238 | KL=0.0688
+  step 239 | KL=0.0665
+  step 240 | KL=0.0859
+  step 241 | KL=0.0670
+  step 242 | KL=0.0671
+  step 243 | KL=0.0646
+  step 244 | KL=0.0636
+  step 245 | KL=0.0595
+  step 246 | KL=0.0720
+  step 247 | KL=0.0812
+  step 248 | KL=0.0587
+  step 249 | KL=0.0676
+  step 250 | KL=0.0638
+  [eval] step 250/600 | Acc=0.6680 | toolcall_ctx2_unseen=0.5740
+  step 251 | KL=0.0627
+  step 252 | KL=0.0654
+  step 253 | KL=0.0623
+  step 254 | KL=0.0916
+  step 255 | KL=0.0663
+  step 256 | KL=0.0707
+  step 257 | KL=0.0588
+  step 258 | KL=0.0639
+  step 259 | KL=0.0648
+  step 260 | KL=0.0630
+  step 261 | KL=0.0638
+  step 262 | KL=0.0428
+  step 263 | KL=0.0587
+  step 264 | KL=0.0747
+  step 265 | KL=0.0615
+  step 266 | KL=0.0427
+  step 267 | KL=0.0703
+  step 268 | KL=0.0655
+  step 269 | KL=0.0638
+  step 270 | KL=0.0648
+  step 271 | KL=0.0640
+  step 272 | KL=0.0625
+  step 273 | KL=0.0603
+  step 274 | KL=0.0587
+  step 275 | KL=0.0587
+  [eval] step 275/600 | Acc=0.6800 | toolcall_ctx2_unseen=0.5600
+  step 276 | KL=0.0631
+  step 277 | KL=0.0606
+  step 278 | KL=0.0592
+  step 279 | KL=0.0519
+  step 280 | KL=0.0571
+  step 281 | KL=0.0634
+  step 282 | KL=0.0633
+  step 283 | KL=0.0631
+  step 284 | KL=0.0529
+  step 285 | KL=0.0650
+  step 286 | KL=0.0619
+  step 287 | KL=0.0598
+  step 288 | KL=0.0603
+  step 289 | KL=0.0547
+  step 290 | KL=0.0654
+  step 291 | KL=0.0842
+  step 292 | KL=0.0598
+  step 293 | KL=0.0609
+  step 294 | KL=0.0662
+  step 295 | KL=0.0491
+  step 296 | KL=0.0663
+  step 297 | KL=0.0557
+  step 298 | KL=0.0581
+  step 299 | KL=0.0482
+  step 300 | KL=0.0566
+  WARN: skipping the step-300 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 300/600 | Acc=0.6740 | toolcall_ctx2_unseen=0.5680
+  step 301 | KL=0.0637
+  WARN: skipping the step-301 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 302 | KL=0.0595
+  WARN: skipping the step-302 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 303 | KL=0.0619
+  WARN: skipping the step-303 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 304 | KL=0.0589
+  WARN: skipping the step-304 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 305 | KL=0.0641
+  WARN: skipping the step-305 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 306 | KL=0.0626
+  WARN: skipping the step-306 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 307 | KL=0.0582
+  WARN: skipping the step-307 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 308 | KL=0.0735
+  WARN: skipping the step-308 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 309 | KL=0.0575
+  WARN: skipping the step-309 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 310 | KL=0.0558
+  WARN: skipping the step-310 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 311 | KL=0.0599
+  WARN: skipping the step-311 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 312 | KL=0.0505
+  WARN: skipping the step-312 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 313 | KL=0.0527
+  WARN: skipping the step-313 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 314 | KL=0.0605
+  WARN: skipping the step-314 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 315 | KL=0.0688
+  WARN: skipping the step-315 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 316 | KL=0.0613
+  WARN: skipping the step-316 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 317 | KL=0.0569
+  WARN: skipping the step-317 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 318 | KL=0.0582
+  WARN: skipping the step-318 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 319 | KL=0.0551
+  WARN: skipping the step-319 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 320 | KL=0.0596
+  WARN: skipping the step-320 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 321 | KL=0.0548
+  WARN: skipping the step-321 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 322 | KL=0.0520
+  WARN: skipping the step-322 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 323 | KL=0.0603
+  WARN: skipping the step-323 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 324 | KL=0.0657
+  WARN: skipping the step-324 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 325 | KL=0.0552
+  WARN: skipping the step-325 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 325/600 | Acc=0.6900 | toolcall_ctx2_unseen=0.5700
+  step 326 | KL=0.0552
+  WARN: skipping the step-326 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 327 | KL=0.0566
+  WARN: skipping the step-327 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 328 | KL=0.0520
+  WARN: skipping the step-328 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 329 | KL=0.0595
+  WARN: skipping the step-329 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 330 | KL=0.0583
+  WARN: skipping the step-330 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 331 | KL=0.0540
+  WARN: skipping the step-331 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 332 | KL=0.0536
+  WARN: skipping the step-332 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 333 | KL=0.0535
+  WARN: skipping the step-333 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 334 | KL=0.0566
+  WARN: skipping the step-334 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 335 | KL=0.0497
+  WARN: skipping the step-335 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 336 | KL=0.0578
+  WARN: skipping the step-336 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 337 | KL=0.0597
+  WARN: skipping the step-337 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 338 | KL=0.0610
+  WARN: skipping the step-338 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 339 | KL=0.0596
+  WARN: skipping the step-339 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 340 | KL=0.0485
+  WARN: skipping the step-340 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 341 | KL=0.0568
+  WARN: skipping the step-341 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 342 | KL=0.0614
+  WARN: skipping the step-342 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 343 | KL=0.0544
+  WARN: skipping the step-343 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 344 | KL=0.0522
+  WARN: skipping the step-344 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 345 | KL=0.0484
+  WARN: skipping the step-345 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 346 | KL=0.0556
+  WARN: skipping the step-346 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 347 | KL=0.0619
+  WARN: skipping the step-347 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 348 | KL=0.0531
+  WARN: skipping the step-348 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 349 | KL=0.0510
+  WARN: skipping the step-349 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 350 | KL=0.0634
+  WARN: skipping the step-350 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 350/600 | Acc=0.6860 | toolcall_ctx2_unseen=0.5680
+  step 351 | KL=0.0506
+  WARN: skipping the step-351 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 352 | KL=0.0591
+  WARN: skipping the step-352 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 353 | KL=0.0538
+  WARN: skipping the step-353 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 354 | KL=0.0629
+  WARN: skipping the step-354 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 355 | KL=0.0526
+  WARN: skipping the step-355 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 356 | KL=0.0604
+  WARN: skipping the step-356 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 357 | KL=0.0618
+  WARN: skipping the step-357 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 358 | KL=0.0487
+  WARN: skipping the step-358 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 359 | KL=0.0562
+  WARN: skipping the step-359 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 360 | KL=0.0514
+  WARN: skipping the step-360 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 361 | KL=0.0551
+  WARN: skipping the step-361 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 362 | KL=0.0605
+  WARN: skipping the step-362 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 363 | KL=0.0599
+  WARN: skipping the step-363 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 364 | KL=0.0535
+  WARN: skipping the step-364 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 365 | KL=0.0572
+  WARN: skipping the step-365 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 366 | KL=0.0506
+  WARN: skipping the step-366 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 367 | KL=0.0578
+  WARN: skipping the step-367 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 368 | KL=0.0574
+  WARN: skipping the step-368 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 369 | KL=0.0460
+  WARN: skipping the step-369 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 370 | KL=0.0561
+  WARN: skipping the step-370 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 371 | KL=0.0498
+  WARN: skipping the step-371 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 372 | KL=0.0560
+  WARN: skipping the step-372 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 373 | KL=0.0680
+  WARN: skipping the step-373 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 374 | KL=0.0522
+  WARN: skipping the step-374 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 375 | KL=0.0514
+  WARN: skipping the step-375 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 375/600 | Acc=0.6920 | toolcall_ctx2_unseen=0.5660
+  step 376 | KL=0.0559
+  WARN: skipping the step-376 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 377 | KL=0.0521
+  WARN: skipping the step-377 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 378 | KL=0.0579
+  WARN: skipping the step-378 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 379 | KL=0.0552
+  WARN: skipping the step-379 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 380 | KL=0.0510
+  WARN: skipping the step-380 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 381 | KL=0.0549
+  WARN: skipping the step-381 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 382 | KL=0.0521
+  WARN: skipping the step-382 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 383 | KL=0.0467
+  WARN: skipping the step-383 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 384 | KL=0.0520
+  WARN: skipping the step-384 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 385 | KL=0.0543
+  WARN: skipping the step-385 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 386 | KL=0.0551
+  WARN: skipping the step-386 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 387 | KL=0.0655
+  WARN: skipping the step-387 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 388 | KL=0.0543
+  WARN: skipping the step-388 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 389 | KL=0.0596
+  WARN: skipping the step-389 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 390 | KL=0.0508
+  WARN: skipping the step-390 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 391 | KL=0.0469
+  WARN: skipping the step-391 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 392 | KL=0.0553
+  WARN: skipping the step-392 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 393 | KL=0.0480
+  WARN: skipping the step-393 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 394 | KL=0.0563
+  WARN: skipping the step-394 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 395 | KL=0.0722
+  WARN: skipping the step-395 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 396 | KL=0.0581
+  WARN: skipping the step-396 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 397 | KL=0.0577
+  WARN: skipping the step-397 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 398 | KL=0.0528
+  WARN: skipping the step-398 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 399 | KL=0.0454
+  WARN: skipping the step-399 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 400 | KL=0.0524
+  WARN: skipping the step-400 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 400/600 | Acc=0.6900 | toolcall_ctx2_unseen=0.5600
+  step 401 | KL=0.0505
+  WARN: skipping the step-401 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 402 | KL=0.0578
+  WARN: skipping the step-402 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 403 | KL=0.0565
+  WARN: skipping the step-403 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 404 | KL=0.0655
+  WARN: skipping the step-404 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 405 | KL=0.0501
+  WARN: skipping the step-405 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 406 | KL=0.0532
+  WARN: skipping the step-406 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 407 | KL=0.0515
+  WARN: skipping the step-407 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 408 | KL=0.0461
+  WARN: skipping the step-408 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 409 | KL=0.0544
+  WARN: skipping the step-409 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 410 | KL=0.0536
+  WARN: skipping the step-410 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 411 | KL=0.0470
+  WARN: skipping the step-411 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 412 | KL=0.0658
+  WARN: skipping the step-412 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 413 | KL=0.0462
+  WARN: skipping the step-413 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 414 | KL=0.0537
+  WARN: skipping the step-414 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 415 | KL=0.0526
+  WARN: skipping the step-415 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 416 | KL=0.0525
+  WARN: skipping the step-416 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 417 | KL=0.0517
+  WARN: skipping the step-417 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 418 | KL=0.0515
+  WARN: skipping the step-418 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 419 | KL=0.0531
+  WARN: skipping the step-419 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 420 | KL=0.0485
+  WARN: skipping the step-420 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 421 | KL=0.0471
+  WARN: skipping the step-421 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 422 | KL=0.0527
+  WARN: skipping the step-422 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 423 | KL=0.0504
+  WARN: skipping the step-423 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 424 | KL=0.0583
+  WARN: skipping the step-424 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 425 | KL=0.0499
+  WARN: skipping the step-425 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 425/600 | Acc=0.6860 | toolcall_ctx2_unseen=0.5660
+  step 426 | KL=0.0456
+  WARN: skipping the step-426 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 427 | KL=0.0523
+  WARN: skipping the step-427 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 428 | KL=0.0563
+  WARN: skipping the step-428 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 429 | KL=0.0401
+  WARN: skipping the step-429 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 430 | KL=0.0566
+  WARN: skipping the step-430 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 431 | KL=0.0478
+  WARN: skipping the step-431 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 432 | KL=0.0548
+  WARN: skipping the step-432 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 433 | KL=0.0436
+  WARN: skipping the step-433 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 434 | KL=0.0463
+  WARN: skipping the step-434 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 435 | KL=0.0560
+  WARN: skipping the step-435 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 436 | KL=0.0548
+  WARN: skipping the step-436 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 437 | KL=0.0430
+  WARN: skipping the step-437 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 438 | KL=0.0548
+  WARN: skipping the step-438 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 439 | KL=0.0525
+  WARN: skipping the step-439 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 440 | KL=0.0516
+  WARN: skipping the step-440 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 441 | KL=0.0400
+  WARN: skipping the step-441 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 442 | KL=0.0543
+  WARN: skipping the step-442 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 443 | KL=0.0518
+  WARN: skipping the step-443 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 444 | KL=0.0518
+  WARN: skipping the step-444 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 445 | KL=0.0460
+  WARN: skipping the step-445 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 446 | KL=0.0507
+  WARN: skipping the step-446 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 447 | KL=0.0486
+  WARN: skipping the step-447 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 448 | KL=0.0511
+  WARN: skipping the step-448 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 449 | KL=0.0521
+  WARN: skipping the step-449 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 450 | KL=0.0509
+  WARN: skipping the step-450 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 450/600 | Acc=0.6900 | toolcall_ctx2_unseen=0.5640
+  step 451 | KL=0.0528
+  WARN: skipping the step-451 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 452 | KL=0.0471
+  WARN: skipping the step-452 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 453 | KL=0.0561
+  WARN: skipping the step-453 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 454 | KL=0.0542
+  WARN: skipping the step-454 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 455 | KL=0.0501
+  WARN: skipping the step-455 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 456 | KL=0.0578
+  WARN: skipping the step-456 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 457 | KL=0.0466
+  WARN: skipping the step-457 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 458 | KL=0.0494
+  WARN: skipping the step-458 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 459 | KL=0.0473
+  WARN: skipping the step-459 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 460 | KL=0.0529
+  WARN: skipping the step-460 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 461 | KL=0.0516
+  WARN: skipping the step-461 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 462 | KL=0.0551
+  WARN: skipping the step-462 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 463 | KL=0.0532
+  WARN: skipping the step-463 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 464 | KL=0.0452
+  WARN: skipping the step-464 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 465 | KL=0.0495
+  WARN: skipping the step-465 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 466 | KL=0.0478
+  WARN: skipping the step-466 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 467 | KL=0.0489
+  WARN: skipping the step-467 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 468 | KL=0.0565
+  WARN: skipping the step-468 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 469 | KL=0.0522
+  WARN: skipping the step-469 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 470 | KL=0.0509
+  WARN: skipping the step-470 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 471 | KL=0.0502
+  WARN: skipping the step-471 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 472 | KL=0.0510
+  WARN: skipping the step-472 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 473 | KL=0.0484
+  WARN: skipping the step-473 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 474 | KL=0.0484
+  WARN: skipping the step-474 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 475 | KL=0.0478
+  WARN: skipping the step-475 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 475/600 | Acc=0.6840 | toolcall_ctx2_unseen=0.5620
+  step 476 | KL=0.0505
+  WARN: skipping the step-476 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 477 | KL=0.0477
+  WARN: skipping the step-477 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 478 | KL=0.0488
+  WARN: skipping the step-478 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 479 | KL=0.0652
+  WARN: skipping the step-479 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 480 | KL=0.0441
+  WARN: skipping the step-480 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 481 | KL=0.0456
+  WARN: skipping the step-481 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 482 | KL=0.0551
+  WARN: skipping the step-482 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 483 | KL=0.0531
+  WARN: skipping the step-483 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 484 | KL=0.0497
+  WARN: skipping the step-484 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 485 | KL=0.0557
+  WARN: skipping the step-485 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 486 | KL=0.0453
+  WARN: skipping the step-486 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 487 | KL=0.0541
+  WARN: skipping the step-487 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 488 | KL=0.0509
+  WARN: skipping the step-488 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 489 | KL=0.0461
+  WARN: skipping the step-489 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 490 | KL=0.0506
+  WARN: skipping the step-490 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 491 | KL=0.0603
+  WARN: skipping the step-491 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 492 | KL=0.0462
+  WARN: skipping the step-492 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 493 | KL=0.0560
+  WARN: skipping the step-493 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 494 | KL=0.0512
+  WARN: skipping the step-494 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 495 | KL=0.0435
+  WARN: skipping the step-495 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 496 | KL=0.0499
+  WARN: skipping the step-496 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 497 | KL=0.0488
+  WARN: skipping the step-497 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 498 | KL=0.0474
+  WARN: skipping the step-498 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 499 | KL=0.0544
+  WARN: skipping the step-499 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 500 | KL=0.0487
+  WARN: skipping the step-500 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 500/600 | Acc=0.6860 | toolcall_ctx2_unseen=0.5560
+  step 501 | KL=0.0497
+  WARN: skipping the step-501 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 502 | KL=0.0485
+  WARN: skipping the step-502 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 503 | KL=0.0423
+  WARN: skipping the step-503 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 504 | KL=0.0641
+  WARN: skipping the step-504 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 505 | KL=0.0531
+  WARN: skipping the step-505 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 506 | KL=0.0540
+  WARN: skipping the step-506 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 507 | KL=0.0449
+  WARN: skipping the step-507 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 508 | KL=0.0380
+  WARN: skipping the step-508 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 509 | KL=0.0429
+  WARN: skipping the step-509 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 510 | KL=0.0536
+  WARN: skipping the step-510 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 511 | KL=0.0492
+  WARN: skipping the step-511 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 512 | KL=0.0491
+  WARN: skipping the step-512 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 513 | KL=0.0528
+  WARN: skipping the step-513 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 514 | KL=0.0466
+  WARN: skipping the step-514 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 515 | KL=0.0483
+  WARN: skipping the step-515 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 516 | KL=0.0644
+  WARN: skipping the step-516 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 517 | KL=0.0485
+  WARN: skipping the step-517 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 518 | KL=0.0431
+  WARN: skipping the step-518 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 519 | KL=0.0527
+  WARN: skipping the step-519 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 520 | KL=0.0513
+  WARN: skipping the step-520 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 521 | KL=0.0497
+  WARN: skipping the step-521 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 522 | KL=0.0495
+  WARN: skipping the step-522 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 523 | KL=0.0466
+  WARN: skipping the step-523 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 524 | KL=0.0450
+  WARN: skipping the step-524 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 525 | KL=0.0519
+  WARN: skipping the step-525 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 525/600 | Acc=0.6840 | toolcall_ctx2_unseen=0.5620
+  step 526 | KL=0.0516
+  WARN: skipping the step-526 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 527 | KL=0.0496
+  WARN: skipping the step-527 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 528 | KL=0.0483
+  WARN: skipping the step-528 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 529 | KL=0.0457
+  WARN: skipping the step-529 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 530 | KL=0.0464
+  WARN: skipping the step-530 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 531 | KL=0.0484
+  WARN: skipping the step-531 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 532 | KL=0.0479
+  WARN: skipping the step-532 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 533 | KL=0.0586
+  WARN: skipping the step-533 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 534 | KL=0.0520
+  WARN: skipping the step-534 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 535 | KL=0.0446
+  WARN: skipping the step-535 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 536 | KL=0.0486
+  WARN: skipping the step-536 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 537 | KL=0.0700
+  WARN: skipping the step-537 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 538 | KL=0.0549
+  WARN: skipping the step-538 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 539 | KL=0.0508
+  WARN: skipping the step-539 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 540 | KL=0.0439
+  WARN: skipping the step-540 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 541 | KL=0.0487
+  WARN: skipping the step-541 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 542 | KL=0.0443
+  WARN: skipping the step-542 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 543 | KL=0.0478
+  WARN: skipping the step-543 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 544 | KL=0.0498
+  WARN: skipping the step-544 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 545 | KL=0.0496
+  WARN: skipping the step-545 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 546 | KL=0.0497
+  WARN: skipping the step-546 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 547 | KL=0.0462
+  WARN: skipping the step-547 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 548 | KL=0.0460
+  WARN: skipping the step-548 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 549 | KL=0.0469
+  WARN: skipping the step-549 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 550 | KL=0.0441
+  WARN: skipping the step-550 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 550/600 | Acc=0.6920 | toolcall_ctx2_unseen=0.5560
+  step 551 | KL=0.0498
+  WARN: skipping the step-551 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 552 | KL=0.0495
+  WARN: skipping the step-552 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 553 | KL=0.0483
+  WARN: skipping the step-553 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 554 | KL=0.0489
+  WARN: skipping the step-554 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 555 | KL=0.0481
+  WARN: skipping the step-555 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 556 | KL=0.0467
+  WARN: skipping the step-556 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 557 | KL=0.0481
+  WARN: skipping the step-557 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 558 | KL=0.0381
+  WARN: skipping the step-558 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 559 | KL=0.0489
+  WARN: skipping the step-559 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 560 | KL=0.0523
+  WARN: skipping the step-560 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 561 | KL=0.0422
+  WARN: skipping the step-561 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 562 | KL=0.0519
+  WARN: skipping the step-562 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 563 | KL=0.0503
+  WARN: skipping the step-563 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 564 | KL=0.0462
+  WARN: skipping the step-564 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 565 | KL=0.0499
+  WARN: skipping the step-565 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 566 | KL=0.0441
+  WARN: skipping the step-566 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 567 | KL=0.0457
+  WARN: skipping the step-567 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 568 | KL=0.0529
+  WARN: skipping the step-568 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 569 | KL=0.0458
+  WARN: skipping the step-569 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 570 | KL=0.0439
+  WARN: skipping the step-570 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 571 | KL=0.0455
+  WARN: skipping the step-571 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 572 | KL=0.0480
+  WARN: skipping the step-572 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 573 | KL=0.0456
+  WARN: skipping the step-573 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 574 | KL=0.0780
+  WARN: skipping the step-574 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 575 | KL=0.0452
+  WARN: skipping the step-575 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 575/600 | Acc=0.6900 | toolcall_ctx2_unseen=0.5560
+  step 576 | KL=0.0473
+  WARN: skipping the step-576 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 577 | KL=0.0470
+  WARN: skipping the step-577 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 578 | KL=0.0473
+  WARN: skipping the step-578 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 579 | KL=0.0493
+  WARN: skipping the step-579 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 580 | KL=0.0499
+  WARN: skipping the step-580 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 581 | KL=0.0458
+  WARN: skipping the step-581 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 582 | KL=0.0493
+  WARN: skipping the step-582 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 583 | KL=0.0447
+  WARN: skipping the step-583 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 584 | KL=0.0510
+  WARN: skipping the step-584 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 585 | KL=0.0448
+  WARN: skipping the step-585 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 586 | KL=0.0516
+  WARN: skipping the step-586 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 587 | KL=0.0398
+  WARN: skipping the step-587 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 588 | KL=0.0470
+  WARN: skipping the step-588 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 589 | KL=0.0453
+  WARN: skipping the step-589 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 590 | KL=0.0497
+  WARN: skipping the step-590 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 591 | KL=0.0494
+  WARN: skipping the step-591 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 592 | KL=0.0505
+  WARN: skipping the step-592 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 593 | KL=0.0451
+  WARN: skipping the step-593 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 594 | KL=0.0490
+  WARN: skipping the step-594 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 595 | KL=0.0434
+  WARN: skipping the step-595 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 596 | KL=0.0472
+  WARN: skipping the step-596 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 597 | KL=0.0484
+  WARN: skipping the step-597 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 598 | KL=0.0497
+  WARN: skipping the step-598 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 599 | KL=0.0383
+  WARN: skipping the step-599 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  step 600 | KL=0.0444
+  WARN: skipping the step-600 checkpoint: 5.1 GB free in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2, ~7.0 GB needed
+  [eval] step 600/600 | Acc=0.6820 | toolcall_ctx2_unseen=0.5540
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s2

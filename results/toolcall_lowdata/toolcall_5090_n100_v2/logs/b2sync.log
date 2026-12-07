@@ -646,3 +646,124 @@
 2026-12-06T21:10:22Z final   toolcall_ctx2-grad-r32-fp32-st600-s1
 2026-12-06T21:10:29Z final   toolcall_ctx2-grad-full-fp32-st600-s1
 2026-12-06T21:10:31Z done   Total size: 37.597 GiB (40369946974 Byte)
+2026-12-06T22:05:30Z start
+2026-12-06T22:06:01Z done   Total size: 37.643 GiB (40419280352 Byte)
+2026-12-06T22:08:19Z start
+2026-12-06T22:08:56Z done   Total size: 37.575 GiB (40346063617 Byte)
+2026-12-06T22:18:12Z start
+2026-12-06T22:18:39Z done   Total size: 37.575 GiB (40346253321 Byte)
+2026-12-06T22:44:42Z start
+2026/12/06 22:45:00 ERROR : _content_kg.sh_grad-mask75-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a3604601cde9adc3f6bf1763eece94ef82465fa8" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "ae58af3ff4c18b117a5c546ab457c651127a35bd"
+2026/12/06 22:45:00 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a3604601cde9adc3f6bf1763eece94ef82465fa8" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "ae58af3ff4c18b117a5c546ab457c651127a35bd"
+2026/12/06 22:45:01 ERROR : Attempt 2/2 succeeded
+2026-12-06T22:45:12Z young   toolcall_ctx2-grad-mask75-fp32-st600-s1 (running for 27 min): no resumable copy yet
+2026-12-06T22:45:14Z done   Total size: 37.618 GiB (40392081187 Byte)
+2026-12-06T22:49:40Z start
+2026/12/06 22:49:59 ERROR : _content_kd.sh_kd-fp32-m3_s2.log: Failed to copy: Post "https://pod-050-1036-17.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501036_t0045": can't copy - source file is being updated (size changed from 1681 to 1725)
+2026/12/06 22:49:59 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1053-14.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0008": can't copy - source file is being updated (size changed from 62106 to 62374)
+2026/12/06 22:50:00 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1053-14.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0008": can't copy - source file is being updated (size changed from 62106 to 62374)
+2026/12/06 22:50:03 ERROR : _content_kd.sh_kd-fp32-m3_s2.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a473d9c6d916f095e9eb44ed81c067edf8465180" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "0c0769fbd6d8c89ea11641358daf1e3aa8d1bbcd"
+2026/12/06 22:50:03 ERROR : Attempt 2/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a473d9c6d916f095e9eb44ed81c067edf8465180" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "0c0769fbd6d8c89ea11641358daf1e3aa8d1bbcd"
+2026/12/06 22:50:18 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3-st600-s2/toolcall_ctx2-kd-fp32-m3-st600-s2.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "fe17c1ee7fbb492b04746701690a9300a493b457" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "50f600ae374ab721076746df34929e95bf532cde"
+2026/12/06 22:50:18 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "fe17c1ee7fbb492b04746701690a9300a493b457" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "50f600ae374ab721076746df34929e95bf532cde"
+2026/12/06 22:50:20 ERROR : Attempt 2/2 succeeded
+2026-12-06T22:53:05Z another sync is running
+2026-12-06T22:54:55Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-06T22:54:57Z done   Total size: 39.469 GiB (42380047505 Byte)
+2026-12-06T23:15:14Z start
+2026/12/06 23:15:39 ERROR : _content_kg.sh_grad-mask75-fp32_s2.log: Failed to copy: Checksum did not match data received (400 bad_request)
+2026/12/06 23:15:39 ERROR : Attempt 1/2 failed with 1 errors and: Checksum did not match data received (400 bad_request)
+2026/12/06 23:15:40 ERROR : Attempt 2/2 succeeded
+2026-12-06T23:16:00Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-06T23:16:00Z young   toolcall_ctx2-grad-mask75-fp32-st600-s2 (running for 22 min): no resumable copy yet
+2026-12-06T23:16:02Z done   Total size: 39.545 GiB (42460708416 Byte)
+2026-12-06T23:26:39Z start
+2026/12/06 23:27:02 ERROR : _content_kd.sh_kd-fp32-m3_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "8eea3401fb461d24b543368eb0b1f134d673f4f3" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "1faaf03551be14be8d091060a433afc8c900da6d"
+2026/12/06 23:27:02 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "67932619536df6b6b4f648921d0cc87a65d1e5a9" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d1f2ed814196105faf3be2131f778e79eb5aa591"
+2026/12/06 23:27:03 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "67932619536df6b6b4f648921d0cc87a65d1e5a9" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d1f2ed814196105faf3be2131f778e79eb5aa591"
+2026/12/06 23:27:03 ERROR : _content_kd.sh_kd-fp32-m3_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "4ee5c6b7a41db075b0fdc3a0a229e92854d47d88" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "57937261b4bc050e97abd851d7e8c7834f435c97"
+2026/12/06 23:27:05 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "cee70bcbbb1353b00090efff82084b165673770a" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "974c58d2ee6b8d52265715bda0b4ed8721602ab3"
+2026/12/06 23:27:05 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "cee70bcbbb1353b00090efff82084b165673770a" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "974c58d2ee6b8d52265715bda0b4ed8721602ab3"
+2026/12/06 23:27:18 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3-st600-s3/toolcall_ctx2-kd-fp32-m3-st600-s3.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "b1272a9821ab4ca1d66c2b06172fed1423a2ae94" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "684a1f7c21549edc28f3ab317a38d2a6f6843f1f"
+2026/12/06 23:27:18 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "b1272a9821ab4ca1d66c2b06172fed1423a2ae94" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "684a1f7c21549edc28f3ab317a38d2a6f6843f1f"
+2026/12/06 23:27:20 ERROR : Attempt 2/2 succeeded
+2026-12-06T23:28:09Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-06T23:28:18Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-06T23:28:20Z done   Total size: 41.396 GiB (44448886125 Byte)
+2026-12-06T23:30:09Z start
+2026-12-06T23:30:41Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-06T23:30:49Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-06T23:30:51Z done   Total size: 41.396 GiB (44449052966 Byte)
+2026-12-06T23:46:02Z start
+2026/12/06 23:46:30 ERROR : _content_kg.sh_grad-mask75-fp32_s3.log: Failed to copy: Post "https://pod-050-1052-15.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0034": can't copy - source file is being updated (size changed from 74091 to 74353)
+2026/12/06 23:46:31 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "e0f0bdb6dda44b5a77febbb34c303d54350d2f02" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "66b6e191c4dd52ad8bab269a5687b09725552dbf"
+2026/12/06 23:46:31 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "e0f0bdb6dda44b5a77febbb34c303d54350d2f02" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "66b6e191c4dd52ad8bab269a5687b09725552dbf"
+2026/12/06 23:46:33 ERROR : _content_kg.sh_grad-mask75-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "099890ee90e41f5ea0a7b0b1737880e1e89b14d2" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "f4f26c1a490c09b8e263cec680d2cd19469bdb54"
+2026/12/06 23:46:33 ERROR : Attempt 2/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "099890ee90e41f5ea0a7b0b1737880e1e89b14d2" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "f4f26c1a490c09b8e263cec680d2cd19469bdb54"
+2026-12-06T23:46:52Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-06T23:47:00Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-06T23:47:00Z young   toolcall_ctx2-grad-mask75-fp32-st600-s3 (running for 16 min): no resumable copy yet
+2026-12-06T23:47:02Z done   Total size: 41.460 GiB (44517780413 Byte)
+2026-12-07T00:03:28Z start
+2026-12-07T00:05:27Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T00:05:36Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T00:05:45Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T00:05:47Z done   Total size: 43.315 GiB (46509168510 Byte)
+2026-12-07T00:17:02Z start
+2026/12/07 00:17:13 ERROR : _content_kg.sh_grad-r32last-fp32_s1.log: Failed to copy: Post "https://pod-050-1000-16.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501000_t0024": can't copy - source file is being updated (size changed from 70305 to 70540)
+2026/12/07 00:17:14 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d58156cdc9410de0ccfcc1776e24a1c3a72cee1b" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "e17d043db03b006142727b0d8640a302e1a8ac25"
+2026/12/07 00:17:14 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d58156cdc9410de0ccfcc1776e24a1c3a72cee1b" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "e17d043db03b006142727b0d8640a302e1a8ac25"
+2026/12/07 00:17:16 ERROR : _content_kg.sh_grad-r32last-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "ee64f505a6eacb5cd46b901a718dc595da40f154" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "8c03f5889eccdc30fcc228a6d4e2bf440888f6a2"
+2026/12/07 00:17:16 ERROR : Attempt 2/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "ee64f505a6eacb5cd46b901a718dc595da40f154" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "8c03f5889eccdc30fcc228a6d4e2bf440888f6a2"
+2026-12-07T00:17:36Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T00:17:44Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T00:17:52Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T00:17:54Z done   Total size: 43.315 GiB (46509434518 Byte)
+2026-12-07T00:32:33Z start
+2026/12/07 00:32:57 ERROR : _content_kd.sh_kd-fp32-m3ck_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d1bb5e10d4e99ae0faef4eeb5ecfaf121f81b38e" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "3c09f6da4c94fbaac8eed4f52fb009c9bc13c3f5"
+2026/12/07 00:32:57 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d1bb5e10d4e99ae0faef4eeb5ecfaf121f81b38e" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "3c09f6da4c94fbaac8eed4f52fb009c9bc13c3f5"
+2026/12/07 00:32:58 ERROR : _content_kd.sh_kd-fp32-m3ck_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "4035dbaf7cd8e60e64fa5356be7139d9f7f91cc7" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "730dbd60707cf620d3ca4d0089b5e7c982cafebb"
+2026/12/07 00:32:59 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "3e789dc326f0f820bb8eca2c8f5ba745f67b3def" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d0468549f695be49a1e3d8d987148973e479f37a"
+2026/12/07 00:32:59 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "3e789dc326f0f820bb8eca2c8f5ba745f67b3def" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d0468549f695be49a1e3d8d987148973e479f37a"
+2026/12/07 00:33:12 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m3ck-st600-s1/toolcall_ctx2-kd-fp32-m3ck-st600-s1.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "20b268ef23c938f055841aa7a0f5c8ee1001d8d4" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "ec0bbee78cfc06b0423111ba6a76b2e6d3d81da3"
+2026/12/07 00:33:12 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "20b268ef23c938f055841aa7a0f5c8ee1001d8d4" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "ec0bbee78cfc06b0423111ba6a76b2e6d3d81da3"
+2026/12/07 00:33:15 ERROR : Attempt 2/2 succeeded
+2026-12-07T00:33:25Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T00:33:33Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T00:33:41Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T00:33:43Z done   Total size: 43.316 GiB (46509909629 Byte)
+2026-12-07T00:36:15Z start
+2026-12-07T00:36:55Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T00:37:04Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T00:37:12Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T00:37:14Z done   Total size: 43.316 GiB (46510086717 Byte)
+2026-12-07T00:39:41Z start
+2026-12-07T00:40:22Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T00:40:30Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T00:40:38Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T00:40:40Z done   Total size: 43.316 GiB (46510325602 Byte)
+2026-12-07T00:47:55Z start
+2026-12-07T00:48:37Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T00:48:45Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T00:48:53Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T00:48:55Z done   Total size: 43.349 GiB (46545105213 Byte)
+2026-12-07T01:14:39Z start
+2026-12-07T01:15:22Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T01:15:31Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T01:15:39Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T01:15:41Z done   Total size: 43.349 GiB (46545818297 Byte)
+2026-12-07T01:18:55Z start
+2026-12-07T01:19:36Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T01:19:44Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T01:19:52Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T01:19:54Z done   Total size: 43.349 GiB (46545920247 Byte)
+2026-12-07T01:41:52Z start
+2026-12-07T01:42:41Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T01:42:49Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T01:42:57Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T01:42:59Z done   Total size: 43.350 GiB (46546536350 Byte)
+2026-12-07T01:43:02Z start
+2026-12-07T01:43:48Z final   toolcall_ctx2-grad-mask75-fp32-st600-s3
+2026-12-07T01:43:56Z final   toolcall_ctx2-grad-mask75-fp32-st600-s2
+2026-12-07T01:44:04Z final   toolcall_ctx2-grad-mask75-fp32-st600-s1
+2026-12-07T01:44:07Z done   Total size: 43.350 GiB (46546536654 Byte)

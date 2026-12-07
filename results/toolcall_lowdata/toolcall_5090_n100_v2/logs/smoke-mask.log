@@ -1,0 +1,55 @@
+Train: 5000 | Test: 500
+Training subset: 100 of 5000 prompts (subset seed 1)
+[graph] filler mask: 14 token strings occur in at least 75% of the 100 training examples: ');' 'Call' '<|im_end|>' '.' 'Request' ')' ')\n' 'Context' '.\n' 'Tools' ':' ',' "'s" ' is'
+Membership cache /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/63ccd391d7661ed3-m02a91c702a.pt was written under other code (2a2bbe5e6e24 -> d76e8da8fb06); starting empty
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/63ccd391d7661ed3-m02a91c702a.pt (0 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/63ccd391d7661ed3.pt (0 prompts cached)
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.0000
+  Teacher baseline accuracy: 0.9900
+  Student baseline [toolcall_ctx2_unseen]: 0.0000
+  Teacher baseline [toolcall_ctx2_unseen]: 0.9540
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Tools: call_contact(name); calculate_tip(amount, percent); split_bill(amount, people); send_sms(to, text)\nContext: Xan i'
+  answer:  ' split_bill(amount: 4, people: 94)'
+  tokens:  68 total, 54 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=Qwen/Qwen2.5-0.5B-Instruct | teacher=/content/models/sftq15_toolcall_ctx2/Qwen2.5-1.5B-Instruct/toolcall_ctx2/final_checkpoint | dataset=toolcall_ctx2 | steps=30 | lr=1e-05 | temp=2.0 | lambda_graph=3.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at decision-tokens | graph rows: last (only those rows attributed) | graph gradient replayed on 32 sampled rows | replay from one forward per chunk | tool-name tokens graphed: choice | output node from the last token only | sources: tokens in under 75% of training examples, own position dropped
+  sequence check passed: KD batch, graph term, adapter and eval agree on 61 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=12.7148 | Graph=0.0391 | Graph(whole rows)=0.0338 | |g_KL|=381.3239 | |g_graph|=8.7446 | ratio=0.0229 | cos=+0.1953 | signflip=0.007 | clip=383.128 | dtheta=1.194e-03 | graph 5s (teacher 3s, student 3s, cache hits 0/4) | mem peak 21.5G resident 10.3G
+  step 2 | KL=12.4175 | Graph=0.0462 | Graph(whole rows)=0.0364 | |g_KL|=368.7109 | |g_graph|=6.3372 | ratio=0.0172 | cos=+0.2875 | signflip=0.005 | clip=370.583 | dtheta=2.140e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 24.4G resident 10.3G
+  step 3 | KL=12.4749 | Graph=0.0507 | Graph(whole rows)=0.0387 | |g_KL|=338.0388 | |g_graph|=16.9701 | ratio=0.0502 | cos=+0.1876 | signflip=0.011 | clip=341.629 | dtheta=3.074e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 24.5G resident 10.3G
+  step 4 | KL=12.1889 | Graph=0.0481 | Graph(whole rows)=0.0406 | |g_KL|=410.2969 | |g_graph|=7.2170 | ratio=0.0176 | cos=+0.2408 | signflip=0.004 | clip=412.094 | dtheta=3.746e-03 | graph 5s (teacher 3s, student 3s, cache hits 0/4) | mem peak 26.9G resident 10.3G
+  step 5 | KL=8.6534 | Graph=0.0210 | Graph(whole rows)=0.0174 | |g_KL|=354.3552 | |g_graph|=5.2910 | ratio=0.0149 | cos=+0.3275 | signflip=0.004 | clip=356.123 | dtheta=4.568e-03 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.0G resident 10.3G
+  step 6 | KL=7.3805 | Graph=0.0396 | Graph(whole rows)=0.0390 | |g_KL|=327.1854 | |g_graph|=9.1417 | ratio=0.0279 | cos=+0.0836 | signflip=0.008 | clip=328.076 | dtheta=5.355e-03 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.8G resident 10.3G
+  step 7 | KL=3.8257 | Graph=0.0378 | Graph(whole rows)=0.0288 | |g_KL|=172.9906 | |g_graph|=4.9000 | ratio=0.0283 | cos=+0.0822 | signflip=0.008 | clip=173.462 | dtheta=5.667e-03 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.6G resident 10.3G
+  step 8 | KL=2.1605 | Graph=0.0226 | Graph(whole rows)=0.0236 | |g_KL|=165.8508 | |g_graph|=4.9486 | ratio=0.0298 | cos=+0.1538 | signflip=0.006 | clip=166.684 | dtheta=5.919e-03 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.5G resident 10.3G
+  step 9 | KL=2.7604 | Graph=0.0279 | Graph(whole rows)=0.0257 | |g_KL|=222.5709 | |g_graph|=3.9910 | ratio=0.0179 | cos=+0.0610 | signflip=0.006 | clip=222.850 | dtheta=5.891e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 26.4G resident 10.3G
+  step 10 | KL=2.1995 | Graph=0.0277 | Graph(whole rows)=0.0238 | |g_KL|=101.7919 | |g_graph|=4.8056 | ratio=0.0472 | cos=+0.0611 | signflip=0.013 | clip=102.198 | dtheta=6.052e-03 | graph 4s (teacher 2s, student 2s, cache hits 1/4) | mem peak 22.6G resident 10.3G
+  step 11 | KL=1.3352 | Graph=0.0226 | Graph(whole rows)=0.0220 | |g_KL|=108.4085 | |g_graph|=3.7309 | ratio=0.0344 | cos=+0.0141 | signflip=0.010 | clip=108.525 | dtheta=5.487e-03 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.1G resident 10.3G
+  step 12 | KL=1.7322 | Graph=0.0331 | Graph(whole rows)=0.0344 | |g_KL|=127.8062 | |g_graph|=4.9817 | ratio=0.0390 | cos=+0.1305 | signflip=0.008 | clip=128.551 | dtheta=5.106e-03 | graph 4s (teacher 2s, student 2s, cache hits 1/4) | mem peak 22.4G resident 10.3G
+  step 13 | KL=0.9693 | Graph=0.0320 | Graph(whole rows)=0.0339 | |g_KL|=69.8068 | |g_graph|=4.5898 | ratio=0.0658 | cos=-0.0425 | signflip=0.037 | clip=69.762 | dtheta=4.603e-03 | graph 4s (teacher 1s, student 2s, cache hits 1/4) | mem peak 22.1G resident 10.3G
+  step 14 | KL=0.8039 | Graph=0.0273 | Graph(whole rows)=0.0279 | |g_KL|=26.3678 | |g_graph|=11.1478 | ratio=0.4228 | cos=+0.0164 | signflip=0.086 | clip=28.796 | dtheta=4.220e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 24.8G resident 10.3G
+  step 15 | KL=1.0469 | Graph=0.0327 | Graph(whole rows)=0.0354 | |g_KL|=43.5930 | |g_graph|=5.0896 | ratio=0.1168 | cos=+0.1930 | signflip=0.025 | clip=44.854 | dtheta=3.799e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 23.3G resident 10.3G
+  step 16 | KL=0.9522 | Graph=0.0240 | Graph(whole rows)=0.0344 | |g_KL|=92.0739 | |g_graph|=3.4781 | ratio=0.0378 | cos=+0.0264 | signflip=0.009 | clip=92.231 | dtheta=3.456e-03 | graph 4s (teacher 1s, student 2s, cache hits 1/4) | mem peak 22.6G resident 10.3G
+  step 17 | KL=0.6792 | Graph=0.0234 | Graph(whole rows)=0.0289 | |g_KL|=24.4288 | |g_graph|=3.6157 | ratio=0.1480 | cos=+0.1793 | signflip=0.040 | clip=25.328 | dtheta=3.111e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 23.1G resident 10.3G
+  step 18 | KL=0.6693 | Graph=0.0203 | Graph(whole rows)=0.0295 | |g_KL|=16.2955 | |g_graph|=3.1383 | ratio=0.1926 | cos=+0.0323 | signflip=0.053 | clip=16.694 | dtheta=2.763e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 23.5G resident 10.3G
+  step 19 | KL=0.5858 | Graph=0.0229 | Graph(whole rows)=0.0309 | |g_KL|=11.0751 | |g_graph|=3.3436 | ratio=0.3019 | cos=-0.0064 | signflip=0.101 | clip=11.548 | dtheta=2.458e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 26.9G resident 10.3G
+  step 20 | KL=0.8251 | Graph=0.0213 | Graph(whole rows)=0.0305 | |g_KL|=92.7488 | |g_graph|=3.6665 | ratio=0.0395 | cos=+0.2494 | signflip=0.009 | clip=93.730 | dtheta=2.123e-03 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 25.2G resident 10.3G
+  step 21 | KL=0.5925 | Graph=0.0227 | Graph(whole rows)=0.0322 | |g_KL|=17.0684 | |g_graph|=3.5631 | ratio=0.2088 | cos=+0.0033 | signflip=0.055 | clip=17.448 | dtheta=1.803e-03 | graph 4s (teacher 2s, student 3s, cache hits 1/4) | mem peak 25.8G resident 10.3G
+  step 22 | KL=0.5230 | Graph=0.0273 | Graph(whole rows)=0.0290 | |g_KL|=13.7082 | |g_graph|=3.5398 | ratio=0.2582 | cos=-0.0020 | signflip=0.076 | clip=14.151 | dtheta=1.506e-03 | graph 5s (teacher 2s, student 3s, cache hits 1/4) | mem peak 26.9G resident 10.3G
+  step 23 | KL=0.4967 | Graph=0.0180 | Graph(whole rows)=0.0279 | |g_KL|=12.1783 | |g_graph|=2.6884 | ratio=0.2208 | cos=+0.0573 | signflip=0.121 | clip=12.621 | dtheta=1.204e-03 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.7G resident 10.3G
+  step 24 | KL=0.4854 | Graph=0.0300 | Graph(whole rows)=0.0373 | |g_KL|=13.9458 | |g_graph|=4.1047 | ratio=0.2943 | cos=+0.0562 | signflip=0.114 | clip=14.757 | dtheta=9.651e-04 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.0G resident 10.3G
+  step 25 | KL=0.4993 | Graph=0.0231 | Graph(whole rows)=0.0335 | |g_KL|=12.1646 | |g_graph|=3.8889 | ratio=0.3197 | cos=+0.0215 | signflip=0.139 | clip=12.850 | dtheta=7.747e-04 | graph 4s (teacher 2s, student 3s, cache hits 0/4) | mem peak 21.5G resident 10.3G
+  [eval] step 25/30 | Acc=0.6260 | toolcall_ctx2_unseen=0.4880
+  Saved checkpoint at step 25 -> /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-mask-st30-s1/checkpoint
+  step 26 | KL=0.4591 | Graph=0.0204 | Graph(whole rows)=0.0334 | |g_KL|=7.7478 | |g_graph|=3.6340 | ratio=0.4690 | cos=+0.0142 | signflip=0.133 | clip=8.604 | dtheta=6.359e-04 | graph 5s (teacher 2s, student 3s, cache hits 0/4) | mem peak 24.9G resident 10.3G
+  step 27 | KL=0.5216 | Graph=0.0142 | Graph(whole rows)=0.0347 | |g_KL|=11.7999 | |g_graph|=2.2541 | ratio=0.1910 | cos=-0.0098 | signflip=0.099 | clip=11.992 | dtheta=5.066e-04 | graph 4s (teacher 1s, student 2s, cache hits 2/4) | mem peak 24.9G resident 10.3G
+  step 28 | KL=0.4409 | Graph=0.0284 | Graph(whole rows)=0.0412 | |g_KL|=7.5239 | |g_graph|=3.1962 | ratio=0.4248 | cos=-0.0144 | signflip=0.145 | clip=8.132 | dtheta=4.262e-04 | graph 4s (teacher 2s, student 2s, cache hits 0/4) | mem peak 21.2G resident 10.3G
+  step 29 | KL=0.4431 | Graph=0.0143 | Graph(whole rows)=0.0272 | |g_KL|=12.4620 | |g_graph|=2.6175 | ratio=0.2100 | cos=-0.0014 | signflip=0.085 | clip=12.730 | dtheta=3.520e-04 | graph 4s (teacher 1s, student 2s, cache hits 1/4) | mem peak 21.9G resident 10.3G
+  step 30 | KL=0.4196 | Graph=0.0223 | Graph(whole rows)=0.0282 | |g_KL|=10.0449 | |g_graph|=3.0227 | ratio=0.3009 | cos=-0.0263 | signflip=0.155 | clip=10.413 | dtheta=3.279e-04 | graph 4s (teacher 1s, student 2s, cache hits 1/4) | mem peak 22.2G resident 10.3G
+  [eval] step 30/30 | Acc=0.6180 | toolcall_ctx2_unseen=0.4800
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-smoke-mask-st30-s1

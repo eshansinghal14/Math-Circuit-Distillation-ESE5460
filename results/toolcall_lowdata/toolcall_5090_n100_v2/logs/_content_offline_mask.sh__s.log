@@ -1,0 +1,18 @@
+teacher targets for 50 problems (153 graphs) in 83s
+raw        acc 0.000 | graph loss 0.0389 | right nan | wrong 0.0389 | AUC wrong nan (KD loss: nan) | 60s
+kd1        acc 0.460 | graph loss 0.0571 | right 0.0557 | wrong 0.0583 | AUC wrong 0.53 (KD loss: 0.98) | 58s
+mask1      acc 0.500 | graph loss 0.0372 | right 0.0374 | wrong 0.0370 | AUC wrong 0.48 (KD loss: 0.93) | 58s
+kd2        acc 0.480 | graph loss 0.0551 | right 0.0561 | wrong 0.0543 | AUC wrong 0.44 (KD loss: 0.89) | 58s
+mask2      acc 0.580 | graph loss 0.0367 | right 0.0366 | wrong 0.0368 | AUC wrong 0.56 (KD loss: 0.91) | 58s
+mask3      acc 0.480 | graph loss 0.0360 | right 0.0364 | wrong 0.0355 | AUC wrong 0.47 (KD loss: 0.98) | 58s
+
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_distance_rows2_outlast_mask.json
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_dump_rows2_outlast_mask.pt (153 graphs, 6 models)
+raw    decisions right 47/153 = 0.307 | mean KD loss 3.2203
+kd1    decisions right 120/153 = 0.784 | mean KD loss 1.0480
+mask1  decisions right 128/153 = 0.837 | mean KD loss 0.8048
+kd2    decisions right 121/153 = 0.791 | mean KD loss 0.9728
+mask2  decisions right 130/153 = 0.850 | mean KD loss 0.7910
+mask3  decisions right 124/153 = 0.810 | mean KD loss 1.0918
+teacher decisions right 149 / 153
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/cut_hits_mask.json

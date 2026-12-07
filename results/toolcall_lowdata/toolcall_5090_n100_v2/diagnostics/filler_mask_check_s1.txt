@@ -1,0 +1,52 @@
+153 decisions, 50 problems; document frequency leave-one-problem-out over the held-out prompts
+
+mask (decision row): sources kept | teacher weight kept | of the hand list's content kept | of its filler dropped | answer's source tokens all kept
+  whole row                                    1.00 | 1.00 | 1.00 | 0.00 | 1.00
+  hand list                                    0.70 | 0.53 | 1.00 | 1.00 | 1.00
+  automatic, in under 90% of prompts           0.66 | 0.51 | 0.91 | 0.96 | 1.00
+  automatic, in under 70% of prompts           0.61 | 0.48 | 0.84 | 0.96 | 1.00
+  automatic, in under 50% of prompts           0.53 | 0.42 | 0.76 | 0.98 | 1.00
+  automatic, in under 30% of prompts           0.47 | 0.37 | 0.66 | 0.98 | 0.89
+  automatic, in under 15% of prompts           0.25 | 0.20 | 0.35 | 0.99 | 0.68
+
+AUC for a wrong decision, mean of ['kd', 'r32', 'full'] (95% interval) | within decision kind | per model | raw
+  decision row | whole row                                           0.55 (0.46-0.63) | 0.53 | kd 0.38 r32 0.66 full 0.59 | raw 0.90
+  decision row | hand list                                           0.65 (0.56-0.74) | 0.61 | kd 0.59 r32 0.68 full 0.67 | raw 0.91
+  decision row | automatic, in under 90% of prompts                  0.66 (0.58-0.75) | 0.63 | kd 0.62 r32 0.69 full 0.68 | raw 0.91
+  decision row | automatic, in under 70% of prompts                  0.66 (0.57-0.74) | 0.62 | kd 0.60 r32 0.69 full 0.68 | raw 0.91
+  decision row | automatic, in under 50% of prompts                  0.68 (0.60-0.76) | 0.64 | kd 0.62 r32 0.70 full 0.72 | raw 0.91
+  decision row | automatic, in under 30% of prompts                  0.68 (0.60-0.77) | 0.63 | kd 0.63 r32 0.70 full 0.73 | raw 0.89
+  decision row | automatic, in under 15% of prompts                  0.73 (0.64-0.81) | 0.68 | kd 0.72 r32 0.70 full 0.76 | raw 0.85
+  decision row | automatic, soft (weight 1 - frequency)              0.68 (0.60-0.77) | 0.64 | kd 0.63 r32 0.70 full 0.71 | raw 0.91
+  output row (last token) | whole row                                0.69 (0.61-0.76) | 0.62 | kd 0.59 r32 0.73 full 0.73 | raw 0.86
+  output row (last token) | hand list                                0.76 (0.68-0.84) | 0.70 | kd 0.75 r32 0.75 full 0.78 | raw 0.88
+  output row (last token) | automatic, in under 90% of prompts       0.78 (0.70-0.85) | 0.71 | kd 0.78 r32 0.76 full 0.80 | raw 0.87
+  output row (last token) | automatic, in under 70% of prompts       0.78 (0.70-0.85) | 0.71 | kd 0.77 r32 0.77 full 0.81 | raw 0.87
+  output row (last token) | automatic, in under 50% of prompts       0.79 (0.71-0.86) | 0.72 | kd 0.78 r32 0.77 full 0.83 | raw 0.86
+  output row (last token) | automatic, in under 30% of prompts       0.79 (0.71-0.86) | 0.71 | kd 0.78 r32 0.76 full 0.84 | raw 0.85
+  output row (last token) | automatic, in under 15% of prompts       0.81 (0.73-0.88) | 0.75 | kd 0.84 r32 0.75 full 0.84 | raw 0.80
+  output row (last token) | automatic, soft (weight 1 - frequency)   0.79 (0.71-0.86) | 0.72 | kd 0.79 r32 0.76 full 0.82 | raw 0.87
+
+mean distance by model:
+  decision row | whole row                                           raw 0.0436 kd 0.0593 r32 0.0173 full 0.0180
+  decision row | hand list                                           raw 0.0538 kd 0.0409 r32 0.0192 full 0.0189
+  decision row | automatic, in under 90% of prompts                  raw 0.0531 kd 0.0398 r32 0.0182 full 0.0180
+  decision row | automatic, in under 70% of prompts                  raw 0.0520 kd 0.0402 r32 0.0181 full 0.0180
+  decision row | automatic, in under 50% of prompts                  raw 0.0495 kd 0.0391 r32 0.0189 full 0.0187
+  decision row | automatic, in under 30% of prompts                  raw 0.0476 kd 0.0399 r32 0.0193 full 0.0187
+  decision row | automatic, in under 15% of prompts                  raw 0.0421 kd 0.0404 r32 0.0196 full 0.0195
+  decision row | automatic, soft (weight 1 - frequency)              raw 0.0508 kd 0.0399 r32 0.0187 full 0.0185
+  output row (last token) | whole row                                raw 0.0356 kd 0.0521 r32 0.0173 full 0.0173
+  output row (last token) | hand list                                raw 0.0412 kd 0.0381 r32 0.0188 full 0.0183
+  output row (last token) | automatic, in under 90% of prompts       raw 0.0416 kd 0.0383 r32 0.0189 full 0.0185
+  output row (last token) | automatic, in under 70% of prompts       raw 0.0416 kd 0.0387 r32 0.0187 full 0.0183
+  output row (last token) | automatic, in under 50% of prompts       raw 0.0395 kd 0.0374 r32 0.0197 full 0.0190
+  output row (last token) | automatic, in under 30% of prompts       raw 0.0392 kd 0.0384 r32 0.0199 full 0.0191
+  output row (last token) | automatic, in under 15% of prompts       raw 0.0359 kd 0.0402 r32 0.0202 full 0.0199
+  output row (last token) | automatic, soft (weight 1 - frequency)   raw 0.0405 kd 0.0385 r32 0.0193 full 0.0189
+
+example (word decision, answer ' IBM, shares: 94)'): token [frequency, teacher share of the decision row]
+  kept at under 50%: add[0.12,0.008] _to[0.12,0.006] _cart[0.12,0.009] (item[0.33,0.005] quantity[0.33,0.004] book[0.20,0.005] _flight[0.04,0.006] (origin[0.27,0.004] destination[0.27,0.002] sell[0.12,0.008] _stock[0.27,0.011] (t[0.29,0.007] icker[0.29,0.012] shares[0.27,0.007] convert[0.08,0.002] _currency[0.08,0.004] (amount[0.33,0.003] source[0.08,0.002] target[0.08,0.003] Ivy[0.18,0.011] owns[0.10,0.012] META[0.04,0.015] stock[0.12,0.017] Eli[0.18,0.021] Ben[0.27,0.039] Kim[0.18,0.010] Ivy[0.18,0.013] Eli[0.18,0.014] owns[0.10,0.009] IN[0.02,0.005] TC[0.02,0.013] stock[0.12,0.007] Ben[0.27,0.013] owns[0.10,0.009] IBM[0.02,0.027] stock[0.12,0.013] Sell[0.06,0.008] 9[0.10,0.004] 4[0.10,0.003] shares[0.27,0.008] of[0.16,0.013] Eli[0.18,0.010] stock[0.12,0.027] sell[0.12,0.007] _stock[0.27,0.012] (t[0.29,0.013] icker[0.29,0.025]
+  kept at under 15%: add[0.12,0.008] _to[0.12,0.006] _cart[0.12,0.009] _flight[0.04,0.006] sell[0.12,0.008] convert[0.08,0.002] _currency[0.08,0.004] source[0.08,0.002] target[0.08,0.003] owns[0.10,0.012] META[0.04,0.015] stock[0.12,0.017] owns[0.10,0.009] IN[0.02,0.005] TC[0.02,0.013] stock[0.12,0.007] owns[0.10,0.009] IBM[0.02,0.027] stock[0.12,0.013] Sell[0.06,0.008] 9[0.10,0.004] 4[0.10,0.003] stock[0.12,0.027] sell[0.12,0.007]
+  dropped at 50%: ' ' 's ) ); , . : Call Context Request Tools day is manager
+  prompt: Tools: add_to_cart(item, quantity); book_flight(origin, destination, day); sell_stock(ticker, shares); convert_currency(amount, source, target) / Context: Ivy owns META stock. Eli's manager is Ben. Kim's manager is Ivy. Eli owns INTC stock. Ben owns IBM stock. / Request: Sell 94 shares of Eli's manager's stock. / Call: sell_stock(ticker:
