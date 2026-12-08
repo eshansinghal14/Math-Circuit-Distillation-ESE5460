@@ -235,8 +235,33 @@ def content_source_columns(supernode_labels, filler_tokens) -> list[int]:
             if i not in own and label_token(lab) is not None and label_token(lab) not in filler_tokens]
 
 
-def scored_supernodes(supernode_labels, graph_rows: str) -> set[int]:
-    """Indices of the supernodes whose rows a --graph-rows choice scores."""
+def decision_source_rows(supernode_labels, W_T: torch.Tensor, filler_tokens, k: int) -> list[int]:
+    """The ``k`` content source nodes the teacher's decision-token row reads most (--graph-source-rows).
+
+    Their rows are the hop before the decision: for a two-hop lookup the decision row reads the
+    request's tokens, and those tokens' rows read the context entry the request points at.
+    """
+    labels = [(l[0] if l else "") for l in (supernode_labels or [])]
+    decision = [i for i in last_row_supernodes(supernode_labels) if labels[i] != OUTPUT_NODE_LABEL]
+    cols = content_source_columns(supernode_labels, filler_tokens)
+    if k <= 0 or not decision or not cols:
+        return []
+    W = W_T.detach().float().abs()
+    weight = W[decision].sum(dim=0)[cols]
+    # A candidate needs a row of its own to compare: weight on at least two content sources other
+    # than itself (the first content tokens of a prompt have none or one, a trivial distribution).
+    own_row = W[cols][:, cols] > 0
+    has_row = (own_row.sum(dim=1) - own_row.diagonal().long()) >= 2
+    weight = torch.where(has_row, weight, torch.full_like(weight, -1.0))
+    top = [i for i in weight.topk(min(k, len(cols))).indices.tolist() if float(weight[i]) >= 0]
+    return sorted(cols[i] for i in top)
+
+
+def scored_supernodes(supernode_labels, graph_rows) -> set[int]:
+    """Indices of the supernodes whose rows a --graph-rows choice scores (an explicit
+    collection of indices is returned as it is)."""
+    if not isinstance(graph_rows, str):
+        return {int(i) for i in graph_rows}
     if graph_rows == "last":
         return last_row_supernodes(supernode_labels)
     raise ValueError(f"no row subset is defined for graph_rows={graph_rows!r}")

@@ -104,7 +104,7 @@ def create_graph(
     supergraph_aggregation: str = "normalised",
     freeze_attention: bool = False,
     freeze_rms_norm: bool = False,
-    target_rows: str = "all",
+    target_rows: str | tuple = "all",        # "all", "last", or the supernode indices to attribute
     row_targets: int = 0,
     row_sample: tuple[int, int] | None = None,
     row_anchor: dict[int, RowAnchor] | None = None,
@@ -146,7 +146,7 @@ def create_graph(
     ``freeze_attention`` / ``freeze_rms_norm`` stop-gradient the attention pattern
     and the RMSNorm denominator during edge attribution (graph_loss.freeze).
     """
-    if target_rows not in TARGET_ROWS:
+    if isinstance(target_rows, str) and target_rows not in TARGET_ROWS:
         raise ValueError(f"target_rows must be one of {TARGET_ROWS}, got {target_rows!r}")
     input_ids = adapter.ensure_tokenized(prompt)
     logit_ids = target_logits = None

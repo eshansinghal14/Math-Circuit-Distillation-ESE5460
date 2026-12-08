@@ -278,6 +278,8 @@ class GraphKDConfig:
     graph_edge_topk: int = 0
     # Filler mask on the scored rows' sources; see --graph-filler-frequency (0 = off).
     graph_filler_frequency: float = 0.0
+    # Rows of the decision row's K heaviest content sources, scored too; see --graph-source-rows.
+    graph_source_rows: int = 0
     # Attribute only the neurons whose rows graph_rows scores. Same loss, a
     # fraction of the backward passes; what makes ~100 neurons per node affordable.
     graph_restrict_rows: bool = False
@@ -421,6 +423,7 @@ class GraphKDTrainer:
             graph_rows=config.graph_rows,
             graph_edge_topk=config.graph_edge_topk,
             filler_tokens=frozenset(self.graph_filler) if self.graph_filler is not None else None,
+            source_rows=config.graph_source_rows,
             restrict_target_rows=config.graph_restrict_rows,
             row_targets=config.graph_row_targets,
             row_sample=parse_row_sample(config.graph_row_sample),
@@ -1088,6 +1091,8 @@ class GraphKDTrainer:
             + (f" | {cfg.graph_position_bands} depth bands per position" if cfg.graph_position_bands > 1 else "")
             + (" | output node from the last token only" if cfg.output_node_positions == "last" else "")
             + (f" | top-{cfg.graph_edge_topk} teacher edges per row" if cfg.graph_edge_topk else "")
+            + (f" | plus the rows of the decision row's {cfg.graph_source_rows} heaviest content sources"
+               if cfg.graph_source_rows else "")
             + (f" | sources: tokens in under {cfg.graph_filler_frequency:.0%} of training examples, own position dropped"
                if cfg.graph_filler_frequency else "")
         )
@@ -1387,6 +1392,14 @@ def build_parser() -> argparse.ArgumentParser:
              "0.79 for the decision / last-token output row) where the whole rows are near chance.",
     )
     group.add_argument(
+        "--graph-source-rows", type=int, nargs="+", default=[0], dest="graph_source_rows",
+        help="With --graph-filler-frequency: also score the rows of the K content tokens the teacher's "
+             "decision-token row reads most (0 = off), under the same mask and without their own position. "
+             "The last-token rows keep half of the loss; the K source rows share the other half. The hop "
+             "before the decision: on a two-hop lookup the request tokens' rows read the context entry the "
+             "request points at. The teacher's target then holds every row.",
+    )
+    group.add_argument(
         "--graph-edge-topk", type=int, nargs="+", default=[0], dest="graph_edge_topk",
         help="Keep only each teacher row's k strongest edges (0 = all); teacher and student are "
              "compared on those columns. On svamp_cot rows spread over ~70 sources and the top 10 "
@@ -1465,6 +1478,7 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_rows=args.graph_rows,
         graph_edge_topk=args.graph_edge_topk,
         graph_filler_frequency=args.graph_filler_frequency,
+        graph_source_rows=args.graph_source_rows,
         graph_restrict_rows=args.graph_restrict_rows,
         graph_row_targets=args.graph_row_targets,
         graph_row_sample=args.graph_row_sample,

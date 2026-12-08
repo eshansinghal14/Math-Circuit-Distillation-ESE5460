@@ -18,7 +18,8 @@ import torch
 from utils import bos_mode
 
 from graph_loss.create_graph import choose_membership, create_graph
-from graph_loss.graph import SuperGraph, content_source_columns, last_row_supernodes, share_floor
+from graph_loss.graph import (SuperGraph, content_source_columns, decision_source_rows, last_row_supernodes,
+                              share_floor)
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
 from graph_loss.loss import compute_graph_loss
 
@@ -98,6 +99,12 @@ class GraphAuxConfig:
     # own position (graph.content_source_columns). None = every source. Applied by the loss, so the
     # teacher's cached targets do not depend on it.
     filler_tokens: frozenset | None = None
+    # --graph-source-rows K (with the filler mask and graph_rows "last"): also score the rows of the K
+    # content tokens the teacher's decision row reads most (graph.decision_source_rows), under the same
+    # mask. The last-token rows keep half of the loss, the source rows share the other half. The
+    # teacher's target then holds every row (it decides which rows these are); the student attributes
+    # only the scored ones.
+    source_rows: int = 0
     # Pinned student membership (graph_kd --pin-student-membership): each prompt's
     # student supernodes are chosen once on a frozen reference copy of the student
     # (membership_adapter) and stored in membership_cache, so the graph loss is a
@@ -225,7 +232,9 @@ def graph_code_digest() -> str:
 
 
 def _target_rows(config: GraphAuxConfig) -> str:
-    """Which neurons' rows create_graph attributes for this config."""
+    """Which neurons' rows create_graph attributes for this config (the teacher's target)."""
+    if config.source_rows > 0:
+        return "all"
     if config.restrict_target_rows and config.graph_rows == "last":
         return config.graph_rows
     return "all"
@@ -624,6 +633,16 @@ def compute_prompt_graph_loss(
         freeze_rms_norm=config.freeze_rms_norm,
         target_rows=_target_rows(config),
     )
+    scored_rows: set[int] | None = None
+    if config.source_rows > 0:
+        if config.filler_tokens is None or config.graph_rows != "last":
+            raise ValueError("source_rows needs the filler mask and graph_rows 'last'")
+        last_rows = last_row_supernodes(teacher_supergraph.supernode_labels)
+        extra = decision_source_rows(teacher_supergraph.supernode_labels,
+                                     teacher_supergraph.supernode_adjacency_matrix, config.filler_tokens,
+                                     config.source_rows)
+        scored_rows = set(last_rows) | set(extra)
+        shared["target_rows"] = tuple(sorted(scored_rows))
     anchor = None
     anchor_age = 0
     if config.row_sample is not None and config.row_anchor:
@@ -678,6 +697,12 @@ def compute_prompt_graph_loss(
     W_T = teacher_supergraph.supernode_adjacency_matrix.detach().to(device=W_S.device, dtype=W_S.dtype)
     keep_rows = last_row_supernodes(teacher_supergraph.supernode_labels) if config.graph_rows == "last" else None
     loss_kw = dict(similarity=config.graph_loss_type, keep_rows=keep_rows, edge_topk=config.graph_edge_topk)
+    if scored_rows is not None:
+        extra_rows = scored_rows - keep_rows
+        loss_kw["keep_rows"] = scored_rows
+        if extra_rows:
+            loss_kw["row_weights"] = {**{r: 0.5 / len(keep_rows) for r in keep_rows},
+                                      **{r: 0.5 / len(extra_rows) for r in extra_rows}}
     whole_rows_loss: torch.Tensor | None = None
     if config.filler_tokens is not None:
         # The unmasked loss (no gradient), so a masked run stays comparable with the earlier ones.

@@ -17,6 +17,7 @@ def _compute_edge_loss(
     keep_rows: set[int] | None = None,
     edge_topk: int = 0,
     keep_cols: list[int] | None = None,
+    row_weights: dict[int, float] | None = None,
 ) -> torch.Tensor:
     """Edge-level structural loss: row-wise similarity between aligned supernode adjacency.
 
@@ -76,6 +77,9 @@ def _compute_edge_loss(
             return torch.tensor(0.0, device=device, dtype=dtype)
         sel_t = torch.tensor(sel, device=device, dtype=torch.long)
         teacher_rows, W_S_aligned = teacher_rows[sel_t], W_S_aligned[sel_t]
+        row_ids = [teacher_ids[valid_t[r]] for r in sel]
+    else:
+        row_ids = [teacher_ids[ti] for ti in valid_t]
     # Source mask (--graph-filler-frequency): teacher and student rows are compared on these
     # supernode columns only (the distances below renormalise each row over what is left).
     # Columns are teacher slots, which the alignment above also gave the student.
@@ -84,6 +88,14 @@ def _compute_edge_loss(
         if cols_t.numel() < 2:
             return W_S_aligned.sum() * 0.0
         teacher_rows, W_S_aligned = teacher_rows[:, cols_t], W_S_aligned[:, cols_t]
+        # A scored row that is itself one of the kept sources (--graph-source-rows) is compared
+        # without its own column: flow inside one token, not routing between tokens.
+        col_of = {teacher_ids[int(c)]: j for j, c in enumerate(cols_t.tolist())}
+        own = [(r, col_of[rid]) for r, rid in enumerate(row_ids) if rid in col_of]
+        if own:
+            keep = torch.ones_like(teacher_rows)
+            keep[[r for r, _ in own], [c for _, c in own]] = 0
+            teacher_rows, W_S_aligned = teacher_rows * keep, W_S_aligned * keep
     # Edge pruning (--graph-edge-topk): each row keeps only the teacher's k
     # strongest |edges|, and teacher and student are both compared on those
     # columns (the distances below renormalise each row over what is left).
@@ -91,6 +103,9 @@ def _compute_edge_loss(
         cols = teacher_rows.detach().float().abs().topk(edge_topk, dim=1).indices
         teacher_rows = teacher_rows.gather(1, cols)
         W_S_aligned = W_S_aligned.gather(1, cols)
+    if row_weights is not None:
+        weights = torch.tensor([float(row_weights.get(rid, 0.0)) for rid in row_ids], device=device)
+        return edge_similarity(teacher_rows, W_S_aligned, similarity, epsilon, row_weights=weights)
     return edge_similarity(teacher_rows, W_S_aligned, similarity, epsilon)
 
 
@@ -235,8 +250,9 @@ def compute_graph_loss(
     keep_rows: set[int] | None = None,
     edge_topk: int = 0,
     keep_cols: list[int] | None = None,
+    row_weights: dict[int, float] | None = None,
 ) -> tuple[torch.Tensor, dict]:
     """Graph loss: edge-structure similarity between aligned supernode adjacency rows."""
     loss = _compute_edge_loss(W_T, W_S, mapping, teacher_ids, student_ids, epsilon, similarity,
-                              keep_rows=keep_rows, edge_topk=edge_topk, keep_cols=keep_cols)
+                              keep_rows=keep_rows, edge_topk=edge_topk, keep_cols=keep_cols, row_weights=row_weights)
     return loss, {"edge_loss": loss.item()}
