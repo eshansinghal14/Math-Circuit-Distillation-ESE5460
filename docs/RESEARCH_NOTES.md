@@ -898,6 +898,32 @@ $0.51/h; commits 6cfdce8 and 9fb2d97; steps 300–600, held-out / seen, each min
 - Source rows (all 600 steps): the largest seen gain, no held-out gain. Not yet run with the early stop.
   66 minutes a run against 17–18 (the teacher's target holds every row).
 
+**Stop-step sweep and source rows with the early stop** (Dec 8, a seventh rented RTX 5090, 7800X3D, $0.51/h;
+commit 2aadf23; masked loss, weight 5, seeds 1–3; steps 300–600, held-out / seen, minus this machine's KD
+`kd-fp32-m6` on the same seed).
+
+| Graph term off after step | Mean | Minus KD, held-out | Minus KD, seen |
+|---|---|---|---|
+| KD | 0.5478 / 0.6574 | | |
+| 75 | 0.5906 / 0.6857 | +0.043 (+0.011, +0.047, +0.070) | +0.028 (−0.007, +0.027, +0.065) |
+| 150 (`stop150b`) | 0.5934 / 0.7133 | +0.046 (+0.005, +0.070, +0.062) | +0.056 (+0.040, +0.037, +0.090) |
+| 300 | 0.5816 / 0.7069 | +0.034 (+0.019, +0.053, +0.029) | +0.050 (+0.043, +0.034, +0.072) |
+| 150, plus 6 source rows | 0.6063 / 0.7038 | **+0.059** (+0.030, +0.070, +0.075) | +0.047 (+0.019, +0.044, +0.076) |
+
+- **Every early-stop arm is above KD on held-out tools on every seed** (12 of 12). Stop at 150 pooled with the
+  six pairs above: nine seed pairs on two machines (seeds 1–3 appear on both), **+0.036 held-out** (sd 0.033,
+  8 of 9, t ≈ 3.3) and **+0.045 seen** (sd 0.027, 8 of 9, t ≈ 5.0).
+- The stop step is not sharp: 75, 150 and 300 are within three-seed noise of each other on held-out; 75 keeps
+  less of the seen gain. Only running the graph term to step 600 loses the held-out gain (−0.014).
+- Source rows with the early stop have the highest held-out mean (+0.059, +0.013 over the two-row loss at the
+  same stop step, three seeds: not separable). 24 minutes a run against 11.
+- **Per decision** (`diagnostics/cut_hits_stop_n200.json`, 613 decisions of 200 held-out problems, gold
+  prefix; weights of seed 1 for every arm, later seeds were pruned before the eval). Two-hop lookups (179):
+  teacher 0.950, KD 0.525, stop 75 0.531, stop 150 0.581, stop 300 0.598, source rows 0.553 (stop 75 seed 2:
+  0.637 against KD 0.531). One-hop (46): KD 0.935, graph arms 0.935–0.978. Tool-name tokens (219): KD 0.954,
+  graph arms 0.927–0.954. Numbers and copies 1.00. The gain is on the two-hop lookups; on one seed the source
+  rows do not add to it.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

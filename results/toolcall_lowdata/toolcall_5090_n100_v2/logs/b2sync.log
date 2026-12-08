@@ -974,4 +974,68 @@
 2026-12-08T07:18:40Z start
 2026-12-08T07:19:49Z done   Total size: 43.823 GiB (47054811102 Byte)
 2026-12-08T07:19:50Z start
-2026-12-08T07:20:46Z done   Total size: 43.823 GiB (47054811199 Byte)
+2026-12-08T17:32:00Z start
+2026/12/08 17:32:13 ERROR : _content_kg.sh_grad-mask75-stop75-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "3c5eab368f4a96e90e951646e9e1aa432385b3be" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "19215e8f49e554b7689008ec1c43b6fd252b4a1d"
+2026/12/08 17:32:13 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "3c5eab368f4a96e90e951646e9e1aa432385b3be" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "19215e8f49e554b7689008ec1c43b6fd252b4a1d"
+2026/12/08 17:32:15 ERROR : Attempt 2/2 succeeded
+2026-12-08T17:32:35Z done   Total size: 43.823 GiB (47055003904 Byte)
+2026-12-08T17:41:10Z start
+2026-12-08T17:41:44Z done   Total size: 43.824 GiB (47055633909 Byte)
+2026-12-08T17:57:59Z start
+2026/12/08 17:58:12 ERROR : _content_kg.sh_grad-mask75-stop300-fp32_s1.log: Failed to copy: Post "https://pod-050-1047-15.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0002": can't copy - source file is being updated (size changed from 145002 to 145192)
+2026/12/08 17:58:12 ERROR : Attempt 1/2 failed with 1 errors and: Post "https://pod-050-1047-15.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0002": can't copy - source file is being updated (size changed from 145002 to 145192)
+2026/12/08 17:58:14 ERROR : _content_kg.sh_grad-mask75-stop300-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "30e0cae3c8e9377397b67ee7e70e662a12746fae" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "6d2d20b81e4dccd0f952aadc869189a9b074b27f"
+2026/12/08 17:58:15 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d0f4222120f7992051991333e93f88545166a3d1" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "2e6fc60f1799a71e5c4fca0fc8e886cdd3b527d2"
+2026/12/08 17:58:15 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d0f4222120f7992051991333e93f88545166a3d1" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "2e6fc60f1799a71e5c4fca0fc8e886cdd3b527d2"
+2026-12-08T17:58:39Z done   Total size: 43.824 GiB (47056120010 Byte)
+2026-12-08T17:58:53Z start
+2026-12-08T17:59:27Z done   Total size: 43.825 GiB (47056323914 Byte)
+2026-12-08T18:10:46Z start
+2026-12-08T18:11:23Z done   Total size: 43.825 GiB (47056972948 Byte)
+2026-12-08T18:25:21Z start
+2026-12-08T18:26:00Z done   Total size: 43.826 GiB (47057633240 Byte)
+2026-12-08T18:28:39Z start
+2026-12-08T18:28:48Z another sync is running
+2026-12-08T18:29:25Z done   Total size: 43.826 GiB (47057871482 Byte)
+2026-12-08T18:35:48Z start
+2026-12-08T18:36:35Z done   Total size: 43.827 GiB (47058502154 Byte)
+2026-12-08T18:51:41Z start
+2026-12-08T18:52:29Z done   Total size: 43.827 GiB (47059192125 Byte)
+2026-12-08T18:59:25Z start
+2026/12/08 18:59:36 ERROR : _content_kg.sh_grad-mask75-stop150b-fp32_s2.log: Failed to copy: Post "https://pod-050-1053-02.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0001": can't copy - source file is being updated (size changed from 81639 to 82163)
+2026/12/08 18:59:37 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1053-07.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0058": can't copy - source file is being updated (size changed from 112750 to 113035)
+2026/12/08 18:59:37 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1053-07.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0058": can't copy - source file is being updated (size changed from 112750 to 113035)
+2026/12/08 18:59:37 ERROR : _content_kg.sh_grad-mask75-stop150b-fp32_s2.log: Failed to copy: Post "https://pod-050-1053-02.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0001": can't copy - source file is being updated (size changed from 82687 to 82949)
+2026/12/08 18:59:37 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1053-07.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0058": can't copy - source file is being updated (size changed from 113545 to 113830)
+2026/12/08 18:59:37 ERROR : Attempt 2/2 failed with 2 errors and: Post "https://pod-050-1053-07.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0058": can't copy - source file is being updated (size changed from 113545 to 113830)
+2026/12/08 18:59:57 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-grad-mask75-stop150b-fp32-st600-s2/toolcall_ctx2-grad-mask75-stop150b-fp32-st600-s2.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "1ae7b9155f47099e628446fc6a5ce94fc7da5c16" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "eaa2ece3634110103c292746afec30b67b58f40e"
+2026/12/08 18:59:57 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "1ae7b9155f47099e628446fc6a5ce94fc7da5c16" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "eaa2ece3634110103c292746afec30b67b58f40e"
+2026/12/08 19:00:06 ERROR : Attempt 2/2 succeeded
+2026-12-08T19:00:24Z done   Total size: 43.828 GiB (47059493061 Byte)
+2026-12-08T19:01:34Z start
+2026-12-08T19:02:23Z done   Total size: 43.828 GiB (47059845336 Byte)
+2026-12-08T19:15:54Z start
+2026-12-08T19:16:43Z done   Total size: 43.829 GiB (47060506539 Byte)
+2026-12-08T19:19:24Z start
+2026-12-08T19:20:21Z done   Total size: 43.829 GiB (47060746582 Byte)
+2026-12-08T19:26:30Z start
+2026-12-08T19:27:26Z done   Total size: 43.829 GiB (47061378538 Byte)
+2026-12-08T19:30:24Z start
+2026-12-08T19:31:17Z done   Total size: 43.829 GiB (47061485110 Byte)
+2026-12-08T19:42:21Z start
+2026-12-08T19:43:21Z done   Total size: 43.830 GiB (47062069164 Byte)
+2026-12-08T19:52:19Z start
+2026-12-08T19:53:18Z done   Total size: 43.831 GiB (47062720502 Byte)
+2026-12-08T20:01:17Z start
+2026-12-08T20:02:14Z done   Total size: 43.831 GiB (47062860903 Byte)
+2026-12-08T20:06:50Z start
+2026/12/08 20:07:01 ERROR : _content_hop_split.sh__s.log: Failed to copy: Post "https://pod-050-1047-02.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0058": can't copy - source file is being updated (size changed from 517 to 578)
+2026/12/08 20:07:01 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1047-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0017": can't copy - source file is being updated (size changed from 116041 to 116303)
+2026/12/08 20:07:02 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1047-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501047_t0017": can't copy - source file is being updated (size changed from 116041 to 116303)
+2026/12/08 20:07:04 ERROR : Attempt 2/2 succeeded
+2026-12-08T20:07:52Z done   Total size: 43.831 GiB (47063372864 Byte)
+2026-12-08T20:07:56Z start
+2026-12-08T20:09:00Z done   Total size: 43.832 GiB (47063930792 Byte)
+2026-12-08T20:32:14Z start
+2026-12-08T20:33:14Z done   Total size: 43.832 GiB (47063930943 Byte)
+2026-12-08T21:03:14Z start

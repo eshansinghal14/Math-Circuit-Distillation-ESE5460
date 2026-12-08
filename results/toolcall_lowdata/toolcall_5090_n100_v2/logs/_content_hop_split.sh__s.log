@@ -1,0 +1,17 @@
+missing weights: toolcall_ctx2-grad-mask75-stop150b-fp32-st600-s2
+missing weights: toolcall_ctx2-grad-mask75-stop300-fp32-st600-s2
+missing weights: toolcall_ctx2-grad-mask75-src6-stop150-fp32-st600-s2
+missing weights: toolcall_ctx2-kd-fp32-m6-st600-s3
+missing weights: toolcall_ctx2-grad-mask75-stop75-fp32-st600-s3
+missing weights: toolcall_ctx2-grad-mask75-stop150b-fp32-st600-s3
+missing weights: toolcall_ctx2-grad-mask75-stop300-fp32-st600-s3
+missing weights: toolcall_ctx2-grad-mask75-src6-stop150-fp32-st600-s3
+kd1    decisions right 515/613 = 0.840 | mean KD loss 0.8762
+stop751 decisions right 516/613 = 0.842 | mean KD loss 0.8961
+stop1501 decisions right 523/613 = 0.853 | mean KD loss 0.8092
+stop3001 decisions right 524/613 = 0.855 | mean KD loss 0.6830
+src6stop1501 decisions right 522/613 = 0.852 | mean KD loss 0.7995
+kd2    decisions right 516/613 = 0.842 | mean KD loss 0.8351
+stop752 decisions right 532/613 = 0.868 | mean KD loss 0.6551
+teacher decisions right 602 / 613
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/cut_hits_stop_n200.json
