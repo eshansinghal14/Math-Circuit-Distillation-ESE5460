@@ -866,6 +866,38 @@ masked 0.92–1.00; the first tool-name token KD 0.90–0.94, masked 0.86–0.90
 two-hop lookups, and that is where the masked graph loss helps. Not yet split that way: the 500-problem
 accuracy.
 
+**Do two-hop decisions need more rows than the last token's?** (`src/experiments/hop_rows.py` on the all-rows
+dump, 52 two-hop held-out decisions, seed 1, no training.) Edges are total effects, so the teacher's decision
+row itself reads the chain: bridge name 0.060 of its content weight, answer token 0.055, the request's
+"manager" 0.085. The request tokens' rows read the bridge and subject names (the first hop). Two-hop
+decisions right: KD 0.52, two rows 0.63, full matrix 0.60 (unmasked), so training every row did not help
+more. In the KD student the request rows' content distance flags two-hop errors better than the decision row
+(AUC 0.76 against 0.59, 25 errors). That motivated `--graph-source-rows K` (9fb2d97): with the mask, also
+score the rows of the K content tokens the teacher's decision row reads most (chosen from the teacher's
+graph, not the prompt format); the last-token rows keep half of the loss.
+
+**Graph weight, schedule and source rows on the masked loss** (Dec 7–8, a sixth rented RTX 5090, 7800X3D,
+$0.51/h; commits 6cfdce8 and 9fb2d97; steps 300–600, held-out / seen, each minus the same machine's KD
+`kd-fp32-m5` on the same seed).
+
+| Run | Seeds | Mean | Minus KD, held-out | Minus KD, seen |
+|---|---|---|---|---|
+| KD | 1–6 | 0.5748 / 0.6759 (seeds 1–3: 0.5594 / 0.6619) | | |
+| Masked, weight 5, **graph term off after step 150** (`--graph-stop-step 150`) | 1–6 | 0.6067 / 0.7149 | **+0.032** (sd 0.034; −0.020, +0.070, +0.038, +0.030, +0.009, +0.063) | **+0.039** (sd 0.026; −0.005, +0.045, +0.075, +0.031, +0.046, +0.042) |
+| Masked, weight 2, all steps | 1–3 | 0.5756 / 0.7006 | +0.016 (sd 0.043) | +0.039 (sd 0.022) |
+| Masked, weight 5, plus 6 source rows, all steps | 1–3 | 0.5676 / 0.7114 | +0.008 (sd 0.048; −0.046, +0.044, +0.026) | +0.050 (sd 0.027) |
+| (Dec 6) masked, weight 5, all steps, against `kd-fp32-m3` | 1–3 | 0.5364 / 0.7051 | −0.014 (sd 0.042) | +0.044 (sd 0.022) |
+
+- **Stopping the graph term at step 150 is the first setting above KD on held-out tools**: +0.032 over six
+  paired seeds, 5 of 6 positive, standard error 0.014 (t ≈ 2.3, short of p 0.05 two-sided with 5 degrees of
+  freedom). The seen gain is kept (+0.039, 5 of 6, t ≈ 3.7). The masked loss is 0.03 at the start and 0.009
+  at step 150; run to step 600 it reaches 0.002–0.004 on the training prompts.
+- The order full weight all steps (−0.014) < weight 2 (+0.016) < early stop (+0.032) fits the reading that
+  the late graph steps fit the 100 training prompts' graphs at the cost of held-out tools. The three-seed
+  arms cannot be separated from each other.
+- Source rows (all 600 steps): the largest seen gain, no held-out gain. Not yet run with the early stop.
+  66 minutes a run against 17–18 (the teacher's target holds every row).
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

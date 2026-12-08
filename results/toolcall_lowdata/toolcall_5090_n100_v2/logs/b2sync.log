@@ -811,3 +811,167 @@
 2026-12-07T22:59:27Z start
 2026-12-07T23:00:06Z done   Total size: 43.428 GiB (46629938061 Byte)
 2026-12-07T23:27:32Z start
+2026-12-08T00:32:59Z start
+2026-12-08T00:33:34Z done   Total size: 43.428 GiB (46630129578 Byte)
+2026-12-08T00:42:16Z start
+2026-12-08T00:43:02Z done   Total size: 43.446 GiB (46649953903 Byte)
+2026-12-08T00:54:33Z start
+2026/12/08 00:54:59 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "014f732791fdfa315dfbf1e993188f6e1c48e562" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "c57af3774db9c558a0ef58d1b638f43c2f610679"
+2026/12/08 00:55:00 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "349fd32582a863a648ebfb56f4e9fdd5041c5fcb" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "7438119a369c91c7102fb5296fc0e9c146699355"
+2026/12/08 00:55:00 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "349fd32582a863a648ebfb56f4e9fdd5041c5fcb" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "7438119a369c91c7102fb5296fc0e9c146699355"
+2026/12/08 00:55:02 ERROR : Attempt 2/2 succeeded
+2026-12-08T00:55:22Z done   Total size: 43.332 GiB (46527245393 Byte)
+2026-12-08T00:59:17Z start
+2026/12/08 00:59:34 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s1.log: Failed to copy: Post "https://pod-050-1041-16.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501041_t0050": can't copy - source file is being updated (size changed from 29160 to 29225)
+2026/12/08 00:59:35 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "78873d82fd9ec400bcb2ad8fb5f081711091f5e8" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5eb464243cf22387fc7a824af716435c0af01fea"
+2026/12/08 00:59:36 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "78873d82fd9ec400bcb2ad8fb5f081711091f5e8" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5eb464243cf22387fc7a824af716435c0af01fea"
+2026/12/08 00:59:40 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "f254e0725792b8034944377c6836cd5316642b3d" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "4c171f2f74b6eec7b878ecc118fad3952448279e"
+2026/12/08 00:59:41 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "264f7d352d8c199ca6f46683b98c8cb3512ad083" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "f5b6aebabeae31cee94e8bd6f02a45d6b29a8f75"
+2026/12/08 00:59:42 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "264f7d352d8c199ca6f46683b98c8cb3512ad083" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "f5b6aebabeae31cee94e8bd6f02a45d6b29a8f75"
+2026-12-08T01:00:07Z done   Total size: 43.332 GiB (46527352401 Byte)
+2026-12-08T01:23:51Z start
+2026/12/08 01:24:08 ERROR : _content_kd.sh_kd-fp32-m5_s2.log: Failed to copy: Post "https://pod-050-1035-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501035_t0025": can't copy - source file is being updated (size changed from 1549 to 1615)
+2026/12/08 01:24:08 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1045-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501045_t0041": can't copy - source file is being updated (size changed from 84199 to 84467)
+2026/12/08 01:24:10 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1045-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501045_t0041": can't copy - source file is being updated (size changed from 84199 to 84467)
+2026/12/08 01:24:11 ERROR : Attempt 2/2 succeeded
+2026-12-08T01:24:36Z done   Total size: 43.337 GiB (46532220816 Byte)
+2026-12-08T01:27:14Z start
+2026/12/08 01:27:32 ERROR : _content_kg.sh_grad-mask75-stop150-fp32_s2.log: Failed to copy: Post "https://pod-050-1054-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501054_t0051": can't copy - source file is being updated (size changed from 2171 to 2499)
+2026/12/08 01:27:32 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1037-09.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501037_t0053": can't copy - source file is being updated (size changed from 85120 to 85402)
+2026/12/08 01:27:32 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1037-09.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501037_t0053": can't copy - source file is being updated (size changed from 85120 to 85402)
+2026/12/08 01:27:34 ERROR : Attempt 2/2 succeeded
+2026-12-08T01:27:55Z done   Total size: 43.337 GiB (46532392488 Byte)
+2026-12-08T01:30:07Z start
+2026/12/08 01:30:30 ERROR : _content_kg.sh_grad-mask75-stop150-fp32_s2.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "5b92b7e09104cdee61f62e261e3e6e7465ab9b7b" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "6e2324dc373a6f879873de1b8910d878e425c80b"
+2026/12/08 01:30:31 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1052-10.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0015": can't copy - source file is being updated (size changed from 86055 to 86362)
+2026/12/08 01:30:31 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1052-10.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0015": can't copy - source file is being updated (size changed from 86055 to 86362)
+2026/12/08 01:30:34 ERROR : Attempt 2/2 succeeded
+2026-12-08T01:30:59Z done   Total size: 43.365 GiB (46563102605 Byte)
+2026-12-08T01:39:26Z start
+2026-12-08T01:40:15Z done   Total size: 43.388 GiB (46587213803 Byte)
+2026-12-08T02:00:59Z start
+2026/12/08 02:01:26 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s2.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "583a47603b9c02e993e733920b64f2d489145977" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "cb1bccf03fa716f5b496e50f9d32d354bf76c065"
+2026/12/08 02:01:26 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "583a47603b9c02e993e733920b64f2d489145977" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "cb1bccf03fa716f5b496e50f9d32d354bf76c065"
+2026/12/08 02:01:28 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s2.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "494aec9a0e125ce8d0b6ea732e824d04a544f20e" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "583a47603b9c02e993e733920b64f2d489145977"
+2026/12/08 02:01:28 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a57d7cbc6e6a68f259de006d4c0509d10ab9ad78" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "ca5e04b0264c420ab37787b60fa1f7a19ca5b808"
+2026/12/08 02:01:28 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "a57d7cbc6e6a68f259de006d4c0509d10ab9ad78" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "ca5e04b0264c420ab37787b60fa1f7a19ca5b808"
+2026-12-08T02:01:53Z done   Total size: 43.396 GiB (46596333550 Byte)
+2026-12-08T02:09:09Z start
+2026/12/08 02:09:21 ERROR : _content_kd.sh_kd-fp32-m5_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "0a3778660e3bd7e17190dce3a5329c575b2ed762" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "964cac42232724b1c2fe146c5453a97406cfe0e6"
+2026/12/08 02:09:22 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "0b73deef305d733206241cacc8cdc727f8793aff" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "4891d3acc42523b3819fddcf3ac5067fff852038"
+2026/12/08 02:09:22 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "0b73deef305d733206241cacc8cdc727f8793aff" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "4891d3acc42523b3819fddcf3ac5067fff852038"
+2026/12/08 02:09:23 ERROR : _content_kd.sh_kd-fp32-m5_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "27bcf9b65cd9357a4dcec6e024733f362ee5da96" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "f207ad6065946ff315933f80d385e963a92e3ae0"
+2026/12/08 02:09:24 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "6bf6663bdae27be9cffb836f9f5d78052f3413ec" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "00daffbf6a46ce5bdf5488b461ebed8b7281a85e"
+2026/12/08 02:09:24 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "6bf6663bdae27be9cffb836f9f5d78052f3413ec" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "00daffbf6a46ce5bdf5488b461ebed8b7281a85e"
+2026/12/08 02:09:45 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m5-st600-s3/toolcall_ctx2-kd-fp32-m5-st600-s3.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "a5911174425032aecb71cdb8d1378164609e9490" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "2e5696c1497f2c89f97ea2803b71ce037924caef"
+2026/12/08 02:09:46 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "a5911174425032aecb71cdb8d1378164609e9490" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "2e5696c1497f2c89f97ea2803b71ce037924caef"
+2026/12/08 02:09:51 ERROR : Attempt 2/2 succeeded
+2026-12-08T02:10:03Z done   Total size: 43.397 GiB (46596694945 Byte)
+2026-12-08T02:12:36Z start
+2026-12-08T02:13:19Z done   Total size: 43.397 GiB (46596862891 Byte)
+2026-12-08T02:23:16Z start
+2026/12/08 02:24:02 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "4846afcad7dd20a2eaf0f668b2b20bdd2a5b2827" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "7ed448e35666e5570e7a31a650ceeda10e9f6b5d"
+2026/12/08 02:24:03 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "4846afcad7dd20a2eaf0f668b2b20bdd2a5b2827" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "7ed448e35666e5570e7a31a650ceeda10e9f6b5d"
+2026/12/08 02:24:04 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "dc7bc69f504606dcbf49f7374277cf621cd740af" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "4846afcad7dd20a2eaf0f668b2b20bdd2a5b2827"
+2026/12/08 02:24:06 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "cdc7eeff0e7501a44ba71fb649033ade3f5cf84c" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d9c9cfebef62dab5de3748078c3576bcb3671c31"
+2026/12/08 02:24:06 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "cdc7eeff0e7501a44ba71fb649033ade3f5cf84c" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "d9c9cfebef62dab5de3748078c3576bcb3671c31"
+2026-12-08T02:24:36Z done   Total size: 43.444 GiB (46647156934 Byte)
+2026-12-08T02:31:53Z start
+2026/12/08 02:32:26 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "5a4c746920c11b5495b0d92c7474bebe765c0a10" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "bd1b49bc493f64b9cdffba7292b0b1957949e166"
+2026/12/08 02:32:27 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "6b8ed498dfa21365e84a5ddc3ef54ae2b7497d7c" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5723ac74d1346ba58fcf86f8becd14c68c02341c"
+2026/12/08 02:32:27 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "6b8ed498dfa21365e84a5ddc3ef54ae2b7497d7c" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5723ac74d1346ba58fcf86f8becd14c68c02341c"
+2026/12/08 02:32:29 ERROR : _content_kg.sh_grad-mask75-l2-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "7282013351060ea16648f01c01cfd999c3a6e71f" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5a4c746920c11b5495b0d92c7474bebe765c0a10"
+2026/12/08 02:32:30 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "9573f1b5aeb924fd27925623355bee284336d5e1" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "fa72883f237ab2995f34f2881dfff5ea3030325a"
+2026/12/08 02:32:30 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "9573f1b5aeb924fd27925623355bee284336d5e1" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "fa72883f237ab2995f34f2881dfff5ea3030325a"
+2026/12/08 02:32:45 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-grad-mask75-l2-fp32-st600-s3/toolcall_ctx2-grad-mask75-l2-fp32-st600-s3.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "1b7e45d48146d92458b9ac43f45c9fcb67a895c2" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "e107e025fd88271f08d70c420247cce40d6f093b"
+2026/12/08 02:32:45 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "1b7e45d48146d92458b9ac43f45c9fcb67a895c2" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "e107e025fd88271f08d70c420247cce40d6f093b"
+2026/12/08 02:32:48 ERROR : Attempt 2/2 succeeded
+2026-12-08T02:33:03Z done   Total size: 43.446 GiB (46649919738 Byte)
+2026-12-08T02:51:14Z start
+2026/12/08 02:51:48 ERROR : _content_kg.sh_grad-mask75-src6-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "0fa5ff99db8806ca8ede75fa1713530fbd209031" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "8ded938a7deb063f065eb97e26e9d5a3dfc66fb5"
+2026/12/08 02:51:48 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "0fa5ff99db8806ca8ede75fa1713530fbd209031" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "8ded938a7deb063f065eb97e26e9d5a3dfc66fb5"
+2026/12/08 02:51:50 ERROR : _content_kg.sh_grad-mask75-src6-fp32_s1.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "e57348b40e61870bb423af01cf2c50d2110c7a93" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "0fa5ff99db8806ca8ede75fa1713530fbd209031"
+2026/12/08 02:51:50 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "36c114a9b134a33dba0502519138899b5674f3e7" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5b7fbd2a1a524c71159572693a78c53b6d1593b4"
+2026/12/08 02:51:51 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "36c114a9b134a33dba0502519138899b5674f3e7" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "5b7fbd2a1a524c71159572693a78c53b6d1593b4"
+2026-12-08T02:54:33Z done   Total size: 43.450 GiB (46654594607 Byte)
+2026-12-08T03:03:03Z start
+2026-12-08T03:03:54Z done   Total size: 43.455 GiB (46659236221 Byte)
+2026-12-08T03:33:54Z start
+2026-12-08T03:34:47Z done   Total size: 43.500 GiB (46707627909 Byte)
+2026-12-08T03:57:29Z start
+2026-12-08T04:00:29Z done   Total size: 43.501 GiB (46709074758 Byte)
+2026-12-08T04:04:47Z start
+2026-12-08T04:05:34Z done   Total size: 43.501 GiB (46709079436 Byte)
+2026-12-08T04:35:34Z start
+2026-12-08T04:36:35Z done   Total size: 43.566 GiB (46778381100 Byte)
+2026-12-08T05:06:35Z start
+2026/12/08 05:06:59 ERROR : _content_kg.sh_grad-mask75-src6-fp32_s2.log: Failed to copy: Post "https://pod-050-1018-14.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0040": can't copy - source file is being updated (size changed from 137490 to 137752)
+2026/12/08 05:07:00 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "7aa62fd9850e061289e0afb0a4693413461cf6bc" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "39eb32806a1921ffafd8ef2ee44942f87f5e5e36"
+2026/12/08 05:07:00 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "7aa62fd9850e061289e0afb0a4693413461cf6bc" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "39eb32806a1921ffafd8ef2ee44942f87f5e5e36"
+2026/12/08 05:07:01 ERROR : Attempt 2/2 succeeded
+2026-12-08T05:07:36Z done   Total size: 43.577 GiB (46789980939 Byte)
+2026-12-08T05:14:58Z start
+2026-12-08T05:15:53Z done   Total size: 43.577 GiB (46790135690 Byte)
+2026-12-08T05:37:36Z start
+2026-12-08T05:38:39Z done   Total size: 43.608 GiB (46823699356 Byte)
+2026-12-08T06:08:39Z start
+2026/12/08 06:09:08 ERROR : _content_kg.sh_grad-mask75-src6-fp32_s3.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "898b88f2edc3463da68ca7ddaaaa48b61027e611" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "629a4f737b9c510d1bd906a855e9f47b6525fe6f"
+2026/12/08 06:09:09 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "75005d2d7ee5413aba9c97e20e5d24b86fc33183" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "6cddae667bae344611ba30602223996d786cbe08"
+2026/12/08 06:09:09 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "75005d2d7ee5413aba9c97e20e5d24b86fc33183" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "6cddae667bae344611ba30602223996d786cbe08"
+2026/12/08 06:09:11 ERROR : Attempt 2/2 succeeded
+2026-12-08T06:09:56Z done   Total size: 43.643 GiB (46860839154 Byte)
+2026-12-08T06:30:04Z start
+2026/12/08 06:30:32 ERROR : _content_kd.sh_kd-fp32-m5_s4.log: Failed to copy: Post "https://pod-050-1052-12.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0041": can't copy - source file is being updated (size changed from 2389 to 2453)
+2026/12/08 06:30:32 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1018-01.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0038": can't copy - source file is being updated (size changed from 99877 to 100145)
+2026/12/08 06:30:33 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1018-01.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0038": can't copy - source file is being updated (size changed from 99877 to 100145)
+2026/12/08 06:30:34 ERROR : _content_kd.sh_kd-fp32-m5_s4.log: Failed to copy: Post "https://pod-050-1052-12.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501052_t0041": can't copy - source file is being updated (size changed from 2651 to 2673)
+2026/12/08 06:30:34 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1018-01.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0038": can't copy - source file is being updated (size changed from 100653 to 100921)
+2026/12/08 06:30:34 ERROR : Attempt 2/2 failed with 2 errors and: Post "https://pod-050-1018-01.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501018_t0038": can't copy - source file is being updated (size changed from 100653 to 100921)
+2026-12-08T06:31:16Z done   Total size: 43.644 GiB (46862690305 Byte)
+2026-12-08T06:33:17Z start
+2026-12-08T06:34:19Z done   Total size: 43.644 GiB (46862850532 Byte)
+2026-12-08T06:39:56Z start
+2026/12/08 06:40:12 ERROR : teacher_targets/63ccd391d7661ed3.pt: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache) "4b362491bf84215be6f3257aaa0b33bf0240912f" vs dst(B2 bucket grad-storage path cache) "90e5ed176e3c590df7d5edaf101497b3de73341c"
+2026/12/08 06:40:20 ERROR : memberships/63ccd391d7661ed3-m02a91c702a.pt: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache) "8652d1f8cefcb96946c3e81fe9cebe415f1a2bd6" vs dst(B2 bucket grad-storage path cache) "cbbde6fd4bbc422e1bca99509398bbca7e21b004"
+2026/12/08 06:40:20 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache) "8652d1f8cefcb96946c3e81fe9cebe415f1a2bd6" vs dst(B2 bucket grad-storage path cache) "cbbde6fd4bbc422e1bca99509398bbca7e21b004"
+2026/12/08 06:40:34 ERROR : Attempt 2/2 succeeded
+2026/12/08 06:40:42 ERROR : _content_kg.sh_grad-mask75-stop150-fp32_s4.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "b8a04c5c13876c333c86b748e2c5fa86ff97fb5a" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "ebd8409d46bdc889bec164fc04898d8539ba6e5e"
+2026/12/08 06:40:43 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "1d77277373fab3a76cf1b06a17df59094dc80814" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "b766801a11ab8d6c8da3bd384ae17d998036ed5a"
+2026/12/08 06:40:43 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "1d77277373fab3a76cf1b06a17df59094dc80814" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "b766801a11ab8d6c8da3bd384ae17d998036ed5a"
+2026/12/08 06:40:44 ERROR : _content_kg.sh_grad-mask75-stop150-fp32_s4.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "c8407d1d8e847f28884b542a86e93c17429aa15b" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "b8a04c5c13876c333c86b748e2c5fa86ff97fb5a"
+2026/12/08 06:40:45 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "9486f28b115cca7fd3e7f2071d1d47bdb86e6b57" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "47df78c8a9247ad092432e286524458d286b5263"
+2026/12/08 06:40:46 ERROR : Attempt 2/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "9486f28b115cca7fd3e7f2071d1d47bdb86e6b57" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "47df78c8a9247ad092432e286524458d286b5263"
+2026-12-08T06:41:28Z done   Total size: 43.694 GiB (46915763828 Byte)
+2026-12-08T06:45:44Z start
+2026/12/08 06:46:18 ERROR : _content_kd.sh_kd-fp32-m5_s5.log: Failed to copy: Post "https://pod-050-1035-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501035_t0054": can't copy - source file is being updated (size changed from 2791 to 2835)
+2026/12/08 06:46:18 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1042-03.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501042_t0050": can't copy - source file is being updated (size changed from 104515 to 104783)
+2026/12/08 06:46:19 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1042-03.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501042_t0050": can't copy - source file is being updated (size changed from 104515 to 104783)
+2026/12/08 06:46:21 ERROR : Attempt 2/2 succeeded
+2026-12-08T06:47:06Z done   Total size: 43.701 GiB (46924049513 Byte)
+2026-12-08T06:49:12Z start
+2026-12-08T06:50:13Z done   Total size: 43.702 GiB (46924203656 Byte)
+2026-12-08T07:02:19Z start
+2026/12/08 07:03:00 ERROR : _content_kd.sh_kd-fp32-m5_s6.log: Failed to copy: Post "https://pod-050-1053-14.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501053_t0038": can't copy - source file is being updated (size changed from 3372 to 3438)
+2026/12/08 07:03:00 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1007-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501007_t0023": can't copy - source file is being updated (size changed from 105537 to 105805)
+2026/12/08 07:03:01 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1007-00.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501007_t0023": can't copy - source file is being updated (size changed from 105537 to 105805)
+2026/12/08 07:03:04 ERROR : _content_kd.sh_kd-fp32-m5_s6.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "4fc0960d8a747eeaf751865eecd80eb551db510c" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "070fdbedd12a56e6db7df4b1e50414732d5b5ff4"
+2026/12/08 07:03:04 ERROR : Attempt 2/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "4fc0960d8a747eeaf751865eecd80eb551db510c" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "070fdbedd12a56e6db7df4b1e50414732d5b5ff4"
+2026/12/08 07:03:27 ERROR : toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m5-st600-s6/toolcall_ctx2-kd-fp32-m5-st600-s6.json: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "d36341035ee3b18108e588eaf7f5a48841491147" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "686632a21db37299c4f1fd6d78ab53609ca1799b"
+2026/12/08 07:03:28 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS) "d36341035ee3b18108e588eaf7f5a48841491147" vs dst(B2 bucket grad-storage path FINAL_RESULTS) "686632a21db37299c4f1fd6d78ab53609ca1799b"
+2026/12/08 07:03:33 ERROR : Attempt 2/2 succeeded
+2026-12-08T07:04:06Z done   Total size: 43.765 GiB (46992544848 Byte)
+2026-12-08T07:05:42Z start
+2026-12-08T07:06:48Z done   Total size: 43.765 GiB (46992682421 Byte)
+2026-12-08T07:11:28Z start
+2026/12/08 07:13:03 ERROR : memberships/63ccd391d7661ed3-m02a91c702a.pt: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache) "9c54c6ec193610f4736ef412cfadb44c9003be66" vs dst(B2 bucket grad-storage path cache) "6aa240fad5956500c222842dacbcdb2de2566889"
+2026/12/08 07:13:04 ERROR : Attempt 1/2 failed with 1 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache) "9c54c6ec193610f4736ef412cfadb44c9003be66" vs dst(B2 bucket grad-storage path cache) "6aa240fad5956500c222842dacbcdb2de2566889"
+2026/12/08 07:13:19 ERROR : Attempt 2/2 succeeded
+2026/12/08 07:13:26 ERROR : _content_kg.sh_grad-mask75-stop150-fp32_s6.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "65079ab889e37204a32eba7b22a906c882537eaf" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "2b31f54e08fffcb183a31f178d9174fa145bbc7f"
+2026/12/08 07:13:26 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "50fc00888ca55357e3c84f67b5435319553c4b5f" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "2002984ca0a4e4077a94ee554570b6d5ca85358f"
+2026/12/08 07:13:26 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "50fc00888ca55357e3c84f67b5435319553c4b5f" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "2002984ca0a4e4077a94ee554570b6d5ca85358f"
+2026/12/08 07:13:28 ERROR : Attempt 2/2 succeeded
+2026-12-08T07:14:10Z done   Total size: 43.814 GiB (47044861235 Byte)
+2026-12-08T07:18:40Z start
+2026-12-08T07:19:49Z done   Total size: 43.823 GiB (47054811102 Byte)
+2026-12-08T07:19:50Z start
+2026-12-08T07:20:46Z done   Total size: 43.823 GiB (47054811199 Byte)
