@@ -1039,3 +1039,106 @@
 2026-12-08T20:32:14Z start
 2026-12-08T20:33:14Z done   Total size: 43.832 GiB (47063930943 Byte)
 2026-12-08T21:03:14Z start
+2026-12-08T21:58:07Z start
+2026-12-08T21:59:48Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T21:59:51Z done   Total size: 45.683 GiB (49051712787 Byte)
+2026-12-08T22:10:01Z start
+2026-12-08T22:10:40Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T22:10:43Z done   Total size: 45.684 GiB (49052362357 Byte)
+2026-12-08T22:24:19Z start
+2026-12-08T22:25:13Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T22:25:15Z done   Total size: 45.704 GiB (49074035064 Byte)
+2026-12-08T22:49:43Z start
+2026-12-08T22:50:37Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T22:50:40Z done   Total size: 45.741 GiB (49113526309 Byte)
+2026-12-08T22:55:15Z start
+2026-12-08T22:56:05Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T22:56:08Z done   Total size: 45.756 GiB (49130590143 Byte)
+2026-12-08T23:01:49Z start
+2026/12/08 23:02:01 ERROR : _content_hop_split.sh_split_s4.log: Failed to copy: Post "https://pod-050-1055-12.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501055_t0000": can't copy - source file is being updated (size changed from 40 to 101)
+2026/12/08 23:02:01 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1002-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501002_t0030": can't copy - source file is being updated (size changed from 117981 to 118248)
+2026/12/08 23:02:03 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1002-18.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501002_t0030": can't copy - source file is being updated (size changed from 117981 to 118248)
+2026/12/08 23:02:05 ERROR : Attempt 2/2 succeeded
+2026-12-08T23:02:37Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T23:02:40Z done   Total size: 45.758 GiB (49132043459 Byte)
+2026-12-08T23:05:59Z start
+2026/12/08 23:06:11 ERROR : _content_kg.sh_grad-mask75-stop150b-fp32_s5.log: Failed to copy: Post "https://pod-050-1035-02.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501035_t0000": can't copy - source file is being updated (size changed from 259 to 672)
+2026/12/08 23:06:11 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1029-19.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501029_t0036": can't copy - source file is being updated (size changed from 118968 to 119249)
+2026/12/08 23:06:14 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1029-19.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501029_t0036": can't copy - source file is being updated (size changed from 118968 to 119249)
+2026/12/08 23:06:15 ERROR : Attempt 2/2 succeeded
+2026-12-08T23:09:23Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-08T23:09:37Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T23:09:40Z done   Total size: 47.609 GiB (51120302934 Byte)
+2026-12-08T23:16:01Z start
+2026-12-08T23:16:40Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-08T23:16:54Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T23:16:57Z done   Total size: 47.610 GiB (51120919864 Byte)
+2026-12-08T23:26:08Z start
+2026-12-08T23:26:49Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-08T23:27:04Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T23:27:06Z done   Total size: 47.610 GiB (51120928082 Byte)
+2026-12-08T23:57:07Z start
+2026-12-08T23:57:32Z another sync is running
+2026-12-08T23:58:09Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-08T23:58:24Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-08T23:58:27Z done   Total size: 47.674 GiB (51189207624 Byte)
+2026-12-09T00:07:45Z start
+2026-12-09T00:08:34Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T00:08:49Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T00:08:52Z done   Total size: 47.697 GiB (51214544808 Byte)
+2026-12-09T00:11:27Z start
+2026-12-09T00:12:06Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T00:12:21Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T00:12:36Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T00:12:39Z done   Total size: 47.697 GiB (51214797863 Byte)
+2026-12-09T00:21:22Z start
+2026-12-09T00:22:01Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T00:22:17Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T00:22:34Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T00:22:36Z done   Total size: 47.698 GiB (51215449367 Byte)
+2026-12-09T00:28:27Z start
+2026-12-09T00:29:05Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T00:29:20Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T00:29:35Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T00:29:37Z done   Total size: 47.698 GiB (51215455257 Byte)
+2026-12-09T00:49:40Z start
+2026/12/09 00:50:45 ERROR : Q.log: Failed to copy: Post "https://pod-050-1054-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501054_t0009": can't copy - source file is being updated (mod time changed from 2026-12-09 00:50:44.979148734 +0000 UTC to 2026-12-09 00:50:45.53916056 +0000 UTC)
+2026/12/09 00:50:45 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1042-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501042_t0035": can't copy - source file is being updated (size changed from 121827 to 122141)
+2026/12/09 00:50:47 ERROR : Attempt 1/2 failed with 2 errors and: Post "https://pod-050-1042-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501042_t0035": can't copy - source file is being updated (size changed from 121827 to 122141)
+2026/12/09 00:50:48 ERROR : Q.log: Failed to copy: Post "https://pod-050-1054-04.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501054_t0009": can't copy - source file is being updated (mod time changed from 2026-12-09 00:50:48.02021295 +0000 UTC to 2026-12-09 00:50:48.403221037 +0000 UTC)
+2026/12/09 00:50:48 ERROR : b2sync.log: Failed to copy: Post "https://pod-050-1042-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501042_t0035": can't copy - source file is being updated (size changed from 122651 to 122965)
+2026/12/09 00:50:48 ERROR : Attempt 2/2 failed with 2 errors and: Post "https://pod-050-1042-05.backblaze.com/b2api/v1/b2_upload_file/d0fac7a647d74587a62a0615/c005_v0501042_t0035": can't copy - source file is being updated (size changed from 122651 to 122965)
+cp: error writing '/tmp/b2machine/offline_all.sh': No space left on device
+2026-12-09T00:51:12Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T00:51:28Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T00:51:43Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T00:51:45Z done   Total size: 48.028 GiB (51569620221 Byte)
+2026-12-09T00:59:37Z start
+2026/12/09 00:59:50 ERROR : _content_kg.sh_grad-mask75scr-stop150-fp32_s6.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "0d066fbe5a3d0b1aa67b2fe613546a8ba665be7e" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "9c058bdd11bf1aedc812c6b3f2903991c1be6602"
+2026/12/09 00:59:51 ERROR : b2sync.log: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d313c033ec243341d40182fa900a4df5d813ceef" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "75045af15d40e1c556c836c9410c79ed14998440"
+2026/12/09 00:59:51 ERROR : Attempt 1/2 failed with 2 errors and: corrupted on transfer: sha1 hashes differ src(Local file system at /content/logs) "d313c033ec243341d40182fa900a4df5d813ceef" vs dst(B2 bucket grad-storage path logs/toolcall_5090_n100_v2) "75045af15d40e1c556c836c9410c79ed14998440"
+2026/12/09 00:59:53 ERROR : Attempt 2/2 succeeded
+2026-12-09T01:00:28Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T01:00:43Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T01:00:54Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T01:01:03Z done   Total size: 48.049 GiB (51592417269 Byte)
+2026-12-09T01:05:03Z start
+2026-12-09T01:05:45Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T01:06:01Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T01:06:13Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T01:06:22Z done   Total size: 48.050 GiB (51593123252 Byte)
+2026-12-09T01:25:31Z start
+2026-12-09T01:27:29Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T01:27:43Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T01:27:54Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T01:28:03Z done   Total size: 48.065 GiB (51609498805 Byte)
+2026-12-09T01:28:05Z start
+2026-12-09T01:28:46Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T01:29:01Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T01:29:13Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T01:29:22Z done   Total size: 48.065 GiB (51609499091 Byte)
+2026-12-09T01:31:03Z start
+2026-12-09T01:31:43Z final   toolcall_ctx2-kd-fp32-m7-st600-s5
+2026-12-09T01:31:59Z final   toolcall_ctx2-kd-fp32-m7-st600-s4
+2026-12-09T01:32:11Z final   toolcall_ctx2-kd-fp32-m7-st600-s6
+2026-12-09T01:32:20Z done   Total size: 48.065 GiB (51609499431 Byte)

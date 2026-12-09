@@ -279,3 +279,39 @@
 2026-12-08T20:07:26Z END rc=0 bash /content/hop_split.sh
 2026-12-08T20:07:26Z START bash /content/finish.sh
 2026-12-08T20:09:00Z END rc=0 bash /content/finish.sh
+2026-12-08T21:54:19Z START bash /content/kd.sh kd-fp32-m7 4 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-08T21:58:07Z END rc=0 bash /content/kd.sh kd-fp32-m7 4 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-08T21:58:07Z START bash /content/kg.sh grad-mask75-stop150b-fp32 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150
+2026-12-08T22:10:01Z END rc=0 bash /content/kg.sh grad-mask75-stop150b-fp32 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150
+2026-12-08T22:10:01Z START bash /content/kg.sh grad-mask75-src6-stop150-fp32 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-08T22:49:43Z END rc=0 bash /content/kg.sh grad-mask75-src6-stop150-fp32 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-08T22:49:43Z START bash /content/kg.sh grad-mask75scr-stop150-fp32 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --scramble-teacher-graph
+2026-12-08T23:01:49Z END rc=0 bash /content/kg.sh grad-mask75scr-stop150-fp32 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --scramble-teacher-graph
+2026-12-08T23:01:49Z START bash /content/hop_split.sh split 4
+2026-12-08T23:02:14Z END rc=0 bash /content/hop_split.sh split 4
+2026-12-08T23:02:14Z START bash /content/kd.sh kd-fp32-m7 5 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-08T23:05:59Z END rc=0 bash /content/kd.sh kd-fp32-m7 5 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-08T23:05:59Z START bash /content/kg.sh grad-mask75-stop150b-fp32 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150
+2026-12-08T23:16:01Z END rc=0 bash /content/kg.sh grad-mask75-stop150b-fp32 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150
+2026-12-08T23:16:01Z START bash /content/kg.sh grad-mask75-src6-stop150-fp32 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-08T23:57:32Z END rc=0 bash /content/kg.sh grad-mask75-src6-stop150-fp32 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-08T23:57:32Z START bash /content/kg.sh grad-mask75scr-stop150-fp32 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --scramble-teacher-graph
+2026-12-09T00:07:45Z END rc=0 bash /content/kg.sh grad-mask75scr-stop150-fp32 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --scramble-teacher-graph
+2026-12-09T00:07:45Z START bash /content/hop_split.sh split 5
+2026-12-09T00:08:02Z END rc=0 bash /content/hop_split.sh split 5
+2026-12-09T00:08:02Z START bash /content/kd.sh kd-fp32-m7 6 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T00:11:27Z END rc=0 bash /content/kd.sh kd-fp32-m7 6 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T00:11:27Z START bash /content/kg.sh grad-mask75-stop150b-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150
+2026-12-09T00:21:22Z END rc=0 bash /content/kg.sh grad-mask75-stop150b-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150
+2026-12-09T00:21:22Z START bash /content/kg.sh grad-mask75-src6-stop150-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-09T00:49:40Z END rc=0 bash /content/kg.sh grad-mask75-src6-stop150-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-09T00:52:41Z START bash /content/kg.sh grad-mask75scr-stop150-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --scramble-teacher-graph
+2026-12-09T01:05:03Z END rc=0 bash /content/kg.sh grad-mask75scr-stop150-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --scramble-teacher-graph
+2026-12-09T01:05:03Z START bash /content/clean.sh
+2026-12-09T01:05:03Z END rc=0 bash /content/clean.sh
+2026-12-09T01:05:03Z START bash /content/kg.sh grad-mask75-src6-stop150-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-09T01:25:31Z END rc=0 bash /content/kg.sh grad-mask75-src6-stop150-fp32 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-09T01:25:31Z START bash /content/hop_split.sh split 6
+2026-12-09T01:25:44Z END rc=0 bash /content/hop_split.sh split 6
+2026-12-09T01:25:44Z START bash /content/finish.sh
+2026-12-09T01:29:22Z END rc=0 bash /content/finish.sh

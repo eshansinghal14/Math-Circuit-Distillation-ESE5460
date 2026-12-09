@@ -924,6 +924,41 @@ commit 2aadf23; masked loss, weight 5, seeds 1–3; steps 300–600, held-out / 
   graph arms 0.927–0.954. Numbers and copies 1.00. The gain is on the two-hop lookups; on one seed the source
   rows do not add to it.
 
+**Source rows against two rows, and the scrambled control, at stop 150** (Dec 8, an eighth rented RTX 5090,
+7800X3D, $0.51/h; commit 5eef1a8; masked loss, weight 5, graph term off after step 150; seeds 4–6 against
+this machine's KD `kd-fp32-m7`; steps 300–600, held-out / seen). The disk filled late in the queue (step
+checkpoints were not cleaned between runs); seed 6 of the source-rows and scrambled arms were rerun clean.
+
+| Run | Seed 4 | Seed 5 | Seed 6 | Mean | Minus KD |
+|---|---|---|---|---|---|
+| KD | 0.6155 / 0.7111 | 0.5909 / 0.6769 | 0.5612 / 0.6792 | 0.5892 / 0.6891 | |
+| Two rows | 0.6289 / 0.7426 | 0.6352 / 0.7060 | 0.5989 / 0.7202 | 0.6210 / 0.7229 | +0.032 / +0.034 |
+| Two rows + 6 source rows | 0.6749 / 0.7458 | 0.6774 / 0.7374 | 0.6311 / 0.7302 | 0.6611 / 0.7378 | **+0.072** / +0.049 |
+| Two rows, **scrambled** target | 0.5206 / 0.6800 | 0.4906 / 0.6505 | 0.4178 / 0.6292 | 0.4764 / 0.6532 | −0.113 / −0.036 |
+
+Pooled over seeds 1–6 (seeds 1–3 against `kd-fp32-m6`, 4–6 against `kd-fp32-m7`, each on its own machine):
+
+| | Held-out | Seen |
+|---|---|---|
+| Two rows minus KD | +0.039 (sd 0.026, 6 of 6, t 3.7) | +0.045 (sd 0.023, 6 of 6, t 4.8) |
+| Source rows minus KD | **+0.065** (sd 0.019, 6 of 6, t 8.3) | +0.048 (sd 0.020, 6 of 6, t 5.9) |
+| Source rows minus two rows | **+0.027** (sd 0.017, 6 of 6, t 3.8; +0.025, +0.001, +0.013, +0.046, +0.042, +0.032) | +0.003 (4 of 6) |
+
+- With the Dec 7 pairs, two rows minus KD is +0.035 held-out over 12 seed pairs on three machines (11 of 12,
+  t 4.2) and +0.042 seen (11 of 12, t 6.2).
+- **The source rows add held-out accuracy on top of the two rows** (every seed) and nothing on seen tools.
+  Scoring the hop before the decision is what the multi-hop concern predicted would matter; it does, once the
+  graph term stops early.
+- **The scrambled target loses 0.11 held-out and 0.04 seen** with the same 150 steps at the same weight, so
+  the early-stop gain is the teacher's routing and not 150 steps of some extra gradient.
+- Per decision (613 decisions of 200 held-out problems, `diagnostics/cut_hits_ctl_n200_s{4,5,6}.json`; KD and
+  two-row weights of seed 6 and scrambled weights of seed 5 lost to the full disk). Two-hop lookups (179),
+  teacher 0.950: seed 4 KD 0.648, two rows 0.659, source rows 0.709, scrambled 0.553; seed 5 KD 0.570, two
+  rows 0.659, source rows 0.676; seed 6 source rows 0.676, scrambled 0.514. One-hop and tool-name decisions
+  are within ±0.04 of KD for the real-target arms.
+- Current recipe: mask at frequency 0.75, weight 5, last-token rows plus 6 source rows, graph term off after
+  step 150. 24–28 minutes a run against 8 for KD.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

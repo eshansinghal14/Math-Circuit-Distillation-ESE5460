@@ -1,0 +1,7 @@
+overlay          80G   68G   13G  84% /
+kd4    decisions right 539/613 = 0.879 | mean KD loss 0.8163
+stop1504 decisions right 536/613 = 0.874 | mean KD loss 0.7839
+src6stop1504 decisions right 546/613 = 0.891 | mean KD loss 0.6060
+scrstop1504 decisions right 517/613 = 0.843 | mean KD loss 0.9791
+teacher decisions right 602 / 613
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/cut_hits_ctl_n200_s4.json

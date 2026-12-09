@@ -1,0 +1,9 @@
+missing weights: toolcall_ctx2-grad-mask75scr-stop150-fp32-st600-s5
+final_checkpoint
+toolcall_ctx2-grad-mask75scr-stop150-fp32-st600-s5.json
+overlay          80G   80G  340M 100% /
+kd5    decisions right 522/613 = 0.852 | mean KD loss 0.7866
+stop1505 decisions right 539/613 = 0.879 | mean KD loss 0.5621
+src6stop1505 decisions right 541/613 = 0.883 | mean KD loss 0.4732
+teacher decisions right 602 / 613
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/cut_hits_ctl_n200_s5.json
