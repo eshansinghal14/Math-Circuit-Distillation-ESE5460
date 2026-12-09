@@ -1,0 +1,21 @@
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m7-st600-s4/final_checkpoint:
+total 1941020
+drwxr-xr-x 2 root root        158 Dec  9 02:24 .
+drwxr-xr-x 3 root root         76 Dec  9 02:23 ..
+-rw-r--r-- 1 root root       2507 Dec  8 21:58 chat_template.jinja
+-rw-r--r-- 1 root root       1284 Dec  8 21:58 config.json
+-rw-r--r-- 1 root root        242 Dec  8 21:58 generation_config.json
+-rw-r--r-- 1 root root 1976163472 Dec  8 21:58 model.safetensors
+-rw-r--r-- 1 root root   11422157 Dec  8 21:58 tokenizer.json
+-rw-r--r-- 1 root root        691 Dec  8 21:58 tokenizer_config.json
+
+/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m7-st600-s5/final_checkpoint:
+total 1941020
+drwxr-xr-x 2 root root        158 Dec  9 02:24 .
+drwxr-xr-x 3 root root         76 Dec  9 02:24 ..
+-rw-r--r-- 1 root root       2507 Dec  8 23:05 chat_template.jinja
+-rw-r--r-- 1 root root       1284 Dec  8 23:05 config.json
+-rw-r--r-- 1 root root        242 Dec  8 23:05 generation_config.json
+-rw-r--r-- 1 root root 1976163472 Dec  8 23:05 model.safetensors
+-rw-r--r-- 1 root root   11422157 Dec  8 23:05 tokenizer.json
+-rw-r--r-- 1 root root        691 Dec  8 23:05 tokenizer_config.json

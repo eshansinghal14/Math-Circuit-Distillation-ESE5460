@@ -1,0 +1,6 @@
+raw    decisions right 224/613 = 0.365 | mean KD loss 2.9680
+kd4    decisions right 539/613 = 0.879 | mean KD loss 0.8163
+kd5    decisions right 522/613 = 0.852 | mean KD loss 0.7866
+src4   decisions right 550/613 = 0.897 | mean KD loss 0.6114
+teacher decisions right 602 / 613
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/cut_hits_an_n200_src.json

@@ -99,14 +99,22 @@ def main():
 
     # per cut: node surprisal under the untrained student (prompt tokens, then the answer prefix)
     desc, T, surp = [], [], []
+    n_unkeyed = 0
     for c in cuts:
         d = G.describe(c)
-        p, k = key[c["prompt"]]
-        nll = [0.0] + list(p["prompt_nll"]["raw"]) + [-np.log(max(x, 1e-12)) for x in p["models"]["raw"]["p_gold"][:k]]
-        assert len(nll) == d["K"] - 1, (len(nll), d["K"])
+        if c["prompt"] in key:
+            p, k = key[c["prompt"]]
+            nll = [0.0] + list(p["prompt_nll"]["raw"]) + [-np.log(max(x, 1e-12)) for x in p["models"]["raw"]["p_gold"][:k]]
+            assert len(nll) == d["K"] - 1, (len(nll), d["K"])
+        else:                # problem not in the token-score file: every node passes the surprisal rules
+            n_unkeyed += 1
+            nll = [9.0] * (d["K"] - 1)
         desc.append(d)
         T.append(G.shares(c["W_T"]))
         surp.append(torch.tensor(nll + [0.0], dtype=torch.float32))
+
+    if n_unkeyed:
+        print(f"NOTE: {n_unkeyed} of {len(cuts)} cuts have no token scores; the surprisal rules keep every node there")
 
     # token-string statistics of the teacher's decision row across cuts (the "variability" rule): a string
     # whose share barely changes from prompt to prompt carries no information about the request

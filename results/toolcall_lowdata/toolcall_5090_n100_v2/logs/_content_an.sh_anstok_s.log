@@ -1,0 +1,8 @@
+teacher targets for 60 problems (734 graphs) in 376s
+raw        acc 0.000 | graph loss 0.0299 | right nan | wrong 0.0299 | AUC wrong nan (KD loss: nan) | 254s
+kd4        acc 0.733 | graph loss 0.0555 | right 0.0571 | wrong 0.0511 | AUC wrong 0.24 (KD loss: 0.95) | 249s
+kd5        acc 0.533 | graph loss 0.0537 | right 0.0536 | wrong 0.0539 | AUC wrong 0.52 (KD loss: 0.96) | 249s
+src4       acc 0.717 | graph loss 0.0508 | right 0.0515 | wrong 0.0491 | AUC wrong 0.37 (KD loss: 0.98) | 250s
+
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_distance_an_anstok_n60.json
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_dump_an_anstok_n60.pt (734 graphs, 4 models)

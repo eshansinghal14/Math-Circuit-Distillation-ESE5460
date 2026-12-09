@@ -959,6 +959,96 @@ Pooled over seeds 1–6 (seeds 1–3 against `kd-fp32-m6`, 4–6 against `kd-fp3
 - Current recipe: mask at frequency 0.75, weight 5, last-token rows plus 6 source rows, graph term off after
   step 150. 24–28 minutes a run against 8 for KD.
 
+**Picking decision tokens, source tokens and the loss form without the prompt format** (Dec 8–9, offline, a
+ninth rented RTX 5090, $0.51/h; no training run except one recipe student for the dumps). Scripts:
+`token_scores.py`, `routing_signal.py`, `paired_seeds.py`, `decision_rules.py` (all under `src/experiments/`).
+Data: `diagnostics/token_scores_{unseen,seen}.json` (every answer token of 500 problems),
+`cut_hits_an_n200.json`, an all-rows graph dump at the 613 hand-rule decisions of 200 held-out problems and a
+two-row dump at every answer token of 60 problems (734 tokens), each with the untrained student and KD seeds
+4 and 5 (`kd-fp32-m7`). A setting is judged by whether the teacher–student graph distance is larger where the
+student's token is wrong. Three readings: AUC over all decisions, AUC within decision kind (tool name / number
+/ copy / one-hop / two-hop, pooled), and a **paired test**: on the 67 decisions one KD seed gets right and the
+other wrong (58 of them two-hop), how often the wrong seed is farther from the teacher (chance 0.50 ± 0.06).
+The paired test holds the decision fixed, so difficulty cancels; it is the one to trust. Teacher content mass
+alone (no student involved) has AUC 0.83 for student errors, so the unpaired AUCs partly measure difficulty.
+
+*Decision tokens* (500 held-out problems, 6,454 answer tokens; the hand rule keeps 3.07 a problem and covers
+90% of the KD student's wrong tokens; the rest are 33 `,` errors):
+
+| Score of a token | AUC for "hand-rule token" | AUC for "KD student wrong" |
+|---|---|---|
+| Untrained student's KL to the teacher | 0.67 | 0.73 |
+| Prompt swap (teacher's KL between the real prompt and another problem's prompt, same answer prefix) | 0.93 | 0.78 |
+| min(prompt swap, untrained-student KL) | 0.88 | 0.87 |
+| Current student's KL to the teacher | 0.80 | 1.00 |
+
+- Top-3 a problem by the min score covers 83% of wrong tokens, top-4 88%. On the 734-token dump a threshold
+  of 1.0 on the min score keeps 3.08 tokens a problem (hand rule 3.17), covers 72% / 96% of the two seeds'
+  wrong tokens (hand rule 78% / 100%), and the graph distance separates wrong from right on the kept tokens
+  as well as on the hand-rule tokens (output row AUC 0.74 / 0.82 against 0.71 / 0.80). So a rule that never
+  sees the format picks about the same tokens with about the same signal.
+- Using the current student's KL: wrong tokens have median KL 5.6, right tokens' 99th percentile is 0.43.
+  A threshold of 0.5 (τ 2) keeps 0.7–0.8 tokens a problem, 44–47% of them wrong, and covers 96–100% of the
+  wrong tokens. The worry that KL also keeps "the student just thinks differently" tokens is real but small
+  here: 139 of 350 tokens above KL 0.1 are student-right; 39% of the KL mass at τ 2 sits on student-right
+  tokens (14% at τ 1). The teacher is wrong on 31 of 6,454 tokens and the student is right on 21 of those, so
+  teacher-wrong positions should be skipped. For chain-of-thought answers this worry is larger (parked).
+- Graphs at every answer token put 96% of the trained loss on tokens the student already gets right; the
+  hand rule or the min-score rule bring that to 90%, the student-KL threshold would bring it near 50%.
+
+*Source tokens* (which columns a row is compared on; 613 decisions, KD seed 4 / seed 5):
+
+| Source rule, decision row, JSD | AUC | Within kind | Two-hop |
+|---|---|---|---|
+| Whole row | 0.40 / 0.39 | 0.44 / 0.41 | 0.51 / 0.49 |
+| Frequency mask (trained) | 0.73 / 0.68 | 0.60 / 0.52 | 0.69 / 0.61 |
+| Share variability, cv > 0.8 (format-free) | 0.72 / 0.71 | 0.60 / 0.55 | 0.65 / 0.61 |
+| Untrained-student surprisal > 1 | 0.46 / 0.45 | 0.47 / 0.45 | 0.55 / 0.54 |
+| Teacher's top-10 sources | 0.20 / 0.17 | 0.29 / 0.26 | 0.31 / 0.30 |
+
+- **Share variability replaces the frequency mask.** A token string whose share of the teacher's decision row
+  barely changes from prompt to prompt (coefficient of variation ≤ 0.8 over the graphs it appears in, judged
+  only if it is in ≥ 20% of them) is dropped. It agrees with the frequency mask (AUC 0.94 for
+  filler-versus-content) and gives the same error signal, also in the paired test (output row 0.61 with either
+  mask; with cubed shares 0.73 with either). It needs teacher graphs only. Surprisal does not work.
+- **Why the teacher's top-k sources are inverted.** Two things. Unmasked, the top-10 are 59% filler on
+  decisions the student gets right and 39% on the ones it gets wrong, and the filler columns disagree more
+  where the student is right (AUC 0.23–0.26): filler disagreement is a difference in style, largest on easy
+  decisions. Masked, the teacher's top-3/5/10 content sources are still inverted (paired 0.28–0.39): a wrong
+  student matches the teacher on the sources the teacher reads and errs by reading a source the teacher does
+  not, which a teacher-chosen column set cannot see. Taking the union of the teacher's and the student's top-3
+  turns it around (paired 0.69 decision row, 0.72 output row).
+- Source rows alone do not flag errors (within kind 0.47–0.57 for 3 to all source rows), although training on
+  them adds +0.027 held-out. Offline flagging and training value are not the same thing; nothing here
+  replaces a run.
+
+*Loss form* (masked; paired test, then within-kind AUC averaged over the two seeds):
+
+| | Decision row | Output row |
+|---|---|---|
+| JSD (trained) | 0.46, 0.56 | 0.61, 0.66 |
+| KL | 0.54, 0.54 | 0.60, 0.64 |
+| L1 | 0.46, 0.52 | 0.51, 0.61 |
+| Shares squared, then JSD (MCD's weighting) | 0.57, 0.61 | 0.69, 0.73 |
+| Shares cubed, then JSD | 0.57, 0.67 | 0.73, 0.76 |
+| Shares to the 4th, then JSD | 0.64, 0.70 | 0.76, 0.77 |
+| Union of both models' top-3 sources, JSD | 0.69, 0.68 | 0.72, 0.74 |
+| KD loss at the token (reference) | 0.96 | |
+
+- **The trained decision-row loss does not tell a wrong seed from a right one on the same decision** (0.46);
+  the output row does a little (0.61). Sharpening the shares before normalising (a power of 2–4, or keeping
+  only the top sources of either model) lifts both rows, the output row to 0.73–0.76. This is the one clear
+  lead for the loss: the routing signal is in the few dominant sources and JSD over ~60 content columns
+  dilutes it.
+- L2 is worse than JSD (unpaired 0.53 / 0.52 against 0.73 / 0.68). Wasserstein over source position is below
+  chance (0.41 / 0.34): position distance is not meaningful between our nodes. MCD's single distribution over
+  every row with top-k edges is at chance unmasked (0.41–0.48) and 0.54–0.56 masked with 1,000 edges: one
+  distribution over all rows lets the many non-decision rows dominate. Of MCD's loss, only the squared
+  weights carry over.
+- Every reading is of a KD student's graphs after training; none says what a gradient on the sharpened loss
+  does. Candidate runs: (1) cubed shares on the scored rows; (2) cv mask + min-score decision tokens in place
+  of the two format rules; (3) decision tokens by the current student's KL. Not run yet.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

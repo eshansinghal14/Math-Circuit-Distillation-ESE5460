@@ -1,0 +1,10 @@
+teacher targets for 200 problems (613 graphs) in 3692s
+raw        acc 0.000 | graph loss 0.0238 | right nan | wrong 0.0238 | AUC wrong nan (KD loss: nan) | 2268s
+           rows: scored 0.0372 (output 0.0335, last token 0.0409) | other rows 0.0235, weighted by what the scored rows read 0.0238, the 5 most read 0.0248 | scored rows read 0.86 of their share from other nodes, 0.22 from those 5
+kd4        acc 0.620 | graph loss 0.0286 | right 0.0287 | wrong 0.0285 | AUC wrong 0.46 (KD loss: 0.92) | 2454s
+           rows: scored 0.0569 (output 0.0525, last token 0.0612) | other rows 0.0279, weighted by what the scored rows read 0.0285, the 5 most read 0.0291 | scored rows read 0.86 of their share from other nodes, 0.22 from those 5
+kd5        acc 0.585 | graph loss 0.0289 | right 0.0289 | wrong 0.0289 | AUC wrong 0.50 (KD loss: 0.98) | 2434s
+           rows: scored 0.0542 (output 0.0506, last token 0.0579) | other rows 0.0283, weighted by what the scored rows read 0.0285, the 5 most read 0.0281 | scored rows read 0.86 of their share from other nodes, 0.22 from those 5
+
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_distance_an_allrows_n200.json
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_ctx2_unseen/graph_dump_an_allrows_n200.pt (613 graphs, 3 models)

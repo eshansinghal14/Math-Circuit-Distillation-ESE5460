@@ -1,0 +1,77 @@
+734 answer tokens of 60 problems; hand rule keeps 190 (3.17 a problem); teacher wrong on 5
+
+where the wrong tokens are (token string: wrong count, by model)
+  kd4: 18 wrong, 14 on hand tokens | {'<hand>': 14, ',': 4}
+  kd5: 24 wrong, 24 on hand tokens | {'<hand>': 24}
+
+rules that do not look at the current student
+ every answer token: keeps 734 tokens (12.23 a problem)
+   kd4: covers 1.00 of 18 wrong; wrong rate inside 0.02 | both rows (trained loss) AUC 0.73 | output row AUC 0.78 | both rows ^3 AUC 0.83 | output row ^3 AUC 0.82
+   kd5: covers 1.00 of 24 wrong; wrong rate inside 0.03 | both rows (trained loss) AUC 0.84 | output row AUC 0.88 | both rows ^3 AUC 0.92 | output row ^3 AUC 0.93
+   paired (wrong seed farther): both rows (trained loss) 0.43 of 28 | output row 0.64 of 28 | both rows ^3 0.68 of 28 | output row ^3 0.64 of 28
+   mean trained loss on kept tokens: kd4 0.0250; share of all-token loss mass on the student's wrong tokens 0.04
+ hand rule: keeps 190 tokens (3.17 a problem)
+   kd4: covers 0.78 of 18 wrong; wrong rate inside 0.07 | both rows (trained loss) AUC 0.68 | output row AUC 0.71 | both rows ^3 AUC 0.73 | output row ^3 AUC 0.74
+   kd5: covers 1.00 of 24 wrong; wrong rate inside 0.13 | both rows (trained loss) AUC 0.75 | output row AUC 0.80 | both rows ^3 AUC 0.86 | output row ^3 AUC 0.88
+   paired (wrong seed farther): both rows (trained loss) 0.46 of 24 | output row 0.62 of 24 | both rows ^3 0.67 of 24 | output row ^3 0.67 of 24
+   mean trained loss on kept tokens: kd4 0.0310; share of all-token loss mass on the student's wrong tokens 0.10
+ not hand: keeps 544 tokens (9.07 a problem)
+   kd4: covers 0.22 of 18 wrong; wrong rate inside 0.01 | both rows (trained loss) AUC 0.62 | output row AUC 0.71 | both rows ^3 AUC 0.81 | output row ^3 AUC 0.76
+   kd5: covers 0.00 of 24 wrong; wrong rate inside 0.00 | both rows (trained loss) AUC nan | output row AUC nan | both rows ^3 AUC nan | output row ^3 AUC nan
+   paired (wrong seed farther): both rows (trained loss) 0.25 of 4 | output row 0.75 of 4 | both rows ^3 0.75 of 4 | output row ^3 0.50 of 4
+   mean trained loss on kept tokens: kd4 0.0229; share of all-token loss mass on the student's wrong tokens 0.01
+ top-2 by min(swap, raw KL): keeps 120 tokens (2.00 a problem)
+   kd4: covers 0.50 of 18 wrong; wrong rate inside 0.07 | both rows (trained loss) AUC 0.83 | output row AUC 0.85 | both rows ^3 AUC 0.83 | output row ^3 AUC 0.86
+   kd5: covers 0.67 of 24 wrong; wrong rate inside 0.13 | both rows (trained loss) AUC 0.72 | output row AUC 0.79 | both rows ^3 AUC 0.88 | output row ^3 AUC 0.91
+   paired (wrong seed farther): both rows (trained loss) 0.41 of 17 | output row 0.59 of 17 | both rows ^3 0.59 of 17 | output row ^3 0.59 of 17
+   mean trained loss on kept tokens: kd4 0.0329; share of all-token loss mass on the student's wrong tokens 0.11
+ top-3 by min(swap, raw KL): keeps 180 tokens (3.00 a problem)
+   kd4: covers 0.61 of 18 wrong; wrong rate inside 0.06 | both rows (trained loss) AUC 0.72 | output row AUC 0.76 | both rows ^3 AUC 0.77 | output row ^3 AUC 0.79
+   kd5: covers 0.79 of 24 wrong; wrong rate inside 0.11 | both rows (trained loss) AUC 0.72 | output row AUC 0.80 | both rows ^3 AUC 0.87 | output row ^3 AUC 0.90
+   paired (wrong seed farther): both rows (trained loss) 0.45 of 20 | output row 0.60 of 20 | both rows ^3 0.65 of 20 | output row ^3 0.65 of 20
+   mean trained loss on kept tokens: kd4 0.0321; share of all-token loss mass on the student's wrong tokens 0.09
+ top-4 by min(swap, raw KL): keeps 240 tokens (4.00 a problem)
+   kd4: covers 0.72 of 18 wrong; wrong rate inside 0.05 | both rows (trained loss) AUC 0.70 | output row AUC 0.74 | both rows ^3 AUC 0.77 | output row ^3 AUC 0.80
+   kd5: covers 0.92 of 24 wrong; wrong rate inside 0.09 | both rows (trained loss) AUC 0.74 | output row AUC 0.81 | both rows ^3 AUC 0.89 | output row ^3 AUC 0.91
+   paired (wrong seed farther): both rows (trained loss) 0.43 of 23 | output row 0.61 of 23 | both rows ^3 0.65 of 23 | output row ^3 0.65 of 23
+   mean trained loss on kept tokens: kd4 0.0317; share of all-token loss mass on the student's wrong tokens 0.07
+ top-5 by min(swap, raw KL): keeps 300 tokens (5.00 a problem)
+   kd4: covers 0.72 of 18 wrong; wrong rate inside 0.04 | both rows (trained loss) AUC 0.72 | output row AUC 0.77 | both rows ^3 AUC 0.79 | output row ^3 AUC 0.82
+   kd5: covers 0.96 of 24 wrong; wrong rate inside 0.08 | both rows (trained loss) AUC 0.77 | output row AUC 0.84 | both rows ^3 AUC 0.90 | output row ^3 AUC 0.92
+   paired (wrong seed farther): both rows (trained loss) 0.46 of 24 | output row 0.62 of 24 | both rows ^3 0.67 of 24 | output row ^3 0.67 of 24
+   mean trained loss on kept tokens: kd4 0.0301; share of all-token loss mass on the student's wrong tokens 0.06
+ min(swap, raw KL) > 0.5: keeps 226 tokens (3.77 a problem)
+   kd4: covers 0.72 of 18 wrong; wrong rate inside 0.06 | both rows (trained loss) AUC 0.70 | output row AUC 0.75 | both rows ^3 AUC 0.77 | output row ^3 AUC 0.80
+   kd5: covers 0.96 of 24 wrong; wrong rate inside 0.10 | both rows (trained loss) AUC 0.76 | output row AUC 0.83 | both rows ^3 AUC 0.90 | output row ^3 AUC 0.92
+   paired (wrong seed farther): both rows (trained loss) 0.46 of 24 | output row 0.62 of 24 | both rows ^3 0.67 of 24 | output row ^3 0.67 of 24
+   mean trained loss on kept tokens: kd4 0.0313; share of all-token loss mass on the student's wrong tokens 0.08
+ min(swap, raw KL) > 1.0: keeps 185 tokens (3.08 a problem)
+   kd4: covers 0.72 of 18 wrong; wrong rate inside 0.07 | both rows (trained loss) AUC 0.70 | output row AUC 0.74 | both rows ^3 AUC 0.75 | output row ^3 AUC 0.78
+   kd5: covers 0.96 of 24 wrong; wrong rate inside 0.12 | both rows (trained loss) AUC 0.75 | output row AUC 0.82 | both rows ^3 AUC 0.89 | output row ^3 AUC 0.91
+   paired (wrong seed farther): both rows (trained loss) 0.46 of 24 | output row 0.62 of 24 | both rows ^3 0.67 of 24 | output row ^3 0.67 of 24
+   mean trained loss on kept tokens: kd4 0.0318; share of all-token loss mass on the student's wrong tokens 0.10
+ min(swap, raw KL) > 2.0: keeps 119 tokens (1.98 a problem)
+   kd4: covers 0.50 of 18 wrong; wrong rate inside 0.08 | both rows (trained loss) AUC 0.83 | output row AUC 0.86 | both rows ^3 AUC 0.83 | output row ^3 AUC 0.85
+   kd5: covers 0.67 of 24 wrong; wrong rate inside 0.13 | both rows (trained loss) AUC 0.71 | output row AUC 0.80 | both rows ^3 AUC 0.88 | output row ^3 AUC 0.92
+   paired (wrong seed farther): both rows (trained loss) 0.41 of 17 | output row 0.59 of 17 | both rows ^3 0.59 of 17 | output row ^3 0.59 of 17
+   mean trained loss on kept tokens: kd4 0.0332; share of all-token loss mass on the student's wrong tokens 0.11
+
+rules that look at the current student (its KL to the teacher at the token, tau 2)
+ kd4 KL > 0.1: keeps 156 (2.60 a problem), covers 1.00 of wrong, wrong rate inside 0.12 | both rows (trained loss) AUC 0.68 | output row AUC 0.72 | both rows ^3 AUC 0.76 | output row ^3 AUC 0.75
+ kd5 KL > 0.1: keeps 153 (2.55 a problem), covers 1.00 of wrong, wrong rate inside 0.16 | both rows (trained loss) AUC 0.80 | output row AUC 0.85 | both rows ^3 AUC 0.90 | output row ^3 AUC 0.90
+   kd4 KL > 0.1 and swap > 1: keeps 110, covers 0.72, wrong rate inside 0.12
+   kd5 KL > 0.1 and swap > 1: keeps 112, covers 0.96, wrong rate inside 0.21
+   kd4 KL > 0.1 and teacher right: keeps 151, covers 0.94, wrong rate inside 0.11
+   kd5 KL > 0.1 and teacher right: keeps 148, covers 0.92, wrong rate inside 0.15
+ kd4 KL > 0.5: keeps 41 (0.68 a problem), covers 1.00 of wrong, wrong rate inside 0.44 | both rows (trained loss) AUC 0.60 | output row AUC 0.61 | both rows ^3 AUC 0.62 | output row ^3 AUC 0.62
+ kd5 KL > 0.5: keeps 49 (0.82 a problem), covers 0.96 of wrong, wrong rate inside 0.47 | both rows (trained loss) AUC 0.75 | output row AUC 0.77 | both rows ^3 AUC 0.81 | output row ^3 AUC 0.83
+   kd4 KL > 0.5 and swap > 1: keeps 33, covers 0.72, wrong rate inside 0.39
+   kd5 KL > 0.5 and swap > 1: keeps 47, covers 0.92, wrong rate inside 0.47
+   kd4 KL > 0.5 and teacher right: keeps 36, covers 0.94, wrong rate inside 0.47
+   kd5 KL > 0.5 and teacher right: keeps 45, covers 0.92, wrong rate inside 0.49
+ kd4 KL > 1.0: keeps 21 (0.35 a problem), covers 0.78 of wrong, wrong rate inside 0.67 | both rows (trained loss) AUC 0.57 | output row AUC 0.56 | both rows ^3 AUC 0.50 | output row ^3 AUC 0.50
+ kd5 KL > 1.0: keeps 30 (0.50 a problem), covers 0.79 of wrong, wrong rate inside 0.63 | both rows (trained loss) AUC 0.74 | output row AUC 0.79 | both rows ^3 AUC 0.86 | output row ^3 AUC 0.89
+   kd4 KL > 1.0 and swap > 1: keeps 17, covers 0.56, wrong rate inside 0.59
+   kd5 KL > 1.0 and swap > 1: keeps 29, covers 0.75, wrong rate inside 0.62
+   kd4 KL > 1.0 and teacher right: keeps 17, covers 0.78, wrong rate inside 0.82
+   kd5 KL > 1.0 and teacher right: keeps 27, covers 0.79, wrong rate inside 0.70

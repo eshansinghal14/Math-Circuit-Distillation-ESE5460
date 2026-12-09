@@ -1,0 +1,40 @@
+67 discordant decisions (kd4 right / kd5 wrong: 42; reverse 25); kinds {np.str_('one-hop'): np.int64(3), np.str_('tool'): np.int64(6), np.str_('two-hop'): np.int64(58)}
+[last row]
+  unmasked jsd                                       wrong seed farther from teacher in 0.433 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.463
+  unmasked teacher top-10 jsd                        wrong seed farther from teacher in 0.134 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.272
+  masked jsd (trained loss)                          wrong seed farther from teacher in 0.463 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.557
+  masked kl                                          wrong seed farther from teacher in 0.537 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.538
+  masked l1                                          wrong seed farther from teacher in 0.463 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.520
+  masked top1                                        wrong seed farther from teacher in 0.448 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.582
+  masked power 1.5 jsd                               wrong seed farther from teacher in 0.522 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.581
+  masked power 2 jsd                                 wrong seed farther from teacher in 0.567 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.610
+  masked power 3 jsd                                 wrong seed farther from teacher in 0.567 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.667
+  masked power 4 jsd                                 wrong seed farther from teacher in 0.642 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.698
+  masked teacher top-3 jsd                           wrong seed farther from teacher in 0.388 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.389
+  masked teacher+student top-3 union jsd             wrong seed farther from teacher in 0.687 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.677
+  masked teacher top-5 jsd                           wrong seed farther from teacher in 0.328 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.376
+  masked teacher+student top-5 union jsd             wrong seed farther from teacher in 0.672 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.654
+  masked teacher top-10 jsd                          wrong seed farther from teacher in 0.284 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.393
+  masked teacher+student top-10 union jsd            wrong seed farther from teacher in 0.597 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.629
+[out row]
+  unmasked jsd                                       wrong seed farther from teacher in 0.448 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.550
+  unmasked teacher top-10 jsd                        wrong seed farther from teacher in 0.194 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.406
+  masked jsd (trained loss)                          wrong seed farther from teacher in 0.612 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.664
+  masked kl                                          wrong seed farther from teacher in 0.597 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.638
+  masked l1                                          wrong seed farther from teacher in 0.507 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.607
+  masked top1                                        wrong seed farther from teacher in 0.522 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.643
+  masked power 1.5 jsd                               wrong seed farther from teacher in 0.657 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.699
+  masked power 2 jsd                                 wrong seed farther from teacher in 0.687 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.725
+  masked power 3 jsd                                 wrong seed farther from teacher in 0.731 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.760
+  masked power 4 jsd                                 wrong seed farther from teacher in 0.761 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.774
+  masked teacher top-3 jsd                           wrong seed farther from teacher in 0.343 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.403
+  masked teacher+student top-3 union jsd             wrong seed farther from teacher in 0.716 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.743
+  masked teacher top-5 jsd                           wrong seed farther from teacher in 0.284 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.408
+  masked teacher+student top-5 union jsd             wrong seed farther from teacher in 0.657 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.725
+  masked teacher top-10 jsd                          wrong seed farther from teacher in 0.358 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.476
+  masked teacher+student top-10 union jsd            wrong seed farther from teacher in 0.672 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.714
+[combined]
+  decision + output, power 1                         wrong seed farther from teacher in 0.582 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.610
+  decision + output, power 2                         wrong seed farther from teacher in 0.612 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.671
+  decision + output, power 3                         wrong seed farther from teacher in 0.672 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.721
+  KD loss at the token (reference)                   wrong seed farther from teacher in 0.955 of 67 (chance 0.5 +- 0.061) | within-kind AUC 0.955

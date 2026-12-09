@@ -1,0 +1,30 @@
+teacher 1/500
+teacher 51/500
+teacher 101/500
+teacher 151/500
+teacher 201/500
+teacher 251/500
+teacher 301/500
+teacher 351/500
+teacher 401/500
+teacher 451/500
+raw            answer tokens right 3762/6454 = 0.583
+kd4            answer tokens right 6239/6454 = 0.967
+kd5            answer tokens right 6217/6454 = 0.963
+src4           answer tokens right 6260/6454 = 0.970
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/token_scores_unseen_src.json
+teacher 1/500
+teacher 51/500
+teacher 101/500
+teacher 151/500
+teacher 201/500
+teacher 251/500
+teacher 301/500
+teacher 351/500
+teacher 401/500
+teacher 451/500
+raw            answer tokens right 3016/5726 = 0.527
+kd4            answer tokens right 5542/5726 = 0.968
+kd5            answer tokens right 5522/5726 = 0.964
+src4           answer tokens right 5569/5726 = 0.973
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/token_scores_seen_src.json
