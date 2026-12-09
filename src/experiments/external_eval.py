@@ -41,6 +41,10 @@ _NUM = re.compile(r"-?\d[\d,]*\.?\d*")
 @torch.no_grad()
 def generate(model, tok, prompts: list[str], max_new_tokens: int, batch_size: int) -> list[str]:
     """Greedy continuations, longest prompts first, batch halved on out-of-memory; returned in input order."""
+    # eval_model leaves the model in train mode; with gradient checkpointing on (load_student) a train-mode
+    # generate drops the KV cache while still feeding one token a step, and everything after the first
+    # token is garbage.
+    model.eval()
     order = sorted(range(len(prompts)), key=lambda i: -len(prompts[i]))
     out: dict[int, str] = {}
     side, tok.padding_side = tok.padding_side, "left"
