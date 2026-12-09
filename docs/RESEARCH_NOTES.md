@@ -1088,6 +1088,48 @@ batch, every decision token of each), `--track-token-kl`.
   term off after step 150, graph term on 4 whole problems a step. Weights of the three seeds and of the KD
   seeds are on B2 for the outside-dataset test.
 
+**Outside the training distribution** (Dec 9, an eleventh rented RTX 5090, about 50 minutes; commits 99a5fe0,
+0c5a2db; evaluation only). The three GRAD students of the format-free recipe (`grad-m8-sc-var-g4`, seeds 4–6)
+against their KD twins (`kd-fp32-m8`), the teacher and the untrained student.
+`experiments/make_transfer_sets.py` writes the sets, `experiments/external_eval.py` scores them;
+`diagnostics/external_eval_m8.json`. Means of three seeds; the last column is GRAD minus KD per seed.
+
+| Set (n) | Teacher | Untrained | KD | GRAD | GRAD − KD (seeds 4, 5, 6) |
+|---|---|---|---|---|---|
+| toolcall_ctx2, seen tools (500) | 0.990 | 0.000 | 0.683 | 0.730 | +0.054 +0.050 +0.036 |
+| toolcall_ctx2_unseen (500) | 0.954 | 0.000 | 0.586 | 0.647 | +0.068 +0.056 +0.058 |
+| Every lookup two hops, seen tools (500) | 0.946 | 0.000 | 0.331 | 0.417 | +0.054 +0.104 +0.098 |
+| Every lookup two hops, held-out tools (500) | 0.914 | 0.000 | 0.347 | 0.443 | +0.086 +0.086 +0.114 |
+| Three hops, seen tools (500) | 0.180 | 0.000 | 0.184 | 0.197 | +0.020 +0.000 +0.020 |
+| Three hops, held-out tools (500) | 0.208 | 0.000 | 0.207 | 0.229 | +0.040 +0.010 +0.016 |
+| Unseen cities / people / owners, held-out tools (500) | 0.940 | 0.000 | 0.573 | 0.629 | +0.076 +0.070 +0.024 |
+| Eight listed tools, held-out tools (500) | 0.922 | 0.000 | 0.509 | 0.571 | +0.072 +0.040 +0.074 |
+| BFCL simple (332): function / whole call | 0.997 / 0.449 | 0.813 / 0.000 | 0.998 / 0.450 | 0.991 / 0.450 | −0.007 / 0.000 (means) |
+| BFCL multiple (162): function / whole call | 0.969 / 0.506 | 0.512 / 0.000 | 0.938 / 0.453 | 0.920 / 0.447 | −0.019 / −0.006 |
+| BFCL live multiple (915): function / whole call | 0.906 / 0.260 | 0.280 / 0.006 | 0.598 / 0.157 | 0.561 / 0.163 | −0.037 / +0.006 |
+| GSM8K (300), chat prompt | 0.700 | 0.430 | 0.077 | 0.061 | −0.007 −0.067 +0.027 |
+| SVAMP (300), chat prompt | 0.810 | 0.500 | 0.111 | 0.114 | −0.003 +0.000 +0.013 |
+
+- The tcx sets keep the training prompt format and change one thing each. toolcall_ctx2 itself was generated
+  with every referable value looked up and 60% of lookups two-hop, so "ctx2 mix" below means that.
+- **The gain carries to every variant of the task**, every seed: largest where every lookup is two-hop
+  (+0.085 seen tools, +0.095 held-out tools, against +0.047 / +0.061 on the standard sets), and it holds with
+  entities never seen in training (+0.057) and with eight listed tools (+0.062).
+- **Three hops: the teacher cannot do it** (0.18–0.21; it was trained on one and two), so there is no routing
+  to transfer and both students sit at the teacher's level.
+- **BFCL: no difference.** Converted to the training prompt (function signatures without descriptions, one
+  call, scalar arguments), graded as function name right / whole call acceptable. Whole-call accuracy is the
+  same for KD and GRAD on all three categories (within ±0.006); GRAD is slightly lower on picking the function
+  on the live set (−0.037, driven by seed 5 at −0.095). BFCL has no context lookups; its arguments are stated
+  in the request, the part KD already learns.
+- **Both students lost most of their general ability**: GSM8K 0.43 → 0.08 / 0.06, SVAMP 0.50 → 0.11 / 0.11.
+  600 steps of full-weight KD on one prompt format did that; the graph term neither helps nor hurts (three
+  seeds, n 300: differences inside the noise). Not a GRAD effect, but a caveat on any claim about these students
+  beyond the task.
+- A first pass scored the students 0 on BFCL and math: `eval_model` leaves the model in train mode, and a
+  train-mode `generate` under gradient checkpointing emits garbage after the first token. Fixed (0c5a2db) and
+  rerun; the tool-call rows were unaffected (they go through `eval_model`, which sets eval mode itself).
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

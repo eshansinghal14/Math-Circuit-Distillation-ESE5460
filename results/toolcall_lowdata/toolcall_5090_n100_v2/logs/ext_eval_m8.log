@@ -1,0 +1,126 @@
+chat_template.jinja config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json 
+chat_template.jinja config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json 
+chat_template.jinja config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json 
+chat_template.jinja config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json 
+chat_template.jinja config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json 
+chat_template.jinja config.json generation_config.json model.safetensors tokenizer.json tokenizer_config.json 
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+teacher: already in /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/external_eval_m8.json
+raw  <- Qwen/Qwen2.5-0.5B-Instruct
+    toolcall_ctx2            0.0000  (n 500)
+    toolcall_ctx2_unseen     0.0000  (n 500)
+    tcx_twohop_seen          0.0000  (n 500)
+    tcx_twohop_unseen        0.0000  (n 500)
+    tcx_threehop_seen        0.0000  (n 500)
+    tcx_threehop_unseen      0.0000  (n 500)
+    tcx_newvals_unseen       0.0000  (n 500)
+    tcx_tools8_unseen        0.0000  (n 500)
+    bfcl_simple_python       name 0.8133  call 0.0000  (n 332) | e.g. " calculate_triangle_area(10.0, 5.0, 'units') Output: 25.0\n\n#Revised Te"
+    bfcl_multiple            name 0.5123  call 0.0000  (n 162) | e.g. ' triangle_properties.get(5, 4, 3) # returns (side1=5, side2=4, side3=3'
+    bfcl_live_multiple       name 0.2798  call 0.0055  (n 915) | e.g. ' Request: Tôi muốn một chuyến xe Uber Plus từ địa chỉ 2150 Shattuck Av'
+    gsm8k                    0.4300  (n 300) | e.g. ..." amount Janet makes at the farmers' market each day is \\(\\boxed{18}\\)."
+    svamp                    0.5000  (n 300) | e.g. ...'ies flew away to Africa than those that flew away to Asia.\n\nAnswer: 62'
+kd-s4  <- /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m8-st600-s4/final_checkpoint
+    toolcall_ctx2            0.7060  (n 500)
+    toolcall_ctx2_unseen     0.6200  (n 500)
+    tcx_twohop_seen          0.3700  (n 500)
+    tcx_twohop_unseen        0.3920  (n 500)
+    tcx_threehop_seen        0.1680  (n 500)
+    tcx_threehop_unseen      0.1800  (n 500)
+    tcx_newvals_unseen       0.5880  (n 500)
+    tcx_tools8_unseen        0.5420  (n 500)
+    bfcl_simple_python       name 0.9940  call 0.4337  (n 332) | e.g. ' calculate_triangle_area(base: 10, height: 5)'
+    bfcl_multiple            name 0.9259  call 0.4506  (n 162) | e.g. ' triangle_properties.get(side1: 5, side2: 4, side3: 3)'
+    bfcl_live_multiple       name 0.4984  call 0.1486  (n 915) | e.g. ' uber.ride(loc: 2150 Shattuck Ave, type: Plus, time: 10)'
+    gsm8k                    0.0500  (n 300) | e.g. ...'Answer: 24'
+    svamp                    0.1133  (n 300) | e.g. ...'Answer: 62 - 35 = 27'
+grad-s4  <- /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-m8-sc-var-g4-st600-s4/final_checkpoint
+    toolcall_ctx2            0.7600  (n 500)
+    toolcall_ctx2_unseen     0.6880  (n 500)
+    tcx_twohop_seen          0.4240  (n 500)
+    tcx_twohop_unseen        0.4780  (n 500)
+    tcx_threehop_seen        0.1880  (n 500)
+    tcx_threehop_unseen      0.2200  (n 500)
+    tcx_newvals_unseen       0.6640  (n 500)
+    tcx_tools8_unseen        0.6140  (n 500)
+    bfcl_simple_python       name 0.9849  call 0.4247  (n 332) | e.g. ' calculate_triangle_area(base: 10, height: 5)'
+    bfcl_multiple            name 0.9136  call 0.4444  (n 162) | e.g. ' triangle_properties.get(side1: 5, side2: 4, side3: 3)'
+    bfcl_live_multiple       name 0.4842  call 0.1563  (n 915) | e.g. ' uber.ride(loc: 2150 Shattuck Ave, type: Plus, time: 10)'
+    gsm8k                    0.0433  (n 300) | e.g. ...'Answer: 32'
+    svamp                    0.1100  (n 300) | e.g. ...'Answer: 62'
+kd-s5  <- /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m8-st600-s5/final_checkpoint
+    toolcall_ctx2            0.6640  (n 500)
+    toolcall_ctx2_unseen     0.5840  (n 500)
+    tcx_twohop_seen          0.3000  (n 500)
+    tcx_twohop_unseen        0.3300  (n 500)
+    tcx_threehop_seen        0.1820  (n 500)
+    tcx_threehop_unseen      0.2120  (n 500)
+    tcx_newvals_unseen       0.5220  (n 500)
+    tcx_tools8_unseen        0.4960  (n 500)
+    bfcl_simple_python       name 1.0000  call 0.4578  (n 332) | e.g. ' calculate_triangle_area(base: 10, height: 5, unit: units)'
+    bfcl_multiple            name 0.9444  call 0.4444  (n 162) | e.g. ' triangle_properties.get(side1: 5, side2: 4, side3: 3)'
+    bfcl_live_multiple       name 0.6415  call 0.1574  (n 915) | e.g. ' uber.ride(loc: 2150 Shattuck Ave, type: Plus, time: 10)'
+    gsm8k                    0.1433  (n 300) | e.g. ..."8.\n\nTherefore, Janet makes 18 dollars at the farmers' market each day."
+    svamp                    0.1367  (n 300) | e.g. ...'Answer: 62'
+grad-s5  <- /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-m8-sc-var-g4-st600-s5/final_checkpoint
+    toolcall_ctx2            0.7140  (n 500)
+    toolcall_ctx2_unseen     0.6400  (n 500)
+    tcx_twohop_seen          0.4040  (n 500)
+    tcx_twohop_unseen        0.4160  (n 500)
+    tcx_threehop_seen        0.1820  (n 500)
+    tcx_threehop_unseen      0.2220  (n 500)
+    tcx_newvals_unseen       0.5920  (n 500)
+    tcx_tools8_unseen        0.5360  (n 500)
+    bfcl_simple_python       name 0.9880  call 0.4548  (n 332) | e.g. ' calculate_triangle_area(base: 10, height: 5)'
+    bfcl_multiple            name 0.9136  call 0.4383  (n 162) | e.g. ' triangle_properties.get(side1: 5, side2: 4, side3: 3)'
+    bfcl_live_multiple       name 0.5464  call 0.1454  (n 915) | e.g. ' uber.ride(loc: 2150 Shattuck Ave, type: Plus, time: 10)'
+    gsm8k                    0.0767  (n 300) | e.g. ..."number of eggs by the price at the farmers' market:\n\nAnswer: 2*13 = 26"
+    svamp                    0.1367  (n 300) | e.g. ...'Answer: 62'
+kd-s6  <- /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-kd-fp32-m8-st600-s6/final_checkpoint
+    toolcall_ctx2            0.6800  (n 500)
+    toolcall_ctx2_unseen     0.5540  (n 500)
+    tcx_twohop_seen          0.3240  (n 500)
+    tcx_twohop_unseen        0.3200  (n 500)
+    tcx_threehop_seen        0.2020  (n 500)
+    tcx_threehop_unseen      0.2300  (n 500)
+    tcx_newvals_unseen       0.6080  (n 500)
+    tcx_tools8_unseen        0.4900  (n 500)
+    bfcl_simple_python       name 1.0000  call 0.4578  (n 332) | e.g. ' calculate_triangle_area(base: 10, height: 5, unit: units)'
+    bfcl_multiple            name 0.9444  call 0.4630  (n 162) | e.g. ' triangle_properties.get(side1: 5, side2: 4, side3: 3)'
+    bfcl_live_multiple       name 0.6546  call 0.1650  (n 915) | e.g. ' uber.ride(loc: 2150 Shattuck Ave, type: Plus, time: 10)'
+    gsm8k                    0.0367  (n 300) | e.g. ...'Answer: 24'
+    svamp                    0.0833  (n 300) | e.g. ...'Answer: 62 - 35 = 27'
+grad-s6  <- /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/toolcall_ctx2-grad-m8-sc-var-g4-st600-s6/final_checkpoint
+    toolcall_ctx2            0.7160  (n 500)
+    toolcall_ctx2_unseen     0.6120  (n 500)
+    tcx_twohop_seen          0.4220  (n 500)
+    tcx_twohop_unseen        0.4340  (n 500)
+    tcx_threehop_seen        0.2220  (n 500)
+    tcx_threehop_unseen      0.2460  (n 500)
+    tcx_newvals_unseen       0.6320  (n 500)
+    tcx_tools8_unseen        0.5640  (n 500)
+    bfcl_simple_python       name 1.0000  call 0.4699  (n 332) | e.g. ' calculate_triangle_area(base: 10, height: 5)'
+    bfcl_multiple            name 0.9321  call 0.4568  (n 162) | e.g. ' triangle_properties.get(side1: 5, side2: 4, side3: 3)'
+    bfcl_live_multiple       name 0.6536  call 0.1858  (n 915) | e.g. ' uber.ride(loc: 2150 Shattuck Ave, type: Plus, time: 10)'
+    gsm8k                    0.0633  (n 300) | e.g. ..." × 2 = 14\n\nSo, Janet makes 14 dollars at the farmers' market each day."
+    svamp                    0.0967  (n 300) | e.g. ...'Answer: 62'
+
+set                                     teacher          raw           kd         grad
+toolcall_ctx2                            0.9900       0.0000       0.6833       0.7300
+toolcall_ctx2_unseen                     0.9540       0.0000       0.5860       0.6467
+tcx_twohop_seen                          0.9460       0.0000       0.3313       0.4167
+tcx_twohop_unseen                        0.9140       0.0000       0.3473       0.4427
+tcx_threehop_seen                        0.1800       0.0000       0.1840       0.1973
+tcx_threehop_unseen                      0.2080       0.0000       0.2073       0.2293
+tcx_newvals_unseen                       0.9400       0.0000       0.5727       0.6293
+tcx_tools8_unseen                        0.9220       0.0000       0.5093       0.5713
+bfcl_simple_python:name                  0.9970       0.8133       0.9980       0.9910
+bfcl_simple_python:call                  0.4488       0.0000       0.4498       0.4498
+bfcl_multiple:name                       0.9691       0.5123       0.9383       0.9198
+bfcl_multiple:call                       0.5062       0.0000       0.4527       0.4465
+bfcl_live_multiple:name                  0.9060       0.2798       0.5982       0.5614
+bfcl_live_multiple:call                  0.2601       0.0055       0.1570       0.1625
+gsm8k                                    0.7000       0.4300       0.0767       0.0611
+svamp                                    0.8100       0.5000       0.1111       0.1144
+wrote /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/toolcall_5090_n100_v2/diagnostics/external_eval_m8.json
+EXT rc=0
