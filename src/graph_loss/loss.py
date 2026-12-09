@@ -18,6 +18,7 @@ def _compute_edge_loss(
     edge_topk: int = 0,
     keep_cols: list[int] | None = None,
     row_weights: dict[int, float] | None = None,
+    row_power: float = 1.0,
 ) -> torch.Tensor:
     """Edge-level structural loss: row-wise similarity between aligned supernode adjacency.
 
@@ -96,6 +97,14 @@ def _compute_edge_loss(
             keep = torch.ones_like(teacher_rows)
             keep[[r for r, _ in own], [c for _, c in own]] = 0
             teacher_rows, W_S_aligned = teacher_rows * keep, W_S_aligned * keep
+    # Sharpening (--graph-row-power p): each row's shares (|w| over the kept columns, summing to 1)
+    # are raised to p; the distances below renormalise. p > 1 moves the comparison onto the few
+    # sources a row reads most and off the long tail of small edges.
+    if row_power != 1.0:
+        def _sharpen(rows: torch.Tensor) -> torch.Tensor:
+            a = rows.float().abs()
+            return (a / a.sum(dim=1, keepdim=True).clamp(min=epsilon)).pow(row_power).to(rows.dtype)
+        teacher_rows, W_S_aligned = _sharpen(teacher_rows), _sharpen(W_S_aligned)
     # Edge pruning (--graph-edge-topk): each row keeps only the teacher's k
     # strongest |edges|, and teacher and student are both compared on those
     # columns (the distances below renormalise each row over what is left).
@@ -251,8 +260,10 @@ def compute_graph_loss(
     edge_topk: int = 0,
     keep_cols: list[int] | None = None,
     row_weights: dict[int, float] | None = None,
+    row_power: float = 1.0,
 ) -> tuple[torch.Tensor, dict]:
     """Graph loss: edge-structure similarity between aligned supernode adjacency rows."""
     loss = _compute_edge_loss(W_T, W_S, mapping, teacher_ids, student_ids, epsilon, similarity,
-                              keep_rows=keep_rows, edge_topk=edge_topk, keep_cols=keep_cols, row_weights=row_weights)
+                              keep_rows=keep_rows, edge_topk=edge_topk, keep_cols=keep_cols, row_weights=row_weights,
+                              row_power=row_power)
     return loss, {"edge_loss": loss.item()}

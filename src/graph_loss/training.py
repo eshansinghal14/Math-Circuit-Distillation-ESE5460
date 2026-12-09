@@ -99,6 +99,8 @@ class GraphAuxConfig:
     # own position (graph.content_source_columns). None = every source. Applied by the loss, so the
     # teacher's cached targets do not depend on it.
     filler_tokens: frozenset | None = None
+    # Power the scored rows' shares are raised to before the distance (1 = off); see --graph-row-power.
+    row_power: float = 1.0
     # --graph-source-rows K (with the filler mask and graph_rows "last"): also score the rows of the K
     # content tokens the teacher's decision row reads most (graph.decision_source_rows), under the same
     # mask. The last-token rows keep half of the loss, the source rows share the other half. The
@@ -709,6 +711,8 @@ def compute_prompt_graph_loss(
         with torch.no_grad():
             whole_rows_loss, _ = compute_graph_loss(W_T, W_S.detach(), mapping, teacher_ids, student_ids, **loss_kw)
         loss_kw["keep_cols"] = content_source_columns(teacher_supergraph.supernode_labels, config.filler_tokens)
+    if config.row_power != 1.0:      # after the whole-rows reference above, which stays the plain distance
+        loss_kw["row_power"] = config.row_power
     real_target_loss: torch.Tensor | None = None
     if config.scramble_teacher_graph:
         # Keep measuring the loss against the real target (no gradient) so a

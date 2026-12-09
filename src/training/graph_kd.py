@@ -285,6 +285,10 @@ class GraphKDConfig:
     graph_filler_variability: float = 0.0
     # --graph-position scored-tokens: min(prompt swap, untrained-student KL) above this picks a token.
     decision_score_threshold: float = 1.0
+    # Power on the scored rows' shares before the distance; see --graph-row-power (1 = off).
+    graph_row_power: float = 1.0
+    # Problems of the KD batch the graph term covers, every decision token of each; see --n-graph-problems.
+    n_graph_problems: Optional[int] = None
     # Log the student's per-token KL on the KD batch, decision tokens against the rest; see --track-token-kl.
     track_token_kl: bool = False
     # Rows of the decision row's K heaviest content sources, scored too; see --graph-source-rows.
@@ -440,6 +444,7 @@ class GraphKDTrainer:
             graph_rows=config.graph_rows,
             graph_edge_topk=config.graph_edge_topk,
             filler_tokens=frozenset(self.graph_filler) if self.graph_filler is not None else None,
+            row_power=config.graph_row_power,
             source_rows=config.graph_source_rows,
             restrict_target_rows=config.graph_restrict_rows,
             row_targets=config.graph_row_targets,
@@ -655,6 +660,11 @@ class GraphKDTrainer:
         answers = batch["answers"]
         if self._train_step == 0 and micro_step == 0:
             self._check_sequence_consistency(batch, seq_ids, seq_mask)
+        if cfg.n_graph_problems is not None and cfg.n_graph_problems < len(prompts):
+            # A minibatch of problems for the graph term; each keeps every one of its decision tokens.
+            sel = sorted(random.sample(range(len(prompts)), cfg.n_graph_problems))
+            prompts = [prompts[i] for i in sel]
+            answers = [answers[i] for i in sel]
         if cfg.graph_position == "answer-tokens":
             # One graph per token of the answer, each built on the prompt plus the
             # gold answer tokens before it; the graph losses are averaged.
@@ -1228,6 +1238,9 @@ class GraphKDTrainer:
                if cfg.graph_filler_frequency else "")
             + (f" | sources: tokens whose teacher decision-row share varies (cv > {cfg.graph_filler_variability:g}), "
                "own position dropped" if cfg.graph_filler_variability else "")
+            + (f" | row shares to the power {cfg.graph_row_power:g}" if cfg.graph_row_power != 1.0 else "")
+            + (f" | graph term on {cfg.n_graph_problems} problems a step, every decision token of each"
+               if cfg.n_graph_problems else "")
             + (f" | decision tokens by min(prompt swap, untrained-student KL) > {cfg.decision_score_threshold:g}"
                if cfg.graph_position == "scored-tokens" else "")
         )
@@ -1541,6 +1554,17 @@ def build_parser() -> argparse.ArgumentParser:
              "the gold one. A problem with no such token keeps its highest-scoring one.",
     )
     group.add_argument(
+        "--graph-row-power", type=float, nargs="+", default=[1.0], dest="graph_row_power",
+        help="Raise each scored row's shares (over the kept sources) to this power before the distance "
+             "(1 = off). 2 is the squared weighting of Meta Circuit Distillation; above 1 the loss follows the "
+             "sources a row reads most and ignores the long tail of small edges.",
+    )
+    group.add_argument(
+        "--n-graph-problems", type=int, default=None, dest="n_graph_problems",
+        help="The graph term covers this many problems of the KD batch, drawn at random each step, at every "
+             "one of their decision tokens (instead of --n-graph-prompts, which draws single tokens).",
+    )
+    group.add_argument(
         "--track-token-kl", action="store_true", dest="track_token_kl",
         help="Log, every step, the student's KL to the teacher per answer token of the KD batch, split into "
              "decision tokens and the rest (history keys step_token_*).",
@@ -1635,6 +1659,8 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_filler_variability=args.graph_filler_variability,
         decision_score_threshold=args.decision_score_threshold,
         track_token_kl=args.track_token_kl,
+        graph_row_power=args.graph_row_power,
+        n_graph_problems=args.n_graph_problems,
         graph_source_rows=args.graph_source_rows,
         graph_restrict_rows=args.graph_restrict_rows,
         graph_row_targets=args.graph_row_targets,

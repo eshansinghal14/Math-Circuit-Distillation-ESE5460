@@ -32,7 +32,7 @@ GRAPH_FIELDS = ("graph_position", "graph_rows", "graph_restrict_rows", "graph_ro
                 "graph_row_sample", "graph_row_anchor", "graph_replay_shared",
                 "nodes_per_label", "n_graph_prompts",
                 "graph_neuron_selection", "graph_supernode_type", "graph_position_bands", "output_node_positions", "supergraph_aggregation",
-                "graph_loss_type", "graph_edge_topk", "graph_filler_frequency", "graph_source_rows", "graph_filler_variability", "decision_score_threshold", "teacher_prop_neurons_per_layer",
+                "graph_loss_type", "graph_edge_topk", "graph_filler_frequency", "graph_source_rows", "graph_filler_variability", "decision_score_threshold", "graph_row_power", "n_graph_problems", "teacher_prop_neurons_per_layer",
                 "student_prop_neurons_per_layer", "pin_student_membership", "full_graph_gradient",
                 "full_graph_gradient_replay", "membership_refresh_every", "scramble_teacher_graph",
                 "graph_grad_cap", "graph_warmup_steps", "graph_stop_step", "freeze_attention", "freeze_rms_norm")
