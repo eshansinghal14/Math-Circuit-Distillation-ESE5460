@@ -36,6 +36,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
 from graph_loss.attribution.attribute import set_shared_replay
 from graph_loss.graph import filler_tokens_by_frequency, set_share_floor
+from training.token_rules import (
+    score_answer_tokens, scored_token_cuts, select_scored_tokens, token_kl_stats, variable_share_filler,
+)
 from graph_loss.training import (
     GraphAuxConfig,
     MembershipCache,
@@ -278,6 +281,12 @@ class GraphKDConfig:
     graph_edge_topk: int = 0
     # Filler mask on the scored rows' sources; see --graph-filler-frequency (0 = off).
     graph_filler_frequency: float = 0.0
+    # Filler mask from the teacher's graphs instead of token frequency; see --graph-filler-variability (0 = off).
+    graph_filler_variability: float = 0.0
+    # --graph-position scored-tokens: min(prompt swap, untrained-student KL) above this picks a token.
+    decision_score_threshold: float = 1.0
+    # Log the student's per-token KL on the KD batch, decision tokens against the rest; see --track-token-kl.
+    track_token_kl: bool = False
     # Rows of the decision row's K heaviest content sources, scored too; see --graph-source-rows.
     graph_source_rows: int = 0
     # Attribute only the neurons whose rows graph_rows scores. Same loss, a
@@ -303,7 +312,7 @@ class GraphKDConfig:
     output_node_positions: str = "all"
 
 
-GRAPH_POSITIONS = ("prompt-end", "answer-tokens", "decision-tokens")
+GRAPH_POSITIONS = ("prompt-end", "answer-tokens", "decision-tokens", "scored-tokens")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -392,6 +401,14 @@ class GraphKDTrainer:
         # --graph-filler-frequency: the tokens most training examples share (prompt + answer, the
         # sequences the decision-token graphs are cut from), found once from this run's training set.
         self.graph_filler: Dict[str, float] | None = None
+        self._train_data = train_data
+        self.scored_tokens: Dict[str, List[int]] | None = None
+        self._decision_ks: Dict[str, List[int]] = {}
+        if config.graph_filler_frequency > 0 and config.graph_filler_variability > 0:
+            raise ValueError("--graph-filler-frequency and --graph-filler-variability are two rules for one mask")
+        if config.graph_filler_variability > 0 and config.graph_rows != "last":
+            raise ValueError("--graph-filler-variability masks the sources of the last-token rows; "
+                             "it needs --graph-rows last")
         if config.graph_filler_frequency > 0:
             if config.graph_rows != "last":
                 raise ValueError("--graph-filler-frequency masks the sources of the last-token rows; "
@@ -468,6 +485,11 @@ class GraphKDTrainer:
                 f"({len(self.teacher_target_cache)} prompts cached)"
             )
 
+        if config.graph_position == "scored-tokens":
+            self._select_scored_tokens(dataset)
+        if config.graph_filler_variability > 0:
+            self._variability_filler()
+
         if config.graph_grad_cap < 0:
             raise ValueError(f"graph_grad_cap must be >= 0, got {config.graph_grad_cap}")
         if config.graph_grad_cap > 0 and config.grad_accum_steps != 1:
@@ -490,6 +512,102 @@ class GraphKDTrainer:
             self.history = defaultdict(list, history)
             self._train_step = step
             self._last_save_step = step
+
+    def _select_scored_tokens(self, dataset) -> None:
+        """--graph-position scored-tokens: pick each training problem's decision tokens once.
+
+        The scores need the student before training, so they are taken here (a resumed run reads the
+        selection its first launch stored in the history) and shared by every seed.
+        """
+        cfg = self.config
+        shared = self.shared
+        key = ("scored_tokens", cfg.decision_score_threshold)
+        if shared is not None and key in shared:
+            self.scored_tokens = shared[key]
+        elif cfg.resume:
+            _, history, _ = resume_training_state(self.model, self.optimizer, cfg.save_dir)
+            stored = history.get("graph_decision_tokens")
+            if not stored:
+                raise ValueError("resumed scored-tokens run has no stored decision-token selection")
+            self.scored_tokens = {p: list(ks) for p, ks in stored.items()}
+        else:
+            self._teacher_to(_DEVICE)
+            was_training = self.model.training
+            self.model.eval()
+            scores = score_answer_tokens(self.teacher, self.model, self.tokenizer, cfg.dataset,
+                                         self._train_data, _DEVICE, self._autocast)
+            self.model.train(was_training)
+            self.scored_tokens = select_scored_tokens(scores, cfg.decision_score_threshold)
+            self._token_scores = scores
+        if shared is not None:
+            shared[key] = self.scored_tokens
+        n_tok = sum(len(ks) for ks in self.scored_tokens.values())
+        hand = decision_token_cuts(self.tokenizer, list(self._train_data), list(self._train_data.values()),
+                                   cfg.decision_name_tokens)
+        hand_set = set(zip(hand[0], hand[2]))
+        mine = scored_token_cuts(self.tokenizer, list(self._train_data), list(self._train_data.values()),
+                                 self.scored_tokens)
+        mine_set = set(zip(mine[0], mine[2]))
+        print(f"[graph] scored decision tokens: {n_tok} of {len(self.scored_tokens)} training problems "
+              f"({n_tok / max(len(self.scored_tokens), 1):.2f} a problem) with min(prompt swap, untrained-student KL) > "
+              f"{cfg.decision_score_threshold:g}; the format rule picks {len(hand_set)}, {len(hand_set & mine_set)} in common")
+
+    def _training_cuts(self) -> tuple[List[str], List[str]]:
+        """Every (prompt, answer) the graph term can draw from the training set under --graph-position."""
+        cfg = self.config
+        prompts, answers = list(self._train_data), list(self._train_data.values())
+        if cfg.graph_position == "answer-tokens":
+            return answer_token_cuts(self.tokenizer, prompts, answers)
+        if cfg.graph_position == "decision-tokens":
+            return decision_token_cuts(self.tokenizer, prompts, answers, cfg.decision_name_tokens)[:2]
+        if cfg.graph_position == "scored-tokens":
+            return scored_token_cuts(self.tokenizer, prompts, answers, self.scored_tokens)[:2]
+        return prompts, answers
+
+    def _variability_filler(self) -> None:
+        """--graph-filler-variability: the mask from the teacher's graphs of every training cut.
+
+        Builds (and caches) every teacher target up front; the runs draw them all within a few hundred
+        steps anyway. The mask is no part of the teacher-target cache key, so the cache is shared with
+        the frequency-mask runs.
+        """
+        cfg = self.config
+        shared = self.shared
+        key = ("variability_filler", cfg.graph_filler_variability, cfg.graph_position, cfg.decision_score_threshold)
+        if shared is not None and key in shared:
+            self.graph_filler = shared[key]
+        else:
+            prompts, answers = self._training_cuts()
+            self._teacher_to(_DEVICE)
+            targets, seconds, hits = compute_teacher_targets(
+                prompts=prompts, answers=answers, teacher_adapter=self.teacher_adapter,
+                config=self.graph_config, device=_DEVICE,
+            )
+            if self.teacher_target_cache is not None:
+                self.teacher_target_cache.flush()
+            self.graph_filler = variable_share_filler(
+                ((t[0].supernode_labels, t[0].supernode_adjacency_matrix) for t in targets),
+                cfg.graph_filler_variability)
+            print(f"[graph] teacher targets of {len(prompts)} training cuts in {seconds:.0f}s ({hits} cached)")
+            if shared is not None:
+                shared[key] = self.graph_filler
+        self.graph_config.filler_tokens = frozenset(self.graph_filler)
+        shown = sorted(self.graph_filler, key=self.graph_filler.get)
+        print(f"[graph] filler mask: {len(shown)} token strings whose share of the teacher's decision row has a "
+              f"coefficient of variation <= {cfg.graph_filler_variability:g}: " + " ".join(repr(t) for t in shown))
+
+    def _batch_decision_ks(self, prompts: List[str], answers: List[Any]) -> List[List[int]]:
+        """Answer-token indices of each batch row's decision tokens (for --track-token-kl)."""
+        cfg = self.config
+        out = []
+        for p, a in zip(prompts, answers):
+            if p not in self._decision_ks:
+                if self.scored_tokens is not None:
+                    self._decision_ks[p] = list(self.scored_tokens.get(p, []))
+                else:
+                    self._decision_ks[p] = decision_token_cuts(self.tokenizer, [p], [a], cfg.decision_name_tokens)[2]
+            out.append(self._decision_ks[p])
+        return out
 
     def _autocast(self):
         """bf16 autocast for the student forward; it holds fp32 master weights."""
@@ -546,6 +664,8 @@ class GraphKDTrainer:
             # first token (decision_token_cuts); --n-graph-prompts subsamples the cuts.
             prompts, answers, _ = decision_token_cuts(self.tokenizer, prompts, answers,
                                                       cfg.decision_name_tokens)
+        elif cfg.graph_position == "scored-tokens":
+            prompts, answers, _ = scored_token_cuts(self.tokenizer, prompts, answers, self.scored_tokens)
         if cfg.n_graph_prompts is not None and cfg.n_graph_prompts < len(prompts):
             sel = random.sample(range(len(prompts)), cfg.n_graph_prompts)
             prompts = [prompts[i] for i in sel]
@@ -774,6 +894,10 @@ class GraphKDTrainer:
                     teacher_logits = self.teacher(input_ids, attention_mask=attention_mask).logits
                 # --offload-teacher: done with the teacher for this step.
                 self._teacher_to("cpu")
+                if cfg.track_token_kl:
+                    self._last_token_kl = token_kl_stats(
+                        student_logits.detach(), teacher_logits, input_ids, response_mask,
+                        self._batch_decision_ks(batch["prompts"], batch["answers"]), cfg.temperature)
 
                 if cfg.kd_target == "argmax":
                     kl = argmax_kd_loss(
@@ -938,6 +1062,13 @@ class GraphKDTrainer:
                 self.history["step_kl_loss"].append(accum_kl)
                 self.history["step_tf_acc"].append(self._last_tf_acc)
                 self.history["step_lr"].append(self._last_lr)
+                if cfg.track_token_kl:
+                    for name, val in getattr(self, "_last_token_kl", {}).items():
+                        self.history[f"step_token_{name}"].append(val)
+                if self.scored_tokens is not None and "graph_decision_tokens" not in self.history:
+                    self.history["graph_decision_tokens"] = dict(self.scored_tokens)
+                    if getattr(self, "_token_scores", None) is not None:
+                        self.history["graph_decision_token_scores"] = self._token_scores
                 self.history["step_graph_loss"].append(accum_graph)
                 total_kl += accum_kl
                 total_graph += accum_graph
@@ -1095,6 +1226,10 @@ class GraphKDTrainer:
                if cfg.graph_source_rows else "")
             + (f" | sources: tokens in under {cfg.graph_filler_frequency:.0%} of training examples, own position dropped"
                if cfg.graph_filler_frequency else "")
+            + (f" | sources: tokens whose teacher decision-row share varies (cv > {cfg.graph_filler_variability:g}), "
+               "own position dropped" if cfg.graph_filler_variability else "")
+            + (f" | decision tokens by min(prompt swap, untrained-student KL) > {cfg.decision_score_threshold:g}"
+               if cfg.graph_position == "scored-tokens" else "")
         )
 
         # The graph term calls gc.collect() after every step (or prompt) so the reference cycles of a
@@ -1392,6 +1527,25 @@ def build_parser() -> argparse.ArgumentParser:
              "0.79 for the decision / last-token output row) where the whole rows are near chance.",
     )
     group.add_argument(
+        "--graph-filler-variability", type=float, nargs="+", default=[0.0], dest="graph_filler_variability",
+        help="Filler mask for --graph-rows last from the teacher's graphs (0 = off; instead of "
+             "--graph-filler-frequency). A token string whose share of the teacher's decision row has a "
+             "coefficient of variation at or below this across the training cuts' graphs (and is in at least "
+             "20%% of them) is filler. Needs no knowledge of the prompt format; 0.8 reproduces the frequency "
+             "mask on toolcall_ctx2. Builds every training cut's teacher target before step 1.",
+    )
+    group.add_argument(
+        "--decision-score-threshold", type=float, nargs="+", default=[1.0], dest="decision_score_threshold",
+        help="--graph-position scored-tokens: an answer token gets a graph when min(prompt-swap KL of the "
+             "teacher, KL of the untrained student to the teacher) exceeds this and the teacher's top token is "
+             "the gold one. A problem with no such token keeps its highest-scoring one.",
+    )
+    group.add_argument(
+        "--track-token-kl", action="store_true", dest="track_token_kl",
+        help="Log, every step, the student's KL to the teacher per answer token of the KD batch, split into "
+             "decision tokens and the rest (history keys step_token_*).",
+    )
+    group.add_argument(
         "--graph-source-rows", type=int, nargs="+", default=[0], dest="graph_source_rows",
         help="With --graph-filler-frequency: also score the rows of the K content tokens the teacher's "
              "decision-token row reads most (0 = off), under the same mask and without their own position. "
@@ -1478,6 +1632,9 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_rows=args.graph_rows,
         graph_edge_topk=args.graph_edge_topk,
         graph_filler_frequency=args.graph_filler_frequency,
+        graph_filler_variability=args.graph_filler_variability,
+        decision_score_threshold=args.decision_score_threshold,
+        track_token_kl=args.track_token_kl,
         graph_source_rows=args.graph_source_rows,
         graph_restrict_rows=args.graph_restrict_rows,
         graph_row_targets=args.graph_row_targets,
