@@ -10,8 +10,12 @@ relations in training; 2 to 10 in the official test). A row:
     Answer:                                                                   -> " son"
 
 Written under DIR_ROOT/datasets, answer_type "text" (eval_model: normalised exact match of the first line):
-  clutrr        train = the official train split minus a held-out part; test = that part, --test-per-hop stories
-                of each of 2, 3 and 4 hops (the official test has only 222 stories at those lengths)
+  clutrr        the official train split (2-4 hops), cut into four disjoint parts:
+                  test   --test-per-hop stories of each hop count (the official test has only 222 at those lengths)
+                  train  --pool stories: the distillation pool (runs take --train-limit of them)
+                  sft    everything else: what the teacher is fine-tuned on (sft.py --use-sft-split), so its soft
+                         targets on the distillation stories are not memorised labels
+  clutrr_val    --val stories, disjoint from all of the above: checkpoint / step selection, never reported
   clutrr_long   the official test stories of 5 to 10 hops (longer chains than any training story)
 Every row also carries "hops"; load_data ignores it, per-hop scoring reads it.
 """
@@ -72,6 +76,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv-dir", default=None, help="folder with train.csv / test.csv already downloaded")
     ap.add_argument("--test-per-hop", type=int, default=500)
+    ap.add_argument("--val", type=int, default=500)
+    ap.add_argument("--pool", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
     train_all, official_test = read("train", args.csv_dir), read("test", args.csv_dir)
@@ -84,11 +90,16 @@ def main() -> None:
             test.append(r)
         else:
             train.append(r)
-    train_q = {r["q_str"] for r in train}
+    val, train, sft = train[:args.val], train[args.val:args.val + args.pool], train[args.val + args.pool:]
+    train_q = {r["q_str"] for r in val + train + sft}
     long = [r for r in official_test if r["hops"] >= 5 and r["q_str"] not in train_q]
     meta = {"answer_type": "text", "source": "CLUTRR v1, gen_train234_test2to10"}
-    write("clutrr", {"train": train, "test": test, "all": train + test},
-          {**meta, "split": f"train = official train minus {len(test)} held-out stories; test = those (2-4 hops)"})
+    write("clutrr", {"train": train, "sft": sft, "test": test, "all": train + test},
+          {**meta, "split": "official train split, disjoint parts: sft (teacher fine-tuning), train (distillation "
+                            "pool), test (held out, 2-4 hops); validation stories are in clutrr_val"})
+    write("clutrr_val", {"train": val, "test": val, "all": val},
+          {**meta, "split": "validation stories from the official train split, disjoint from clutrr's sft / train / "
+                            "test (train = test so load_data has a split)"})
     write("clutrr_long", {"train": long, "test": long, "all": long},
           {**meta, "split": "official test stories of 5-10 hops; never trained on (train = test so load_data has a split)"})
 
