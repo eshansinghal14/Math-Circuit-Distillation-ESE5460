@@ -1049,6 +1049,45 @@ alone (no student involved) has AUC 0.83 for student errors, so the unpaired AUC
   does. Candidate runs: (1) cubed shares on the scored rows; (2) cv mask + min-score decision tokens in place
   of the two format rules; (3) decision tokens by the current student's KL. Not run yet.
 
+**Format-free rules, sharpening and graphs per step in training** (Dec 9, a tenth rented RTX 5090, 7800X3D,
+$0.494/h; commits 4bbef54, c482976; seeds 4–6 against this machine's KD `kd-fp32-m8`; weight 5, 6 source
+rows, graph term off after step 150; steps 300–600, held-out / seen). New flags: `--graph-position
+scored-tokens` (decision tokens where min(teacher prompt-swap KL, untrained-student KL) > 1 and the teacher
+is right), `--graph-filler-variability 0.8` (source mask from the teacher's graphs), `--graph-row-power`
+(shares raised to a power before the distance), `--n-graph-problems` (graph term on whole problems of the
+batch, every decision token of each), `--track-token-kl`.
+
+| Run | Seed 4 | Seed 5 | Seed 6 | Mean | Minus KD |
+|---|---|---|---|---|---|
+| KD | 0.6155 / 0.7111 | 0.5929 / 0.6655 | 0.5592 / 0.6780 | 0.5892 / 0.6849 | |
+| Recipe: hand tokens, frequency mask, 4 graphs a step | 0.6605 / 0.7491 | 0.6606 / 0.7346 | 0.6105 / 0.7063 | 0.6438 / 0.7300 | +0.055 / +0.045 |
+| Scored tokens, frequency mask | 0.6954 / 0.7535 | 0.6234 / 0.7083 | 0.6180 / 0.7137 | 0.6456 / 0.7252 | +0.056 / +0.040 |
+| Scored tokens, variability mask | 0.6495 / 0.7377 | 0.6165 / 0.6994 | 0.6549 / 0.7308 | 0.6403 / 0.7226 | +0.051 / +0.038 |
+| … shares cubed | 0.6571 / 0.7183 | 0.6148 / 0.7045 | 0.6174 / 0.7102 | 0.6297 / 0.7110 | +0.041 / +0.026 |
+| … 4 whole problems a step (~10 graphs) | 0.6871 / 0.7520 | 0.6345 / 0.7118 | 0.6222 / 0.7152 | 0.6479 / 0.7264 | +0.059 / +0.042 |
+| … 16 whole problems a step (~42 graphs) | 0.6492 / 0.7483 | | | | +0.034 / +0.037 |
+
+- **The format-free rules hold the gain.** Every arm is above KD on every seed, held-out and seen; the arms
+  differ from each other by less than their seed spread (sd 0.012–0.039 on three seeds), so none is shown
+  better than another. The score rule picks 260 tokens on the 100 training problems, the hand rule 277, 191
+  in common. The variability mask on the training graphs has 33 strings; besides the template it holds four
+  person names (' Kim', ' Ivy', ' Sol', ' Wes') and a few tool-signature words, which did not cost accuracy.
+- **Sharpening did not help in training** (+0.041 / +0.026, the lowest arm), against the offline lead. The
+  cubed loss is ~7 times larger at the same weight (0.081 against 0.012 at step 75; graph gradient 4.7 times
+  the KD gradient before the clip, against 0.4), so the arm also tests a much heavier graph term; a
+  weight-matched run would separate the two. Not pursued.
+- **More graphs a step does not add.** About 10 graphs a step (4 whole problems) is +0.059 / +0.042, the same
+  as 4 random tokens; about 42 graphs (16 problems, one seed) is +0.034 / +0.037, inside the seed range. The
+  term costs 4 s a step at 4 graphs, 10 s at ~10, 45 s at ~42 (runs of 17, 37 and 99 minutes).
+- **The current student's KL cannot pick decision tokens during training** (`--track-token-kl`, per answer
+  token of the KD batch, τ 2). Tokens a problem with KL > 0.5: 10.1 at step 0 (26% of them decision tokens),
+  3.0 over steps 5–15, 0.9 over steps 20–30 (4–16% decision tokens), none from step 50. The student fits the
+  100 training problems before the routing it lacks on held-out prompts shows up as training-set KL. The
+  graph arms follow the same curve.
+- Recipe going forward: scored decision tokens, variability mask, 6 source rows, plain JSD, weight 5, graph
+  term off after step 150, graph term on 4 whole problems a step. Weights of the three seeds and of the KD
+  seeds are on B2 for the outside-dataset test.
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,

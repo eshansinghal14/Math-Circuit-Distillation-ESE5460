@@ -315,3 +315,104 @@
 2026-12-09T01:25:44Z END rc=0 bash /content/hop_split.sh split 6
 2026-12-09T01:25:44Z START bash /content/finish.sh
 2026-12-09T01:29:22Z END rc=0 bash /content/finish.sh
+2026-12-09T02:23:21Z START bash /content/an.sh fetch
+2026-12-09T02:24:49Z END rc=0 bash /content/an.sh fetch
+2026-12-09T02:24:49Z START bash /content/an.sh scores
+2026-12-09T02:26:46Z END rc=0 bash /content/an.sh scores
+2026-12-09T02:26:46Z START bash /content/an.sh hits
+2026-12-09T02:27:02Z END rc=0 bash /content/an.sh hits
+2026-12-09T02:27:02Z START bash /content/an.sh allrows
+2026-12-09T05:27:58Z END rc=0 bash /content/an.sh allrows
+2026-12-09T05:27:58Z START bash /content/kg.sh grad-mask75-src6-stop150-an 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-09T05:44:00Z END rc=0 bash /content/kg.sh grad-mask75-src6-stop150-an 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --graph-filler-frequency 0.75 --lambda-graph 5 --graph-stop-step 150 --graph-source-rows 6
+2026-12-09T05:44:00Z START bash /content/clean.sh
+2026-12-09T05:44:00Z END rc=0 bash /content/clean.sh
+2026-12-09T05:44:00Z START bash /content/an.sh anstok
+2026-12-09T06:07:09Z END rc=0 bash /content/an.sh anstok
+2026-12-09T06:07:09Z START bash /content/an.sh scores _src
+2026-12-09T06:09:00Z END rc=0 bash /content/an.sh scores _src
+2026-12-09T06:09:00Z START bash /content/an.sh hits _src
+2026-12-09T06:09:19Z END rc=0 bash /content/an.sh hits _src
+2026-12-09T06:09:19Z START bash /content/finish.sh
+2026-12-09T07:37:03Z START bash /content/kd.sh kd-fp32-m8 4 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T07:40:29Z END rc=0 bash /content/kd.sh kd-fp32-m8 4 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T07:40:29Z START bash /content/clean.sh
+2026-12-09T07:40:29Z END rc=0 bash /content/clean.sh
+2026-12-09T07:40:29Z START bash /content/kd.sh kd-fp32-m8 5 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T07:44:11Z END rc=0 bash /content/kd.sh kd-fp32-m8 5 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T07:44:11Z START bash /content/clean.sh
+2026-12-09T07:44:11Z END rc=0 bash /content/clean.sh
+2026-12-09T07:44:11Z START bash /content/kd.sh kd-fp32-m8 6 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T07:47:47Z END rc=0 bash /content/kd.sh kd-fp32-m8 6 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-09T07:47:47Z START bash /content/clean.sh
+2026-12-09T07:47:47Z END rc=0 bash /content/clean.sh
+2026-12-09T07:47:47Z START bash /content/kg.sh kd-track-m8 4 2 600 --dtype float32 --n-graph-prompts 0 --track-token-kl --lambda-graph 0 --output-node-positions last
+2026-12-09T08:03:11Z END rc=0 bash /content/kg.sh kd-track-m8 4 2 600 --dtype float32 --n-graph-prompts 0 --track-token-kl --lambda-graph 0 --output-node-positions last
+2026-12-09T08:03:11Z START bash /content/clean.sh
+2026-12-09T08:03:11Z END rc=0 bash /content/clean.sh
+2026-12-09T08:03:11Z START bash /content/kg.sh grad-m8-recipe 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-filler-frequency 0.75
+2026-12-09T08:19:43Z END rc=0 bash /content/kg.sh grad-m8-recipe 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-filler-frequency 0.75
+2026-12-09T08:19:43Z START bash /content/clean.sh
+2026-12-09T08:19:43Z END rc=0 bash /content/clean.sh
+2026-12-09T08:19:43Z START bash /content/kg.sh grad-m8-recipe 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-filler-frequency 0.75
+2026-12-09T08:36:55Z END rc=0 bash /content/kg.sh grad-m8-recipe 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-filler-frequency 0.75
+2026-12-09T08:36:55Z START bash /content/clean.sh
+2026-12-09T08:36:55Z END rc=0 bash /content/clean.sh
+2026-12-09T08:36:55Z START bash /content/kg.sh grad-m8-recipe 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-filler-frequency 0.75
+2026-12-09T08:54:11Z END rc=0 bash /content/kg.sh grad-m8-recipe 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-filler-frequency 0.75
+2026-12-09T08:54:11Z START bash /content/clean.sh
+2026-12-09T08:54:11Z END rc=0 bash /content/clean.sh
+2026-12-09T08:54:11Z START bash /content/kg.sh grad-m8-sc-freq 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-frequency 0.75
+2026-12-09T09:11:00Z END rc=0 bash /content/kg.sh grad-m8-sc-freq 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-frequency 0.75
+2026-12-09T09:11:00Z START bash /content/clean.sh
+2026-12-09T09:11:01Z END rc=0 bash /content/clean.sh
+2026-12-09T09:11:01Z START bash /content/kg.sh grad-m8-sc-freq 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-frequency 0.75
+2026-12-09T09:38:10Z END rc=0 bash /content/kg.sh grad-m8-sc-freq 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-frequency 0.75
+2026-12-09T09:38:10Z START bash /content/clean.sh
+2026-12-09T09:38:10Z END rc=0 bash /content/clean.sh
+2026-12-09T09:38:10Z START bash /content/kg.sh grad-m8-sc-freq 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-frequency 0.75
+2026-12-09T10:04:21Z END rc=0 bash /content/kg.sh grad-m8-sc-freq 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-frequency 0.75
+2026-12-09T10:04:21Z START bash /content/clean.sh
+2026-12-09T10:04:21Z END rc=0 bash /content/clean.sh
+2026-12-09T10:04:21Z START bash /content/kg.sh grad-m8-sc-var 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8
+2026-12-09T10:20:34Z END rc=0 bash /content/kg.sh grad-m8-sc-var 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8
+2026-12-09T10:20:34Z START bash /content/clean.sh
+2026-12-09T10:20:34Z END rc=0 bash /content/clean.sh
+2026-12-09T10:20:34Z START bash /content/kg.sh grad-m8-sc-var 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8
+2026-12-09T10:38:27Z END rc=0 bash /content/kg.sh grad-m8-sc-var 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8
+2026-12-09T10:38:27Z START bash /content/clean.sh
+2026-12-09T10:38:27Z END rc=0 bash /content/clean.sh
+2026-12-09T10:38:27Z START bash /content/kg.sh grad-m8-sc-var 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8
+2026-12-09T10:55:54Z END rc=0 bash /content/kg.sh grad-m8-sc-var 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8
+2026-12-09T10:55:54Z START bash /content/clean.sh
+2026-12-09T10:55:54Z END rc=0 bash /content/clean.sh
+2026-12-09T10:55:54Z START bash /content/kg.sh grad-m8-sc-var-p3 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --graph-row-power 3
+2026-12-09T11:12:13Z END rc=0 bash /content/kg.sh grad-m8-sc-var-p3 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --graph-row-power 3
+2026-12-09T11:12:13Z START bash /content/clean.sh
+2026-12-09T11:12:13Z END rc=0 bash /content/clean.sh
+2026-12-09T11:12:13Z START bash /content/kg.sh grad-m8-sc-var-p3 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --graph-row-power 3
+2026-12-09T11:28:55Z END rc=0 bash /content/kg.sh grad-m8-sc-var-p3 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --graph-row-power 3
+2026-12-09T11:28:55Z START bash /content/clean.sh
+2026-12-09T11:28:55Z END rc=0 bash /content/clean.sh
+2026-12-09T11:28:55Z START bash /content/kg.sh grad-m8-sc-var-p3 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --graph-row-power 3
+2026-12-09T11:45:48Z END rc=0 bash /content/kg.sh grad-m8-sc-var-p3 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --graph-row-power 3
+2026-12-09T11:45:48Z START bash /content/clean.sh
+2026-12-09T11:45:48Z END rc=0 bash /content/clean.sh
+2026-12-09T11:45:48Z START bash /content/kg.sh grad-m8-sc-var-g4 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt
+2026-12-09T12:21:30Z END rc=0 bash /content/kg.sh grad-m8-sc-var-g4 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt
+2026-12-09T12:21:30Z START bash /content/clean.sh
+2026-12-09T12:21:30Z END rc=0 bash /content/clean.sh
+2026-12-09T12:21:30Z START bash /content/kg.sh grad-m8-sc-var-g4 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt
+2026-12-09T12:59:18Z END rc=0 bash /content/kg.sh grad-m8-sc-var-g4 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt
+2026-12-09T12:59:18Z START bash /content/clean.sh
+2026-12-09T12:59:18Z END rc=0 bash /content/clean.sh
+2026-12-09T12:59:18Z START bash /content/kg.sh grad-m8-sc-var-g4 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt
+2026-12-09T13:37:26Z END rc=0 bash /content/kg.sh grad-m8-sc-var-g4 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt
+2026-12-09T13:37:26Z START bash /content/clean.sh
+2026-12-09T13:37:26Z END rc=0 bash /content/clean.sh
+2026-12-09T13:37:27Z START bash /content/kg.sh grad-m8-sc-var-g16 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 16 --graph-gc prompt
+2026-12-09T15:16:14Z END rc=0 bash /content/kg.sh grad-m8-sc-var-g16 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 16 --graph-gc prompt
+2026-12-09T15:16:14Z START bash /content/clean.sh
+2026-12-09T15:16:15Z END rc=0 bash /content/clean.sh
+2026-12-09T15:16:15Z START bash /content/finish.sh
+2026-12-09T15:22:00Z END rc=0 bash /content/finish.sh
