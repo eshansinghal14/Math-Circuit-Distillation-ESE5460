@@ -33,6 +33,7 @@ from training.utils import (
     DEFAULT_SEED,
     ParamChangeCanary,
     add_standard_args,
+    subset_train_data,
     describe_run_setup,
     load_student,
     log_first_step_canary,
@@ -104,6 +105,8 @@ class SFTConfig:
     grad_accum_steps: int = 1
     eval_datasets: List[str] = field(default_factory=list)
     test_limit: Optional[int] = None
+    train_limit: Optional[int] = None
+    train_subset_seed: Optional[int] = None
     dtype: Optional[str] = None
     bos_mode: str = "on"
     resume: bool = False
@@ -339,6 +342,11 @@ def main() -> None:
     save_dir = os.path.join(DIR_ROOT, args.save_dir, args.model.split("/")[-1], args.dataset)
 
     def build(seed: int, shared: Dict[str, Any]):
+        # --train-limit draws the same subset as the distillation trainers do for this seed.
+        subset_seed = seed if args.train_subset_seed is None else args.train_subset_seed
+        run_train = subset_train_data(train_data, args.train_limit, subset_seed)
+        if args.train_limit:
+            print(f"Training subset: {len(run_train)} of {len(train_data)} prompts (subset seed {subset_seed})")
         return SFTTrainer(
             SFTConfig(
                 model=args.model,
@@ -356,12 +364,14 @@ def main() -> None:
                 eval_batch_size=args.eval_batch_size,
                 eval_datasets=args.eval_datasets,
                 test_limit=args.test_limit,
+                train_limit=args.train_limit,
+                train_subset_seed=subset_seed if args.train_limit else None,
                 dtype=args.dtype,
                 bos_mode=args.bos_mode,
                 resume=args.resume,
                 seed=seed,
             ),
-            train_data,
+            run_train,
             test_data,
             shared=shared,
         )
