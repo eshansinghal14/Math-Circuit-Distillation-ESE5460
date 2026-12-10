@@ -1241,8 +1241,20 @@ clearing 3%. The backward is bound by compute: first-pass chunks of 128 / 256 / 
 step); a single replay chunk and `--graph-gc step` save ~1.5 s. No exact lever is left; the levers are graphs a
 step and members a row, which is what the cheap arm uses.
 
-Not done: tuned-base runs with other baselines, a second model pair, data amounts (a first probe at 50 / 200 /
-400 stories, seed 1, is running).
+*Data amount, a first probe* (seed 1 only; τ and lr as tuned at 100 stories; first 500 test stories /
+validation at the last step):
+
+| Stories | Fine-tuning only | KD (tuned) | GRAD, cheap | GRAD − KD (test) |
+|---|---|---|---|---|
+| 50 | 0.312 / 0.354 | 0.508 / 0.540 | 0.596 / 0.576 | +0.088 |
+| 100 | 0.376 / 0.392 | 0.706 / 0.736 | 0.820 / 0.820 | +0.114 |
+| 200 | 0.528 / 0.540 | 0.890 / 0.884 | 0.918 / 0.922 | +0.028 |
+| 400 | 0.754 / 0.750 | 0.948 / 0.962 | 0.960 / 0.966 | +0.012 |
+
+The gain is a low-data one: largest where KD is far from the teacher (50–100 stories) and gone, within one
+seed's noise, once KD is within a few points of it (400). One seed, and KD untuned away from 100 stories.
+
+Not done: other baselines on the tuned base, a second model pair, seeds on the data-amount curve.
 
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
