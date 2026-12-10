@@ -1130,7 +1130,7 @@ against their KD twins (`kd-fp32-m8`), the teacher and the untrained student.
   train-mode `generate` under gradient checkpointing emits garbage after the first token. Fixed (0c5a2db) and
   rerun; the tool-call rows were unaffected (they go through `eval_model`, which sets eval mode itself).
 
-**CLUTRR: the recipe on a public multi-hop dataset** (Dec 9–10, a twelfth rented RTX 5090; commits 73d2b04,
+**CLUTRR: the recipe on a public multi-hop dataset** (superseded: KD here was untuned, see the next block; Dec 9–10, a twelfth rented RTX 5090; commits 73d2b04,
 b8e6822, 2c71870, 79e8a36; `results/clutrr/clutrr_5090_v1`). Asked after the BFCL tie: every positive result so
 far was on data we generated. CLUTRR (kinship relation between two people in a short story, one of 18 relation
 words, 2–4 composed relations in the official training set) needs routing through context and is not ours.
@@ -1166,6 +1166,83 @@ Test accuracy on all 1,500 stories (`diagnostics/hop_acc_n100.json`), 100 traini
   stories, so the warm start does not change KD's endpoint here.
 - Still missing on this dataset: the scrambled-target control, more seeds, and a baseline other than KD.
 - Student weights are only on the stopped machine (B2 is over its 60 GB budget).
+
+**CLUTRR with a tuned KD baseline, and a cheap graph** (Dec 10, a thirteenth rented RTX 5090; reruns in
+`results/clutrr/clutrr_5090_v1r`, the v1 student weights were lost with their machine). The +0.10 above was
+against KD at the tool-call settings (τ 2, lr 1e-5). That KD was far from tuned on CLUTRR, so that number is
+superseded by this section.
+
+*KD tuning* (seed 1, 100 stories, warm-started student; validation 500 / first 500 test stories at the last
+step):
+
+| τ | lr | steps | Validation | Test |
+|---|---|---|---|---|
+| 1 | 1e-5 | 600 | 0.370 | 0.340 |
+| 2 | 1e-5 | 600 / 1,200 | 0.488 / 0.520 | 0.486 / 0.478 |
+| 2 | 3e-5 | 600 / 1,200 | 0.518 / 0.542 | 0.460 / 0.522 |
+| 2 | 1e-4 | 600 | 0.398 | 0.416 |
+| 4 | 1e-5 | 600 | 0.564 | 0.572 |
+| 4 | 3e-5 | 600 / 1,200 | 0.584 / 0.606 | 0.608 / 0.600 |
+| 8 | 1e-5 | 600 | 0.652 | 0.628 |
+| **8** | **3e-5** | **600** / 1,200 | **0.736** / 0.708 | **0.706** / 0.718 |
+| 8 | 6e-5 | 600 | 0.730 | 0.722 |
+| 8 | 1e-4 | 600 | 0.732 | 0.742 |
+| 16 | 1e-5 | 600 | 0.628 | 0.612 |
+| 16 | 3e-5 | 600 | 0.730 | 0.716 |
+
+Temperature is the main lever (0.37 → 0.65 from τ 1 to 8 at fixed lr); at τ 8–16 and lr 3e-5–1e-4 everything
+is within ~0.01 on validation and longer training adds nothing. Base for KD and GRAD from here: **τ 8, lr 3e-5,
+600 steps**. τ also sets the graph target, so every GRAD run was redone on this base.
+
+*GRAD on the tuned base.* "Cheap" = the recipe with the graph term on 8 stories of the batch
+(`--n-graph-problems 8`) and 8 sampled members per position node, 24 for the output node
+(`--graph-row-sample 8,24`): 2.5 s of graph time a step for 150 steps, an 18-minute run against 9 for KD (both
+mostly evaluation). All 1,500 test stories (`diagnostics/hop_acc_tuned.json`):
+
+| | S1 | S2 | S3 | S4 | S5 | S6 | Mean | 2 hops | 3 hops | 4 hops | 5–10 hops |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Fine-tuning only | 0.386 | 0.303 | 0.355 | 0.387 | 0.333 | 0.349 | 0.352 | | | | 0.230 |
+| KD (tuned) | 0.713 | 0.567 | 0.665 | 0.713 | 0.564 | 0.631 | 0.642 | 0.611 | 0.635 | 0.680 | 0.299 |
+| GRAD, cheap | 0.823 | 0.753 | 0.801 | 0.807 | 0.803 | 0.791 | 0.796 | 0.774 | 0.799 | 0.815 | 0.282 |
+| GRAD − KD | +0.109 | +0.185 | +0.136 | +0.093 | +0.239 | +0.160 | **+0.154** | | | | −0.018 |
+
+- Six of six seeds, standard error 0.022 (t ≈ 7). GRAD's spread across seeds (0.75–0.82) is much smaller than
+  KD's (0.56–0.71): KD depends on which 100 stories it gets, GRAD much less.
+- Scrambled teacher graph (seed 1, cheap arm): 0.519, i.e. 0.19 **below** KD. The gain is the graph's content.
+- Cost levers, seed 1 (full test): dense recipe (31 graphs, 100 members, 18.6 s a step, 61-minute run) 0.782;
+  8 graphs with all members (5.2 s) 0.805; all graphs with sampled members (8.6 s) 0.808; cheap (2.4 s) 0.823.
+  Nothing is lost by the cheap graph; the dense one is not better.
+- 5–10 hops: no difference (the teacher is at 0.21).
+- `clutrr_rob` (CLUTRR's robustness configuration) is unusable: its story text and labels disagree on who is
+  whose relative ("[Robert] and his son [John]" with the proof `(John, son, Robert)`), the teacher scores
+  0.125 on it. Dropped.
+
+*Sweep on the cheap arm* (validation / first 500 test, last step; reference cheap arm seed 1 0.820 / 0.820,
+seed 2 0.754 / 0.774; tuned KD 0.736 / 0.706 and 0.568 / 0.586):
+
+| Change | Seed 1 | Seed 2 |
+|---|---|---|
+| Graph stop step 300 / 600 (150) | 0.822 / 0.822, 0.828 / 0.826 | |
+| Graph weight 1 (5) | 0.772 / 0.806 | 0.788 / 0.788 |
+| Graph weight 2.5 | 0.830 / 0.824 | 0.798 / 0.780 |
+| Graph weight 10 | 0.786 / 0.784 | |
+| No source rows (6) | 0.784 / 0.806 | 0.756 / 0.752 |
+| 12 source rows | 0.794 / 0.812 | 0.772 / 0.786 |
+| 4 graphs a step (8), 1.4 s | 0.802 / 0.798 | 0.808 / 0.820 |
+| 16 graphs a step, 4.5 s | 0.806 / 0.794 | |
+
+Nothing moves the result by more than seed noise (~0.03): the graph phase can stop at 150, weights 1–5 are
+equivalent (10 slightly worse), source rows are worth ~0.02 at most, 4 graphs a step are enough. Recipe left
+as it is.
+
+*Speed profile* (`clprof.sh`, prof_train.py; dense recipe, ~31 graphs a step, 25 s on this machine): first
+pass 64% (the batched backward, ~0.6 ms a target, 770 targets a graph), replay 23%, membership 5%, cache
+clearing 3%. The backward is bound by compute: first-pass chunks of 128 / 256 / 512 are slower (32 / 39 / 40 s a
+step); a single replay chunk and `--graph-gc step` save ~1.5 s. No exact lever is left; the levers are graphs a
+step and members a row, which is what the cheap arm uses.
+
+Not done: tuned-base runs with other baselines, a second model pair, data amounts (a first probe at 50 / 200 /
+400 stories, seed 1, is running).
 
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step

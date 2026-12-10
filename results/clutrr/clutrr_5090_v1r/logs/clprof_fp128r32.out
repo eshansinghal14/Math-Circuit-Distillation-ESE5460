@@ -1,0 +1,39 @@
+== fp128r32: rc=0 wall 144 s | --student-first-pass-batch-size 128 --student-graph-batch-size 32 --graph-gc step
+  step 1 | params changed: 100.0% | norm gains changed: 99.8%
+   Graph=0.0814 graph 31s (teacher 0s, student 31s, cache hits 31/31) mem peak 13.2G
+   Graph=0.0745 graph 30s (teacher 0s, student 30s, cache hits 30/30) mem peak 15.6G
+   Graph=0.0804 graph 31s (teacher 0s, student 31s, cache hits 31/31) mem peak 15.6G
+   Graph=0.0911 graph 4s (teacher 0s, student 4s, cache hits 4/4) mem peak 15.6G
+   Graph=0.0692 graph 31s (teacher 0s, student 31s, cache hits 30/30) mem peak 15.6G
+graph steps timed: 4 (first step dropped)
+phase                                                                                    s/step calls/step   ms/call  peak +GB
+Tensor.backward                                                                           0.070        1.0     70.45      2.35
+  teacher target                                                                          0.006       23.8      0.24      0.00
+      setup_attribution                                                                   0.305       23.8     12.85      1.55
+          forward                                                                         0.654       65.2     10.03      0.89
+          autograd.grad                                                                  16.772      129.5    129.51      2.02
+          edges from gradients                                                            1.521      129.5     11.75      2.43
+        first pass (shared forward, batched backward)                                    19.099       23.8    804.17      3.91
+      attribute_edges                                                                    19.136       23.8    805.71      3.91
+      aggregate to supernodes                                                             0.066       23.8      2.78      1.47
+    create_graph                                                                         19.688       23.8    828.96      5.29
+    loss                                                                                  0.014       47.5      0.29      0.00
+  student graph + loss                                                                   19.728       23.8    830.66      5.29
+        forward                                                                           0.272       24.8     11.01      0.89
+        autograd.grad                                                                     1.000       24.8     40.41     10.81
+        edges from gradients                                                              0.074       24.8      3.00      1.46
+      rows, shared forward, differentiable                                                1.373       24.8     55.46     13.14
+      autograd.grad                                                                       2.318       24.8     93.64      2.78
+    replay                                                                                3.855       23.8    162.33     14.69
+  Tensor.backward                                                                         4.077       23.8    171.65     14.12
+graph step                                                                               23.829        1.0  23829.00     16.74
+      empty_cache                                                                         0.011        0.5     21.36      0.00
+batched backward by chunk size (targets per chunk): chunks/step, targets/step, s/step, ms per target
+  first pass    1-16        8.8         64    0.128    1.977
+  first pass   17-32       11.2        288    0.280    0.971
+  first pass   33-64       15.5        790    0.574    0.727
+  first pass   65-128      23.2       2444    2.002    0.819
+  first pass  129-256      58.5      11161   10.992    0.985
+  first pass  257-512      12.2       3548    2.797    0.788
+  replay        1-16        1.0         16    0.021    1.314
+  replay       17-32       23.8        760    0.979    1.288
