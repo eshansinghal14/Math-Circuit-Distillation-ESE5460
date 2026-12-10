@@ -1,0 +1,30 @@
+Train: 1000 | Test: 500
+Training subset: 100 of 1000 prompts (subset seed 1)
+Membership cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/memberships/0896994714e4aa61-m0114c36832.pt (0 prompts cached)
+Teacher target cache: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/cache/teacher_targets/0896994714e4aa61.pt (0 prompts cached)
+[graph] scored decision tokens: 100 of 100 training problems (1.00 a problem) with min(prompt swap, untrained-student KL) > 1; the format rule picks 100, 95 in common
+[graph] teacher targets of 96 training cuts in 758s (0 cached)
+[graph] filler mask: 20 token strings whose share of the teacher's decision row has a coefficient of variation <= 0.8: 'Question' '?\n' 'Answer' ' what' '.\n' '].\n' ' is' '.' ' daughter' 's' ' of' ' son' ' [' ' went' ' brother' '].' ' a' '],' ' took' ' his'
+Student: float32 weights, autocast=bfloat16 | optimizer=AdamW | 494,032,768 params | seed=1
+Evaluating baseline...
+  Student baseline accuracy: 0.3760
+  Teacher baseline accuracy: 0.9900
+  Student baseline [clutrr_val]: 0.3920
+  Student baseline [clutrr_long]: 0.2180
+  Teacher baseline [clutrr_val]: 0.9920
+  Teacher baseline [clutrr_long]: 0.2400
+────────────────────────────────────────────────────────────
+Sample [0]:
+  prompt:  'Story: [Timothy] and [Douglas], although once close brothers, were bitter enemies. [Douglas] complained to his grandmoth'
+  answer:  ' grandson'
+  tokens:  92 total, 90 prompt
+────────────────────────────────────────────────────────────
+Graph-KD | student=/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/clutrr_5090_v1/clutrr-sft-n100-st600-s1/Qwen2.5-0.5B-Instruct/clutrr/final_checkpoint | teacher=/content/models/sftq15_clutrr_v3/Qwen2.5-1.5B-Instruct/clutrr/final_checkpoint | dataset=clutrr | steps=4 | lr=1e-05 | temp=2.0 | lambda_graph=5.0 | lambda_kl=1.0 | nodes_per_label=100 | graph at scored-tokens | graph term on steps 1-150 only | graph rows: last (only those rows attributed) | graph gradient replayed on 32 sampled rows | replay from one forward per chunk | output node from the last token only | plus the rows of the decision row's 6 heaviest content sources | sources: tokens whose teacher decision-row share varies (cv > 0.8), own position dropped | decision tokens by min(prompt swap, untrained-student KL) > 1
+  sequence check passed: KD batch, graph term, adapter and eval agree on 75 tokens (--bos-mode on: BOS id None leads everywhere)
+  step 1 | params changed: 100.0% | norm gains changed: 99.9%
+  step 1 | KL=0.9071 | Graph=0.0814 | Graph(whole rows)=0.0815 | |g_KL|=36.1049 | |g_graph|=7.2831 | ratio=0.2017 | cos=+0.0058 | signflip=0.062 | clip=36.874 | dtheta=1.197e-03 | graph 39s (teacher 0s, student 39s, cache hits 31/31) | mem peak 21.9G resident 10.3G
+  step 2 | KL=0.7069 | Graph=0.0745 | Graph(whole rows)=0.0758 | |g_KL|=27.3879 | |g_graph|=6.1031 | ratio=0.2228 | cos=+0.1306 | signflip=0.055 | clip=28.827 | dtheta=1.883e-03 | graph 38s (teacher 0s, student 38s, cache hits 30/30) | mem peak 25.0G resident 10.3G
+  step 3 | KL=0.7473 | Graph=0.0806 | Graph(whole rows)=0.0788 | |g_KL|=30.0499 | |g_graph|=5.9267 | ratio=0.1972 | cos=+0.1018 | signflip=0.041 | clip=31.215 | dtheta=2.571e-03 | graph 39s (teacher 0s, student 39s, cache hits 31/31) | mem peak 24.9G resident 10.3G
+  step 4 | KL=0.8542 | Graph=0.0911 | Graph(whole rows)=0.0855 | |g_KL|=55.8954 | |g_graph|=13.6297 | ratio=0.2438 | cos=-0.1428 | signflip=0.056 | clip=55.610 | dtheta=3.055e-03 | graph 5s (teacher 0s, student 5s, cache hits 4/4) | mem peak 23.3G resident 10.3G
+  [eval] step 4/4 | Acc=0.3600 | clutrr_val=0.3700 | clutrr_long=0.2880
+Results saved to: /content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/clutrr_5090_v1/clutrr-smoke-n100-st4-s1

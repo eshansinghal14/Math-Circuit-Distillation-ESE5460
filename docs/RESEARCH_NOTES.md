@@ -1130,6 +1130,43 @@ against their KD twins (`kd-fp32-m8`), the teacher and the untrained student.
   train-mode `generate` under gradient checkpointing emits garbage after the first token. Fixed (0c5a2db) and
   rerun; the tool-call rows were unaffected (they go through `eval_model`, which sets eval mode itself).
 
+**CLUTRR: the recipe on a public multi-hop dataset** (Dec 9–10, a twelfth rented RTX 5090; commits 73d2b04,
+b8e6822, 2c71870, 79e8a36; `results/clutrr/clutrr_5090_v1`). Asked after the BFCL tie: every positive result so
+far was on data we generated. CLUTRR (kinship relation between two people in a short story, one of 18 relation
+words, 2–4 composed relations in the official training set) needs routing through context and is not ours.
+
+- Splits (`experiments/make_clutrr.py`, no story in two parts): `sft` 9,003 stories for the teacher only,
+  `train` 1,000 as the distillation pool (runs take `--train-limit 100`), `clutrr_val` 500 for step selection,
+  `test` 1,500 (500 per hop count), `clutrr_long` 826 official test stories of 5–10 hops.
+- Teacher: Qwen2.5-1.5B, float32, lr 2e-5, 1,500 steps on `sft`: 0.991 test (0.994 / 0.984 / 0.994 at 2 / 3 / 4
+  hops), 0.21 on 5–10 hops. A first teacher with bf16 weights at lr 1e-5 stalled at 0.69 and was discarded.
+- Student capacity: the 0.5B fine-tuned on the same 9,003 stories reaches 0.990, on the 1,000-story pool 0.940.
+- Protocol (the Dec 4 one): fine-tune the student on the gold answers of its 100 stories (600 steps, lr 1e-5,
+  validation flat from step 100, final checkpoint used), then KD or GRAD from that checkpoint on the same 100
+  stories, 600 steps. GRAD = the format-free tool-call recipe unchanged (scored tokens, variability mask 0.8, 6
+  source rows, JSD, weight 5, stop 150), except that every story has one decision token so all ~31 graphs of the
+  batch are built each step (39 s a step, about 1 h 35 min a run; KD 16 min).
+- `sft.py` ignored `--train-limit` until 2c71870; the "1,000-story" student above is that accident.
+
+Test accuracy on all 1,500 stories (`diagnostics/hop_acc_n100.json`), 100 training stories:
+
+| | Seed 1 | Seed 2 | Seed 3 | Mean | 2 hops | 3 hops | 4 hops | 5–10 hops |
+|---|---|---|---|---|---|---|---|---|
+| Fine-tuning only | 0.386 | 0.303 | 0.355 | 0.348 | 0.395 | 0.321 | 0.328 | 0.226 |
+| KD | 0.484 | 0.387 | 0.468 | 0.446 | 0.494 | 0.413 | 0.432 | 0.280 |
+| GRAD | 0.562 | 0.509 | 0.571 | 0.547 | 0.582 | 0.509 | 0.551 | 0.299 |
+| GRAD − KD | +0.078 | +0.122 | +0.103 | **+0.101** | +0.088 | +0.096 | +0.119 | +0.019 |
+
+- GRAD is above KD on every seed and every hop count of the trained range; the gain is about as large as KD's
+  own gain over fine-tuning (+0.098). Validation (500 stories) agrees: KD 0.488 / 0.442 / 0.452, GRAD 0.536 /
+  0.554 / 0.574.
+- 5–10 hops: the teacher is at 0.21, and the students are within seed noise of each other (+0.059, +0.004,
+  −0.006), as on our three-hop set.
+- KD from the raw student instead of the fine-tuned one (seed 1): 0.476 against 0.486 on the first 500 test
+  stories, so the warm start does not change KD's endpoint here.
+- Still missing on this dataset: the scrambled-target control, more seeds, and a baseline other than KD.
+- Student weights are only on the stopped machine (B2 is over its 60 GB budget).
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,
