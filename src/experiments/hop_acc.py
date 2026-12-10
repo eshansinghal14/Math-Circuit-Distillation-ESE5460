@@ -46,9 +46,10 @@ def main() -> None:
         for ds in args.datasets:
             rows = json.load(open(os.path.join(DIR_ROOT, "datasets", ds, "test.json"), encoding="utf-8"))[:args.limit]
             texts = generate(model, tok, [r["q_str"] for r in rows], 6, 128)
-            hit: dict[int, list[int]] = collections.defaultdict(list)
+            by = "group" if len({r.get("group") for r in rows}) > 1 else "hops"
+            hit: dict = collections.defaultdict(list)
             for r, t in zip(rows, texts):
-                hit[r["hops"]].append(int(norm(t) == norm(r["a_str"])))
+                hit[r[by]].append(int(norm(t) == norm(r["a_str"])))
             res = {str(h): sum(v) / len(v) for h, v in sorted(hit.items())}
             res["all"] = sum(map(sum, hit.values())) / len(rows)
             res["n"] = {str(h): len(v) for h, v in sorted(hit.items())}

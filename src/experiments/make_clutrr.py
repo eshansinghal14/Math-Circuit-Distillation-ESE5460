@@ -17,7 +17,10 @@ Written under DIR_ROOT/datasets, answer_type "text" (eval_model: normalised exac
                          targets on the distillation stories are not memorised labels
   clutrr_val    --val stories, disjoint from all of the above: checkpoint / step selection, never reported
   clutrr_long   the official test stories of 5 to 10 hops (longer chains than any training story)
-Every row also carries "hops"; load_data ignores it, per-hop scoring reads it.
+  clutrr_rob    the test split of the robustness configuration (rob_train_clean_23_test_all_23): 2-3 hop stories,
+                clean or with one added fact that is supporting / irrelevant / disconnected ("group"); stories
+                also present in clutrr's sft or train parts are dropped
+Every row also carries "hops" (and clutrr_rob rows "group"); load_data ignores them, hop_acc.py reads them.
 """
 from __future__ import annotations
 
@@ -33,7 +36,10 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils import DIR_ROOT  # noqa: E402
 
-URL = "https://raw.githubusercontent.com/kliang5/CLUTRR_huggingface_dataset/main/gen_train234_test2to10/"
+REPO = "https://raw.githubusercontent.com/kliang5/CLUTRR_huggingface_dataset/main/"
+URL = REPO + "gen_train234_test2to10/"
+ROB_URL = REPO + "rob_train_clean_23_test_all_23/test.csv"
+NOISE = {"1": "clean", "2": "supporting", "3": "irrelevant", "4": "disconnected"}
 
 
 def read(split: str, csv_dir: str | None) -> list[dict]:
@@ -44,7 +50,7 @@ def read(split: str, csv_dir: str | None) -> list[dict]:
         os.makedirs(raw, exist_ok=True)
         path = os.path.join(raw, f"{split}.csv")
         if not os.path.isfile(path):
-            urllib.request.urlretrieve(URL + f"{split}.csv", path)
+            urllib.request.urlretrieve(ROB_URL if split == "rob_test" else URL + f"{split}.csv", path)
     rows, seen = [], set()
     with open(path, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
@@ -54,7 +60,8 @@ def read(split: str, csv_dir: str | None) -> list[dict]:
             if q in seen:
                 continue
             seen.add(q)
-            rows.append({"q_str": q, "a_str": " " + r["target_text"].strip(), "hops": int(r["task_name"].split(".")[1])})
+            kind, hops = r["task_name"].split("_")[1].split(".")
+            rows.append({"q_str": q, "a_str": " " + r["target_text"].strip(), "hops": int(hops), "group": NOISE.get(kind, kind)})
     return rows
 
 
@@ -102,6 +109,14 @@ def main() -> None:
                             "test (train = test so load_data has a split)"})
     write("clutrr_long", {"train": long, "test": long, "all": long},
           {**meta, "split": "official test stories of 5-10 hops; never trained on (train = test so load_data has a split)"})
+    try:
+        rob = [r for r in read("rob_test", args.csv_dir) if r["q_str"] not in train_q]
+    except (OSError, FileNotFoundError) as e:
+        print(f"clutrr_rob skipped: {e}")
+        return
+    write("clutrr_rob", {"train": rob, "test": rob, "all": rob},
+          {"answer_type": "text", "source": "CLUTRR v1, rob_train_clean_23_test_all_23 test split",
+           "split": "robustness test stories (clean / supporting / irrelevant / disconnected added fact); never trained on"})
 
 
 if __name__ == "__main__":
