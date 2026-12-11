@@ -987,6 +987,7 @@ SWEEP_PARAMS = (
     "graph_row_targets", "decision_name_tokens", "graph_replay_rows",
     "graph_row_sample", "graph_row_anchor", "graph_filler_frequency", "graph_source_rows",
     "graph_filler_variability", "decision_score_threshold", "graph_row_power",
+    "mcd_weight", "mcd_transcoder_steps", "mcd_top_k",
 )
 
 # Options removed with the candidate pool and the token-path loss (2026-12-05). They
@@ -1006,7 +1007,7 @@ _SIGNATURE_OMIT_AT = {"kd_target": "soft", "graph_position": "prompt-end", "grap
                       "graph_row_sample": "0", "graph_row_anchor": 0, "graph_filler_frequency": 0.0, "graph_source_rows": 0,
                       "graph_filler_variability": 0.0, "decision_score_threshold": 1.0, "graph_row_power": 1.0,
                       "graph_stop_step": 0, "graph_grad_cap": 0.0, "graph_share_floor": 0.0,
-                      "rep_format": "train"}
+                      "rep_format": "train", "mcd_weight": 0.0, "mcd_transcoder_steps": 1000, "mcd_top_k": 64}
 
 
 # Sweepable argument names that are stored in a run's config under another name.

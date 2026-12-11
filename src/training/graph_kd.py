@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gc
 import os
 import random
@@ -34,6 +35,8 @@ from utils import (
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from graph_loss.hf_adapter import HFLlamaGraphAdapter
+from graph_loss.freeze import without_gradient_checkpointing
+from training.mcd import MCDConfig, MCDTerm, cycle_batches
 from graph_loss.attribution.attribute import set_shared_replay
 from graph_loss.graph import filler_tokens_by_frequency, set_share_floor
 from training.token_rules import (
@@ -314,6 +317,10 @@ class GraphKDConfig:
     graph_position_bands: int = 1
     # Positions the output node's neurons are taken from; see --output-node-positions.
     output_node_positions: str = "all"
+    # Meta Circuit Distillation term beside KD (0 = off); see --mcd-weight and training/mcd.py.
+    mcd_weight: float = 0.0
+    mcd_transcoder_steps: int = 1000
+    mcd_top_k: int = 64
 
 
 GRAPH_POSITIONS = ("prompt-end", "answer-tokens", "decision-tokens", "scored-tokens")
@@ -507,6 +514,24 @@ class GraphKDTrainer:
             raise ValueError(f"graph_stop_step must be >= 0, got {config.graph_stop_step}")
         if config.kd_target not in KD_TARGETS:
             raise ValueError(f"kd_target must be one of {KD_TARGETS}, got {config.kd_target!r}")
+
+        # --mcd-weight: the Meta Circuit Distillation baseline, in place of the graph term.
+        self.mcd: MCDTerm | None = None
+        if config.mcd_weight > 0:
+            if config.lambda_graph != 0 or config.n_graph_prompts:
+                raise ValueError("--mcd-weight replaces the graph term: pass --lambda-graph 0 --n-graph-prompts 0")
+            if config.resume:
+                raise ValueError("--mcd-weight runs cannot --resume (the transcoders are not checkpointed)")
+            if config.grad_accum_steps != 1:
+                raise ValueError("--mcd-weight needs --grad-accum-steps 1")
+            gen = torch.Generator().manual_seed(config.seed + 7919)
+            mcd_loader = DataLoader(dataset, batch_size=1, shuffle=True, generator=gen,
+                                    collate_fn=partial(collate_fn, pad_id=self.tokenizer.eos_token_id))
+            self.mcd = MCDTerm(self.model, self.teacher, cycle_batches(mcd_loader),
+                               MCDConfig(weight=config.mcd_weight, top_k=config.mcd_top_k,
+                                         transcoder_steps=config.mcd_transcoder_steps),
+                               _DEVICE, autocast=self._autocast, seed=config.seed)
+            self.mcd.setup()
 
         self.history: Dict[str, List] = defaultdict(list)
         self._cap_scale = 1.0
@@ -843,6 +868,7 @@ class GraphKDTrainer:
         accum_cache_hits = 0.0
         accum_graph_prompts = 0.0
         micro_step = 0
+        accum_mcd = 0.0
         # Matmul / attention FLOPs of each micro-step's forward and backward
         # passes; a no-op unless --track-flops. Entered around the compute only,
         # so the eval and the optimizer step stay outside it.
@@ -895,12 +921,22 @@ class GraphKDTrainer:
 
             # ── KL loss ───────────────────────────────────────────────────────
             with flop_counter:
-                with self._autocast():
-                    student_logits = self.model(input_ids, attention_mask=attention_mask).logits
+                mcd = self.mcd
+                # MCD reads the first layer's MLP input of this forward and backpropagates through
+                # it, which a reentrant checkpointed forward would not allow (it runs without grad).
+                with contextlib.ExitStack() as stack:
+                    student_io = teacher_io = None
+                    if mcd is not None:
+                        stack.enter_context(without_gradient_checkpointing(self.model))
+                        student_io = stack.enter_context(mcd.capture(self.model))
+                    with self._autocast():
+                        student_logits = self.model(input_ids, attention_mask=attention_mask).logits
                 self._last_tf_acc = first_answer_token_accuracy(
                     student_logits.detach(), input_ids, response_mask)
 
-                with torch.no_grad():
+                with torch.no_grad(), contextlib.ExitStack() as stack:
+                    if mcd is not None:
+                        teacher_io = stack.enter_context(mcd.capture(self.teacher))
                     teacher_logits = self.teacher(input_ids, attention_mask=attention_mask).logits
                 # --offload-teacher: done with the teacher for this step.
                 self._teacher_to("cpu")
@@ -920,10 +956,19 @@ class GraphKDTrainer:
                     ) / grad_accum
 
                 kl_finite = torch.isfinite(kl)
+                mcd_loss = None
+                if mcd is not None:
+                    mcd_loss = mcd.loss(student_io, teacher_io, response_mask)
+                    del student_io, teacher_io
                 # ``kl`` stays unscaled so step_kl_loss is comparable across
                 # --lambda-kl settings; only the backward carries the weight.
-                if kl_finite and cfg.lambda_kl != 0.0:
-                    (kl if cfg.lambda_kl == 1.0 else kl * cfg.lambda_kl).backward()
+                if kl_finite and (cfg.lambda_kl != 0.0 or mcd_loss is not None):
+                    total = kl if cfg.lambda_kl == 1.0 else kl * cfg.lambda_kl
+                    if mcd_loss is not None and torch.isfinite(mcd_loss):
+                        # The reference's loss + alpha * warmup_factor * attribution_loss.
+                        total = total + mcd.cfg.weight * mcd.warmup_factor(self._train_step) * mcd_loss
+                    total.backward()
+                    del total
                 # The graph term below builds a double-backward graph over the
                 # student; the two B x L x V logit tensors (3.6 GB each in bf16 at
                 # a 444-token context) are done and must not sit next to it.
@@ -1034,6 +1079,8 @@ class GraphKDTrainer:
 
             accum_kl += float(kl.item())
             accum_graph += graph_val
+            if mcd_loss is not None:
+                accum_mcd += float(mcd_loss.item())
             accum_flops += flop_counter.flops
 
             if micro_step % grad_accum == 0:
@@ -1068,6 +1115,13 @@ class GraphKDTrainer:
 
                 self._train_step += 1
                 self._maybe_refresh_membership()
+                if self.mcd is not None:
+                    self.history["step_mcd_loss"].append(accum_mcd)
+                    self.history["step_mcd_weight"].append(
+                        self.mcd.cfg.weight * self.mcd.warmup_factor(self._train_step - 1))
+                    accum_mcd = 0.0
+                    self.mcd.maybe_retrain(self._train_step)
+                    self.history["mcd_transcoders"] = list(self.mcd.log)
                 self.history["train_step"].append(self._train_step)
                 self.history["step_kl_loss"].append(accum_kl)
                 self.history["step_tf_acc"].append(self._last_tf_acc)
@@ -1590,6 +1644,20 @@ def build_parser() -> argparse.ArgumentParser:
              "as in standard_kd. --temperature is ignored under argmax; step_kl_loss holds that loss.",
     )
     group.add_argument(
+        "--mcd-weight", type=float, nargs="+", default=[0.0], dest="mcd_weight",
+        help="Meta Circuit Distillation baseline (Luo et al., NeurIPS 2026; training/mcd.py): add its "
+             "circuit loss with this weight beside KD (0 = off; the reference uses 1e5, ramped over 100 "
+             "steps). Replaces the graph term: pass --lambda-graph 0 --n-graph-prompts 0.",
+    )
+    group.add_argument(
+        "--mcd-transcoder-steps", type=int, nargs="+", default=[1000], dest="mcd_transcoder_steps",
+        help="Optimizer steps (4 sequences each) the MCD transcoders train before the run.",
+    )
+    group.add_argument(
+        "--mcd-top-k", type=int, nargs="+", default=[64], dest="mcd_top_k",
+        help="Teacher edges per answer token the MCD loss compares (the reference: 64).",
+    )
+    group.add_argument(
         "--graph-stop-step", type=int, nargs="+", default=[0], dest="graph_stop_step",
         help="Compute the graph term for optimizer steps 1..N only (0, the default: every step). "
              "The steps after N are plain KD steps.",
@@ -1672,6 +1740,9 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         decision_name_tokens=args.decision_name_tokens,
         graph_position_bands=args.graph_position_bands,
         output_node_positions=args.output_node_positions,
+        mcd_weight=args.mcd_weight,
+        mcd_transcoder_steps=args.mcd_transcoder_steps,
+        mcd_top_k=args.mcd_top_k,
     )
 
 
