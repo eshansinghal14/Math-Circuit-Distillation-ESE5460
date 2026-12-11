@@ -1254,7 +1254,55 @@ validation at the last step):
 The gain is a low-data one: largest where KD is far from the teacher (50–100 stories) and gone, within one
 seed's noise, once KD is within a few points of it (400). One seed, and KD untuned away from 100 stories.
 
-Not done: other baselines on the tuned base, a second model pair, seeds on the data-amount curve.
+*Data amount, three seeds* (seeds 1-3, first 500 test stories, last step; KD / GRAD cheap): 50 stories
+0.441 / 0.544 (+0.10, 3/3); 100 (six seeds, full test) 0.642 / 0.796 (+0.15); 200 0.866 / 0.912 (+0.05, 3/3);
+400 0.949 / 0.955 (+0.01, 2/3). KD's temperature re-checked away from 100 stories (seed 1): at 50 stories τ 4 /
+8 / 16 = 0.496 / 0.508 / 0.504, at 400 τ 4 / 8 = 0.918 / 0.948; τ 8 stays.
+
+### CLUTRR: Meta Circuit Distillation baseline and a second model pair (2026-12-11)
+
+*MCD* (`--mcd-weight`, `src/training/mcd.py`): a port of the reference code (github.com/luoyashuo/
+meta_circuit_distillation, 2fcdac0) whose loss and gradient match a literal copy of its loop to 1e-10:
+linear transcoders on the first and last MLP, cross matrix W_dec(first) W_enc(last), the teacher's top-64
+edges per answer token, softmax, sliced Wasserstein, weight 1e5 ramped over 100 steps, student transcoders
+retrained every 500 steps; the gradient reaches only the first layer. Added beside the same tuned KD
+(τ 8, lr 3e-5). Transcoders train 1000 steps on the run's stories (unexplained variance 0.09 first layers,
+0.03 / 0.26 teacher / student last). Weight on seed 2: 1e4 0.438, 1e5 0.408, 1e6 0.434 vs paired KD 0.448;
+a 1e-9 control reproduces KD exactly (0.448), so the term, not the code path, is what moves accuracy.
+
+*Students regenerated.* The seed 1-6 fine-tuned students of the six-seed result were never uploaded (the
+sync only took `<run>/final_checkpoint`) and were lost with the machine; seeds 1-3 were retrained with the
+same command. Same-seed fine-tuning is not bit-reproducible, and KD is sensitive to the start: on the new
+seed-2 student KD ends at 0.448 against 0.586 on the old one, while dense GRAD gives 0.742 on the new.
+Every comparison below is paired on the same student. (The fine-tuning script now uploads its student.)
+
+Qwen2.5-1.5B -> 0.5B, 100 stories, seeds 1-3 on the regenerated students (test first 500 / validation):
+
+| Arm | Seed 1 | Seed 2 | Seed 3 | Mean test |
+|---|---|---|---|---|
+| KD (τ 8) | 0.706 / 0.736 | 0.448 / 0.468 | 0.680 / 0.686 | 0.611 |
+| KD + MCD (1e5) | 0.630 / 0.676 | 0.408 / 0.438 | 0.630 / 0.618 | 0.556 (−0.055, 0/3 above KD) |
+| KD + GRAD, cheap | 0.810 / 0.804 | 0.790 / 0.776 | 0.772 / 0.750 | 0.791 (+0.179, 3/3) |
+| KD + GRAD, dense | — | 0.742 / 0.726 | 0.788 / 0.784 | |
+
+*Second model pair: Llama-3.1-8B-Instruct -> Llama-3.2-1B-Instruct* (8x, another family and tokenizer).
+Teacher fine-tuned on the same sft split (bf16 weights, lr 2e-5, 1500 steps; full-precision Adam on 8B does
+not fit one 96 GB card): 0.992 on the test (0.996 / 0.984 / 0.996 at 2 / 3 / 4 hops), 0.992 validation. BOS
+checked: training and eval prompts both start with exactly one `<|begin_of_text|>`. Students fine-tuned on
+their 100 stories: 0.444 / 0.394 / 0.340. Same KD settings (τ 8, lr 3e-5, not re-tuned for this pair), same
+cheap GRAD recipe:
+
+| Arm | Seed 1 | Seed 2 | Seed 3 | Mean test |
+|---|---|---|---|---|
+| KD (τ 8) | 0.560 / 0.588 | 0.550 / 0.596 | 0.642 / 0.644 | 0.584 |
+| KD + MCD (1e5) | 0.562 / 0.576 | 0.580 / 0.616 | 0.626 / 0.668 | 0.589 (+0.005) |
+| KD + GRAD, cheap | 0.688 / 0.700 | 0.682 / 0.684 | 0.730 / 0.750 | 0.700 (+0.116, 3/3) |
+
+GRAD's gain carries to the second family at a similar size (+0.12 to +0.18 on three seeds); MCD at its
+published weight is at or below KD on both pairs. Graph time on the 8B teacher: 2.3 s a step (cheap arm).
+
+Not done: KD lr re-tuned for the Llama pair, more seeds on the new students, the scrambled control on
+the Llama pair.
 
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step

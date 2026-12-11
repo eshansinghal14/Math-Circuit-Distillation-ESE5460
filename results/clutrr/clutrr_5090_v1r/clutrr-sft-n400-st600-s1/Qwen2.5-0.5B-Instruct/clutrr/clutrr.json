@@ -34,7 +34,7 @@
     "transformers_version": "5.22.1",
     "device": "NVIDIA GeForce RTX 5090",
     "code_hash": "2de70c29797a",
-    "code_commit": "9d40a987cdfb5e65d3a2da2ab4142aa53939a54d",
+    "code_commit": "7f3582132bb2b7b893038d6c39d3ce33ba98e8b0",
     "code_dirty": false,
     "code_source": "build_info",
     "code_on_remote": true
@@ -2622,7 +2622,7 @@
         "transformers_version": "5.22.1",
         "device": "NVIDIA GeForce RTX 5090",
         "code_hash": "2de70c29797a",
-        "code_commit": "9d40a987cdfb5e65d3a2da2ab4142aa53939a54d",
+        "code_commit": "7f3582132bb2b7b893038d6c39d3ce33ba98e8b0",
         "code_dirty": false,
         "code_source": "build_info",
         "code_on_remote": true

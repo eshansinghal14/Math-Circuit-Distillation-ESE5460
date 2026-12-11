@@ -622,3 +622,175 @@
 2026-12-10T20:28:20Z END rc=0 bash /content/b2sync.sh
 2026-12-10T20:28:20Z START touch /content/QUEUE_DONE_CL2
 2026-12-10T20:28:20Z END rc=0 touch /content/QUEUE_DONE_CL2
+2026-12-10T21:23:59Z START bash /content/kd.sh kd-m8t4 4 4 600 --dtype float32 --save-every-n-steps 300
+2026-12-10T21:27:45Z END rc=0 bash /content/kd.sh kd-m8t4 4 4 600 --dtype float32 --save-every-n-steps 300
+2026-12-10T21:27:45Z START bash /content/kd.sh kd-m8t8 4 8 600 --dtype float32 --save-every-n-steps 300
+2026-12-10T21:31:18Z END rc=0 bash /content/kd.sh kd-m8t8 4 8 600 --dtype float32 --save-every-n-steps 300
+2026-12-10T21:31:18Z START bash /content/kd.sh kd-m8t16 4 16 600 --dtype float32 --save-every-n-steps 300
+2026-12-10T21:34:59Z END rc=0 bash /content/kd.sh kd-m8t16 4 16 600 --dtype float32 --save-every-n-steps 300
+2026-12-10T21:34:59Z START bash /content/kd.sh kd-m8t8lr3 4 8 600 --dtype float32 --save-every-n-steps 300 --lr 3e-5
+2026-12-10T21:38:28Z END rc=0 bash /content/kd.sh kd-m8t8lr3 4 8 600 --dtype float32 --save-every-n-steps 300 --lr 3e-5
+2026-12-10T21:38:28Z START bash /content/kd.sh kd-m8t4lr3 4 4 600 --dtype float32 --save-every-n-steps 300 --lr 3e-5
+2026-12-10T21:41:55Z END rc=0 bash /content/kd.sh kd-m8t4lr3 4 4 600 --dtype float32 --save-every-n-steps 300 --lr 3e-5
+2026-12-10T21:41:55Z START bash /content/kd.sh kd-m8t2lr3 4 2 600 --dtype float32 --save-every-n-steps 300 --lr 3e-5
+2026-12-10T21:45:20Z END rc=0 bash /content/kd.sh kd-m8t2lr3 4 2 600 --dtype float32 --save-every-n-steps 300 --lr 3e-5
+2026-12-10T21:45:20Z START touch /content/TC_KD_DONE
+2026-12-10T21:45:20Z END rc=0 touch /content/TC_KD_DONE
+2026-12-10T21:45:20Z START bash /content/sfts.sh sft 2 50 600 1e-5
+2026-12-10T21:47:30Z END rc=0 bash /content/sfts.sh sft 2 50 600 1e-5
+2026-12-10T21:47:30Z START bash /content/clw.sh kdwt8lr3 2 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T21:55:35Z END rc=0 bash /content/clw.sh kdwt8lr3 2 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T21:55:35Z START bash /content/clw.sh g8rsB 2 50 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T22:10:30Z END rc=0 bash /content/clw.sh g8rsB 2 50 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T22:10:30Z START bash /content/sfts.sh sft 2 200 600 1e-5
+2026-12-10T22:12:53Z END rc=0 bash /content/sfts.sh sft 2 200 600 1e-5
+2026-12-10T22:12:53Z START bash /content/clw.sh kdwt8lr3 2 200 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T22:26:17Z END rc=0 bash /content/clw.sh kdwt8lr3 2 200 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T22:26:17Z START bash /content/clw.sh g8rsB 2 200 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T22:46:02Z END rc=0 bash /content/clw.sh g8rsB 2 200 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T22:46:02Z START bash /content/sfts.sh sft 2 400 600 1e-5
+2026-12-10T22:48:30Z END rc=0 bash /content/sfts.sh sft 2 400 600 1e-5
+2026-12-10T22:48:30Z START bash /content/clw.sh kdwt8lr3 2 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T23:02:48Z END rc=0 bash /content/clw.sh kdwt8lr3 2 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T23:02:48Z START bash /content/clw.sh g8rsB 2 400 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T23:27:33Z END rc=0 bash /content/clw.sh g8rsB 2 400 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T23:27:33Z START bash /content/sfts.sh sft 3 50 600 1e-5
+2026-12-10T23:29:44Z END rc=0 bash /content/sfts.sh sft 3 50 600 1e-5
+2026-12-10T23:29:44Z START bash /content/clw.sh kdwt8lr3 3 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T23:38:23Z END rc=0 bash /content/clw.sh kdwt8lr3 3 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-10T23:38:23Z START bash /content/clw.sh g8rsB 3 50 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T23:53:06Z END rc=0 bash /content/clw.sh g8rsB 3 50 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-10T23:53:06Z START bash /content/sfts.sh sft 3 200 600 1e-5
+2026-12-10T23:55:28Z END rc=0 bash /content/sfts.sh sft 3 200 600 1e-5
+2026-12-10T23:55:28Z START bash /content/clw.sh kdwt8lr3 3 200 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T00:09:24Z END rc=0 bash /content/clw.sh kdwt8lr3 3 200 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T00:09:24Z START bash /content/clw.sh g8rsB 3 200 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T00:27:33Z END rc=0 bash /content/clw.sh g8rsB 3 200 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T00:27:33Z START bash /content/sfts.sh sft 3 400 600 1e-5
+2026-12-11T00:29:57Z END rc=0 bash /content/sfts.sh sft 3 400 600 1e-5
+2026-12-11T00:29:57Z START bash /content/clw.sh kdwt8lr3 3 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T00:44:14Z END rc=0 bash /content/clw.sh kdwt8lr3 3 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T00:44:14Z START bash /content/clw.sh g8rsB 3 400 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T01:06:10Z END rc=0 bash /content/clw.sh g8rsB 3 400 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T01:06:10Z START bash /content/kd.sh kd-m8r 4 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-11T01:09:40Z END rc=0 bash /content/kd.sh kd-m8r 4 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-11T01:09:40Z START bash /content/kg.sh grad-m8-cheap 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt --graph-row-sample 8,24
+2026-12-11T01:29:52Z END rc=0 bash /content/kg.sh grad-m8-cheap 4 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt --graph-row-sample 8,24
+2026-12-11T01:29:52Z START bash /content/kd.sh kd-m8r 5 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-11T01:33:35Z END rc=0 bash /content/kd.sh kd-m8r 5 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-11T01:33:35Z START bash /content/kg.sh grad-m8-cheap 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt --graph-row-sample 8,24
+2026-12-11T01:54:53Z END rc=0 bash /content/kg.sh grad-m8-cheap 5 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt --graph-row-sample 8,24
+2026-12-11T01:54:53Z START bash /content/kd.sh kd-m8r 6 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-11T01:58:30Z END rc=0 bash /content/kd.sh kd-m8r 6 2 600 --dtype float32 --save-every-n-steps 300
+2026-12-11T01:58:30Z START bash /content/kg.sh grad-m8-cheap 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt --graph-row-sample 8,24
+2026-12-11T02:17:43Z END rc=0 bash /content/kg.sh grad-m8-cheap 6 2 600 --dtype float32 --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --lambda-graph 5 --graph-source-rows 6 --graph-stop-step 150 --track-token-kl --graph-position scored-tokens --graph-filler-variability 0.8 --n-graph-prompts 1000 --n-graph-problems 4 --graph-gc prompt --graph-row-sample 8,24
+2026-12-11T02:17:43Z START bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T02:17:43Z END rc=0 bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T02:17:43Z START bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T02:17:43Z END rc=0 bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T02:17:43Z START bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T02:17:43Z END rc=0 bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T02:17:43Z START bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T02:17:43Z END rc=0 bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T02:17:43Z START bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T02:17:43Z END rc=0 bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T02:17:43Z START bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T02:17:43Z END rc=0 bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T02:17:43Z START bash /content/b2sync.sh
+2026-12-11T02:17:43Z END rc=0 bash /content/b2sync.sh
+2026-12-11T02:17:43Z START touch /content/QUEUE_DONE_3
+2026-12-11T02:17:43Z END rc=0 touch /content/QUEUE_DONE_3
+2026-12-11T04:27:44Z START bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:27:44Z END rc=0 bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:27:44Z START bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:27:44Z END rc=0 bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:27:44Z START bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:27:44Z END rc=0 bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:27:44Z START bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:27:44Z END rc=0 bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:27:44Z START bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:27:44Z END rc=0 bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:27:44Z START bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:27:44Z END rc=0 bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:27:44Z START bash /content/b2sync.sh
+2026-12-11T04:28:19Z END rc=0 bash /content/b2sync.sh
+2026-12-11T04:28:19Z START touch /content/QUEUE_DONE_3
+2026-12-11T04:28:19Z END rc=0 touch /content/QUEUE_DONE_3
+2026-12-11T04:34:39Z START bash /content/sfts.sh sft 2 100 600 1e-5
+2026-12-11T04:34:40Z END rc=0 bash /content/sfts.sh sft 2 100 600 1e-5
+2026-12-11T04:34:40Z START bash /content/sfts.sh sft 3 100 600 1e-5
+2026-12-11T04:34:41Z END rc=0 bash /content/sfts.sh sft 3 100 600 1e-5
+2026-12-11T04:34:41Z START bash /content/sfts.sh sft 1 50 600 1e-5
+2026-12-11T04:34:42Z END rc=0 bash /content/sfts.sh sft 1 50 600 1e-5
+2026-12-11T04:34:42Z START bash /content/sfts.sh sft 1 400 600 1e-5
+2026-12-11T04:34:43Z END rc=0 bash /content/sfts.sh sft 1 400 600 1e-5
+2026-12-11T04:34:43Z START bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:34:45Z END rc=0 bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:34:45Z START bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:34:47Z END rc=0 bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:34:47Z START bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:34:49Z END rc=0 bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:34:49Z START bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:34:51Z END rc=0 bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T04:34:51Z START bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:34:53Z END rc=0 bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:34:53Z START bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:34:55Z END rc=0 bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T04:34:55Z START bash /content/b2sync.sh
+2026-12-11T04:35:31Z END rc=0 bash /content/b2sync.sh
+2026-12-11T04:35:31Z START touch /content/QUEUE_DONE_3
+2026-12-11T04:35:31Z END rc=0 touch /content/QUEUE_DONE_3
+2026-12-11T04:35:51Z START bash /content/sfts.sh sft 2 100 600 1e-5
+2026-12-11T04:39:51Z END rc=0 bash /content/sfts.sh sft 2 100 600 1e-5
+2026-12-11T04:39:51Z START bash /content/sfts.sh sft 3 100 600 1e-5
+2026-12-11T04:43:15Z END rc=0 bash /content/sfts.sh sft 3 100 600 1e-5
+2026-12-11T04:43:15Z START bash /content/sfts.sh sft 1 50 600 1e-5
+2026-12-11T04:46:30Z END rc=0 bash /content/sfts.sh sft 1 50 600 1e-5
+2026-12-11T04:46:30Z START bash /content/sfts.sh sft 1 400 600 1e-5
+2026-12-11T04:51:27Z END rc=0 bash /content/sfts.sh sft 1 400 600 1e-5
+2026-12-11T04:51:27Z START bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:59:44Z END rc=0 bash /content/clw.sh kdwt4lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T04:59:44Z START bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T05:08:29Z END rc=0 bash /content/clw.sh kdwt16lr3 1 50 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T05:08:29Z START SFTOUT=FINAL_RESULTS/clutrr_5090_v1r OUT=FINAL_RESULTS/clutrr_smoke bash /content/clw.sh mcdsmoke 2 100 30 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5 --mcd-transcoder-steps 1000 --eval-every-n-steps 30 --save-every-n-steps -1 --test-limit 100
+2026-12-11T05:10:51Z END rc=0 SFTOUT=FINAL_RESULTS/clutrr_5090_v1r OUT=FINAL_RESULTS/clutrr_smoke bash /content/clw.sh mcdsmoke 2 100 30 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5 --mcd-transcoder-steps 1000 --eval-every-n-steps 30 --save-every-n-steps -1 --test-limit 100
+2026-12-11T05:10:51Z START bash /content/sft_teacher.sh Qwen/Qwen3-1.7B sftq3_17_clutrr bfloat16 2e-5
+2026-12-11T05:11:44Z END rc=0 bash /content/sft_teacher.sh Qwen/Qwen3-1.7B sftq3_17_clutrr bfloat16 2e-5
+2026-12-11T05:11:45Z START bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T05:25:30Z END rc=0 bash /content/clw.sh kdwt4lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 4 --lr 3e-5
+2026-12-11T05:25:30Z START bash /content/sfts.sh sft 1 100 600 1e-5
+2026-12-11T05:29:07Z END rc=0 bash /content/sfts.sh sft 1 100 600 1e-5
+2026-12-11T05:29:07Z START bash /content/clw.sh mcdw1e5 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5
+2026-12-11T05:45:16Z END rc=0 bash /content/clw.sh mcdw1e5 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5
+2026-12-11T05:45:16Z START bash /content/clw.sh mcdw1e6 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e6
+2026-12-11T06:01:23Z END rc=0 bash /content/clw.sh mcdw1e6 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e6
+2026-12-11T06:01:23Z START bash /content/clw.sh mcdw1e4 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e4
+2026-12-11T06:17:32Z END rc=0 bash /content/clw.sh mcdw1e4 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e4
+2026-12-11T06:17:32Z START bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T06:31:45Z END rc=0 bash /content/clw.sh kdwt16lr3 1 400 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 16 --lr 3e-5
+2026-12-11T06:31:45Z START bash /content/clw.sh mcdw1e-9 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e-9
+2026-12-11T06:48:12Z END rc=0 bash /content/clw.sh mcdw1e-9 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e-9
+2026-12-11T06:48:12Z START bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T08:02:18Z END rc=0 bash /content/clw.sh gradwB 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T08:02:18Z START bash /content/clw.sh kdre 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T08:16:02Z END rc=0 bash /content/clw.sh kdre 2 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T08:16:02Z START bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T09:28:42Z END rc=0 bash /content/clw.sh gradwB 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5
+2026-12-11T09:28:42Z START bash /content/clw.sh kdre 1 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T09:42:18Z END rc=0 bash /content/clw.sh kdre 1 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T09:42:18Z START bash /content/clw.sh mcdw1e5 1 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5
+2026-12-11T09:58:30Z END rc=0 bash /content/clw.sh mcdw1e5 1 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5
+2026-12-11T09:58:30Z START bash /content/clw.sh kdre 3 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T10:12:12Z END rc=0 bash /content/clw.sh kdre 3 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5
+2026-12-11T10:12:12Z START bash /content/clw.sh mcdw1e5 3 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5
+2026-12-11T10:28:11Z END rc=0 bash /content/clw.sh mcdw1e5 3 100 600 --n-graph-prompts 0 --lambda-graph 0 --temperature 8 --lr 3e-5 --mcd-weight 1e5
+2026-12-11T10:28:11Z START bash /content/clw.sh g8re 1 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T10:41:33Z END rc=0 bash /content/clw.sh g8re 1 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T10:41:33Z START bash /content/clw.sh g8re 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T10:55:24Z END rc=0 bash /content/clw.sh g8re 2 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T10:55:24Z START bash /content/clw.sh g8re 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T11:09:14Z END rc=0 bash /content/clw.sh g8re 3 100 600 --graph-position scored-tokens --graph-filler-variability 0.8 --graph-source-rows 6 --lambda-graph 5 --graph-stop-step 150 --n-graph-prompts 1000 --graph-gc prompt --graph-replay-rows 32 --graph-replay-shared --grad-metrics-device cuda --output-node-positions last --track-token-kl --temperature 8 --lr 3e-5 --n-graph-problems 8 --graph-row-sample 8,24
+2026-12-11T11:09:14Z START bash /content/b2sync.sh
+2026-12-11T11:13:05Z END rc=0 bash /content/b2sync.sh
+2026-12-11T11:13:05Z START touch /content/QUEUE_DONE_4
+2026-12-11T11:13:05Z END rc=0 touch /content/QUEUE_DONE_4
