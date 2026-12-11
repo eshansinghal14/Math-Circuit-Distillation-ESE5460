@@ -294,8 +294,11 @@ class MCDTerm:
 
     def loss(self, student_io: dict, teacher_io: dict, answer_mask: torch.Tensor) -> torch.Tensor:
         """The unweighted attribution loss of one batch (differentiable in the student)."""
-        s_first = self.transcoders["student"]["first"].encode(
-            student_io[(self.layers["student"][0], "in")].float())
+        s_in = student_io[(self.layers["student"][0], "in")]
+        if not s_in.requires_grad:
+            raise RuntimeError("MCD: the student's first-layer MLP input carries no gradient "
+                               "(a checkpointed or no-grad forward); the circuit loss would not train")
+        s_first = self.transcoders["student"]["first"].encode(s_in.float())
         with torch.no_grad():
             t_first = self.transcoders["teacher"]["first"].encode(
                 teacher_io[(self.layers["teacher"][0], "in")].float())

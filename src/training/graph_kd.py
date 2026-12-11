@@ -923,11 +923,13 @@ class GraphKDTrainer:
             with flop_counter:
                 mcd = self.mcd
                 # MCD reads the first layer's MLP input of this forward and backpropagates through
-                # it, which a reentrant checkpointed forward would not allow (it runs without grad).
+                # it, which a reentrant checkpointed layer would not allow (it runs without grad), so
+                # checkpointing is off for that one layer; the others stay checkpointed.
                 with contextlib.ExitStack() as stack:
                     student_io = teacher_io = None
                     if mcd is not None:
-                        stack.enter_context(without_gradient_checkpointing(self.model))
+                        stack.enter_context(without_gradient_checkpointing(
+                            self.model.model.layers[mcd.layers["student"][0]]))
                         student_io = stack.enter_context(mcd.capture(self.model))
                     with self._autocast():
                         student_logits = self.model(input_ids, attention_mask=attention_mask).logits
