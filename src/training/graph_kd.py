@@ -67,7 +67,10 @@ from training.utils import (
     first_answer_token_accuracy,
     kl_loss,
     argmax_kd_loss,
+    divergence_loss,
+    student_rollout_batch,
     KD_TARGETS,
+    KD_LOSSES,
     load_student,
     log_first_step_canary,
     make_optimizer,
@@ -321,6 +324,17 @@ class GraphKDConfig:
     mcd_weight: float = 0.0
     mcd_transcoder_steps: int = 1000
     mcd_top_k: int = 64
+    # Base distillation objective (see training.utils.KD_LOSSES): the divergence of the soft KD term, GKD's
+    # beta and DistiLLM's skew, and the share of steps whose KD sequences are the student's own samples
+    # (GKD's lambda; 1 = on-policy distillation). The graph term is unchanged by all four.
+    kd_loss: str = "fkl"
+    kd_beta: float = 0.5
+    kd_skew: float = 0.1
+    on_policy_frac: float = 0.0
+    on_policy_max_tokens: int = 8
+    # Temperature of the graph term's logit target (0: --temperature), so a base loss run at another
+    # temperature can keep the graph target of the recipe.
+    graph_temperature: float = 0.0
 
 
 GRAPH_POSITIONS = ("prompt-end", "answer-tokens", "decision-tokens", "scored-tokens")
@@ -437,7 +451,7 @@ class GraphKDTrainer:
             position_bands=config.graph_position_bands,
             output_positions=config.output_node_positions,
             top_k_logits=config.top_k_logits,
-            temperature=config.temperature,
+            temperature=config.graph_temperature if config.graph_temperature > 0 else config.temperature,
             teacher_graph_batch_size=config.teacher_graph_batch_size,
             student_graph_batch_size=config.student_graph_batch_size,
             graph_loss_type=config.graph_loss_type,
@@ -514,6 +528,13 @@ class GraphKDTrainer:
             raise ValueError(f"graph_stop_step must be >= 0, got {config.graph_stop_step}")
         if config.kd_target not in KD_TARGETS:
             raise ValueError(f"kd_target must be one of {KD_TARGETS}, got {config.kd_target!r}")
+        if config.kd_loss not in KD_LOSSES:
+            raise ValueError(f"kd_loss must be one of {KD_LOSSES}, got {config.kd_loss!r}")
+        if not 0.0 <= config.on_policy_frac <= 1.0:
+            raise ValueError(f"on_policy_frac must be in [0, 1], got {config.on_policy_frac}")
+        # On-policy draws come from their own generator, so the batch order and the graph term's draws are
+        # those of the off-policy run of the same seed.
+        self._on_policy_rng = random.Random(config.seed + 104729)
 
         # --mcd-weight: the Meta Circuit Distillation baseline, in place of the graph term.
         self.mcd: MCDTerm | None = None
@@ -884,6 +905,13 @@ class GraphKDTrainer:
             input_ids = batch["input_ids"].to(_DEVICE)
             attention_mask = batch["attention_mask"].to(_DEVICE)
             response_mask = batch["response_mask"].to(_DEVICE)
+            # --on-policy-frac: on this share of steps the KD term is scored on the student's own samples
+            # (GKD / on-policy distillation) instead of the dataset's answers. The graph term keeps the
+            # dataset's prompts and decision tokens.
+            if cfg.on_policy_frac > 0 and self._on_policy_rng.random() < cfg.on_policy_frac:
+                input_ids, attention_mask, response_mask = student_rollout_batch(
+                    self.model, self.tokenizer, input_ids, attention_mask, response_mask,
+                    cfg.on_policy_max_tokens, 1.0, self._autocast)
             kd_mask = kl_position_mask(
                 attention_mask, response_mask, cfg.kl_tokens,
                 input_ids=input_ids, bos_token_id=self.tokenizer.bos_token_id)
@@ -951,10 +979,15 @@ class GraphKDTrainer:
                     kl = argmax_kd_loss(
                         student_logits, teacher_logits, kd_mask, cfg.kl_token_chunk_size,
                     ) / grad_accum
-                else:
+                elif cfg.kd_loss == "fkl":
                     kl = kl_loss(
                         student_logits, teacher_logits, kd_mask,
                         cfg.temperature, cfg.kl_token_chunk_size,
+                    ) / grad_accum
+                else:
+                    kl = divergence_loss(
+                        student_logits, teacher_logits, kd_mask, cfg.temperature, cfg.kd_loss,
+                        cfg.kd_beta, cfg.kd_skew, cfg.kl_token_chunk_size,
                     ) / grad_accum
 
                 kl_finite = torch.isfinite(kl)
@@ -1274,6 +1307,9 @@ class GraphKDTrainer:
             + (f" | graph grad cap {cfg.graph_grad_cap:g} x |g_KD|" if cfg.graph_grad_cap > 0 else "")
             + (f" | share floor {cfg.graph_share_floor:g}" if cfg.graph_share_floor > 0 else "")
             + (" | KD target: teacher argmax (hard labels, no gold)" if cfg.kd_target == "argmax" else "")
+            + (f" | KD loss: {cfg.kd_loss}" if cfg.kd_loss != "fkl" else "")
+            + (f" | on-policy share {cfg.on_policy_frac:g}" if cfg.on_policy_frac > 0 else "")
+            + (f" | graph temperature {cfg.graph_temperature:g}" if cfg.graph_temperature > 0 else "")
             + (f" | graph term on steps 1-{cfg.graph_stop_step} only" if cfg.graph_stop_step > 0 else "")
             + (f" | graph rows: {cfg.graph_rows}" if cfg.graph_rows != "all" else "")
             + (" (only those rows attributed)" if cfg.graph_restrict_rows and cfg.graph_rows != "all" else "")
@@ -1652,6 +1688,26 @@ def build_parser() -> argparse.ArgumentParser:
              "steps). Replaces the graph term: pass --lambda-graph 0 --n-graph-prompts 0.",
     )
     group.add_argument(
+        "--kd-loss", type=str, nargs="+", default=["fkl"], choices=list(KD_LOSSES), dest="kd_loss",
+        help="Divergence of the soft KD term: fkl (forward KL, default), rkl (reverse KL: MiniLLM's token "
+             "objective; with --on-policy-frac 1 on-policy distillation), jsd (GKD's generalized JSD, "
+             "--kd-beta), srkl (DistiLLM's skew reverse KL, --kd-skew).",
+    )
+    group.add_argument("--kd-beta", type=float, nargs="+", default=[0.5], dest="kd_beta",
+                       help="GKD's JSD interpolation beta (--kd-loss jsd).")
+    group.add_argument("--kd-skew", type=float, nargs="+", default=[0.1], dest="kd_skew",
+                       help="DistiLLM's skew alpha (--kd-loss srkl).")
+    group.add_argument(
+        "--on-policy-frac", type=float, nargs="+", default=[0.0], dest="on_policy_frac",
+        help="Share of steps whose KD sequences are the student's own samples (temperature 1, cut at EOS, "
+             "at most --on-policy-max-tokens): GKD's lambda; 1 = on-policy distillation.",
+    )
+    group.add_argument("--on-policy-max-tokens", type=int, default=8, dest="on_policy_max_tokens")
+    group.add_argument(
+        "--graph-temperature", type=float, nargs="+", default=[0.0], dest="graph_temperature",
+        help="Temperature of the graph term's logit target (0: --temperature).",
+    )
+    group.add_argument(
         "--mcd-transcoder-steps", type=int, nargs="+", default=[1000], dest="mcd_transcoder_steps",
         help="Optimizer steps (4 sequences each) the MCD transcoders train before the run.",
     )
@@ -1743,6 +1799,12 @@ def config_from_args(args: argparse.Namespace, seed: int, save_dir: str) -> Grap
         graph_position_bands=args.graph_position_bands,
         output_node_positions=args.output_node_positions,
         mcd_weight=args.mcd_weight,
+        kd_loss=args.kd_loss,
+        kd_beta=args.kd_beta,
+        kd_skew=args.kd_skew,
+        on_policy_frac=args.on_policy_frac,
+        on_policy_max_tokens=args.on_policy_max_tokens,
+        graph_temperature=args.graph_temperature,
         mcd_transcoder_steps=args.mcd_transcoder_steps,
         mcd_top_k=args.mcd_top_k,
     )

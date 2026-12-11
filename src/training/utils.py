@@ -570,6 +570,106 @@ def kl_loss(
 
 KD_TARGETS = ("soft", "argmax")
 
+# --kd-loss: the divergence of the soft KD term. fkl = forward KL(p_T || q_S) (Hinton et al., 2015; the default);
+# rkl = reverse KL(q_S || p_T), the per-token objective of MiniLLM (Gu et al., 2024) and of on-policy distillation
+# when the sequences are the student's own samples (--on-policy-frac 1); jsd = GKD's generalized JSD with
+# interpolation beta (Agarwal et al., 2024); srkl = DistiLLM's skew reverse KL, KL(q_S || (1-a) p_T + a q_S)
+# (Ko et al., 2024).
+KD_LOSSES = ("fkl", "rkl", "jsd", "srkl")
+
+
+def divergence_loss(
+    student_logits: torch.Tensor,
+    teacher_logits: torch.Tensor,
+    attention_mask: torch.Tensor,
+    temperature: float,
+    kind: str = "fkl",
+    beta: float = 0.5,
+    skew: float = 0.1,
+    token_chunk_size: int = 64,
+) -> torch.Tensor:
+    """Token-level divergence between teacher and student at ``temperature``, averaged over the
+    masked positions and scaled by temperature^2 like :func:`kl_loss` (``kind="fkl"`` equals it)."""
+    if kind not in KD_LOSSES:
+        raise ValueError(f"kd loss must be one of {KD_LOSSES}, got {kind!r}")
+    t = temperature
+    vocab = min(student_logits.shape[-1], teacher_logits.shape[-1])
+    student_flat = student_logits[..., :vocab].reshape(-1, vocab)
+    teacher_flat = teacher_logits[..., :vocab].reshape(-1, vocab)
+    valid = attention_mask.reshape(-1).bool().nonzero(as_tuple=False).squeeze(-1)
+    if valid.numel() == 0:
+        return student_logits.sum() * 0.0
+    total = student_logits.new_zeros((), dtype=torch.float32)
+    for idx in valid.split(max(1, token_chunk_size)):
+        s_chunk = student_flat.index_select(0, idx.to(student_flat.device)).float()
+        t_chunk = teacher_flat.index_select(0, idx.to(teacher_flat.device)).to(
+            device=s_chunk.device, dtype=torch.float32)
+        log_p = F.log_softmax(t_chunk / t, dim=-1)
+        log_q = F.log_softmax(s_chunk / t, dim=-1)
+        if kind == "fkl":
+            term = log_p.exp() * (log_p - log_q)
+        elif kind == "rkl":
+            term = log_q.exp() * (log_q - log_p)
+        elif kind == "jsd":
+            log_m = torch.logsumexp(torch.stack([log_p + math.log(beta), log_q + math.log(1 - beta)]), dim=0)
+            term = beta * log_p.exp() * (log_p - log_m) + (1 - beta) * log_q.exp() * (log_q - log_m)
+        else:
+            log_m = torch.logsumexp(torch.stack([log_p + math.log(1 - skew), log_q + math.log(skew)]), dim=0)
+            term = log_q.exp() * (log_q - log_m)
+        total = total + term.sum()
+    return total / valid.numel() * (t ** 2)
+
+
+@torch.no_grad()
+def student_rollout_batch(model, tokenizer, input_ids: torch.Tensor, attention_mask: torch.Tensor,
+                          response_mask: torch.Tensor, max_new_tokens: int, temperature: float = 1.0,
+                          autocast=None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """On-policy sequences (GKD / on-policy distillation): each row's prompt (the tokens before its response,
+    right-padded batch as collate_fn builds it) followed by the student's own sample, drawn at ``temperature``
+    with no top-k / top-p / repetition penalty, cut after the first EOS. Returns ``(input_ids, attention_mask,
+    response_mask)`` in collate_fn's layout, the sample (and its EOS) as the response."""
+    import contextlib
+    device = input_ids.device
+    pad = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    eos = tokenizer.eos_token_id
+    prompts = []
+    for r in range(input_ids.size(0)):
+        plen = int((attention_mask[r].bool() & ~response_mask[r].bool()).sum())
+        prompts.append(input_ids[r, :plen])
+    width = max(p.numel() for p in prompts)
+    left = torch.full((len(prompts), width), pad, dtype=torch.long, device=device)
+    left_mask = torch.zeros_like(left)
+    for r, p in enumerate(prompts):
+        left[r, width - p.numel():] = p
+        left_mask[r, width - p.numel():] = 1
+    was_training = model.training
+    model.eval()     # a train-mode generate under gradient checkpointing drops the KV cache
+    try:
+        with (autocast() if autocast is not None else contextlib.nullcontext()):
+            out = model.generate(input_ids=left, attention_mask=left_mask, do_sample=True, temperature=temperature,
+                                 top_k=0, top_p=1.0, repetition_penalty=1.0, max_new_tokens=max_new_tokens,
+                                 pad_token_id=pad, eos_token_id=eos)
+    finally:
+        model.train(was_training)
+    gen = out[:, width:]
+    rows = []
+    for r, p in enumerate(prompts):
+        g = gen[r]
+        hits = (g == eos).nonzero(as_tuple=True)[0]
+        g = g[: int(hits[0]) + 1] if hits.numel() else g
+        rows.append((p, g))
+    length = max(p.numel() + g.numel() for p, g in rows)
+    ids = torch.full((len(rows), length), pad, dtype=torch.long, device=device)
+    am = torch.zeros_like(ids)
+    rm = torch.zeros_like(ids)
+    for r, (p, g) in enumerate(rows):
+        n = p.numel() + g.numel()
+        ids[r, :p.numel()] = p
+        ids[r, p.numel():n] = g
+        am[r, :n] = 1
+        rm[r, p.numel():n] = 1
+    return ids, am, rm
+
 
 def argmax_kd_loss(
     student_logits: torch.Tensor,
@@ -988,6 +1088,7 @@ SWEEP_PARAMS = (
     "graph_row_sample", "graph_row_anchor", "graph_filler_frequency", "graph_source_rows",
     "graph_filler_variability", "decision_score_threshold", "graph_row_power",
     "mcd_weight", "mcd_transcoder_steps", "mcd_top_k",
+    "kd_loss", "kd_beta", "kd_skew", "on_policy_frac", "graph_temperature",
 )
 
 # Options removed with the candidate pool and the token-path loss (2026-12-05). They
@@ -1007,7 +1108,9 @@ _SIGNATURE_OMIT_AT = {"kd_target": "soft", "graph_position": "prompt-end", "grap
                       "graph_row_sample": "0", "graph_row_anchor": 0, "graph_filler_frequency": 0.0, "graph_source_rows": 0,
                       "graph_filler_variability": 0.0, "decision_score_threshold": 1.0, "graph_row_power": 1.0,
                       "graph_stop_step": 0, "graph_grad_cap": 0.0, "graph_share_floor": 0.0,
-                      "rep_format": "train", "mcd_weight": 0.0, "mcd_transcoder_steps": 1000, "mcd_top_k": 64}
+                      "rep_format": "train", "mcd_weight": 0.0, "mcd_transcoder_steps": 1000, "mcd_top_k": 64,
+                      "kd_loss": "fkl", "kd_beta": 0.5, "kd_skew": 0.1, "on_policy_frac": 0.0,
+                      "graph_temperature": 0.0}
 
 
 # Sweepable argument names that are stored in a run's config under another name.

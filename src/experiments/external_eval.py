@@ -10,7 +10,11 @@ Three groups, each scored for every model:
     is parsed as name(param: value, ...); "name" = the function is right, "call" = also every required
     parameter is given an acceptable value and no parameter is given an unacceptable one;
   gsm8k, svamp (general ability, chat prompt, last number of the reply): whether the short tool-call training
-    changed anything unrelated to it.
+    changed anything unrelated to it;
+  arc_challenge (--arc-limit > 0; AI2 ARC-Challenge test, chat prompt with lettered choices, the first choice
+    letter of the reply): general knowledge and reasoning outside both tasks.
+--own-sets picks the training-format sets (default: the tool-call ones; e.g. `clutrr clutrr_long` for the CLUTRR
+students, or none), --skip-bfcl drops the BFCL group.
 Models given as --models are loaded as students (float32 weights, bf16 autocast, as in training); labels of
 the form <group>-s<seed> are averaged per group at the end.
 """
@@ -35,6 +39,8 @@ OWN_SETS = ("toolcall_ctx2", "toolcall_ctx2_unseen", "tcx_twohop_seen", "tcx_two
             "tcx_threehop_unseen", "tcx_newvals_unseen", "tcx_tools8_unseen")
 BFCL_SETS = ("bfcl_simple_python", "bfcl_multiple", "bfcl_live_multiple")
 MATH_PROMPT = "{q}\n\nSolve the problem. Finish with a line of the form 'Answer: <number>'."
+ARC_PROMPT = "{q}\n\n{choices}\n\nAnswer with the letter of the correct choice only."
+_LETTER = re.compile(r"\b([A-E])\b")
 _NUM = re.compile(r"-?\d[\d,]*\.?\d*")
 
 
@@ -121,6 +127,23 @@ def math_sets(limit: int) -> dict[str, list[tuple[str, float]]]:
     return out
 
 
+def arc_set(limit: int) -> list[tuple[str, str]]:
+    from datasets import load_dataset
+    a = load_dataset("allenai/ai2_arc", "ARC-Challenge", split="test")
+    out = []
+    for r in a.select(range(min(limit, len(a)))):
+        labels = list(r["choices"]["label"])
+        letters = [chr(ord("A") + i) for i in range(len(labels))]   # some items use 1-4: relabel as A-D
+        choices = "\n".join(f"{l}. {t}" for l, t in zip(letters, r["choices"]["text"]))
+        out.append((ARC_PROMPT.format(q=r["question"], choices=choices), letters[labels.index(r["answerKey"])]))
+    return out
+
+
+def arc_correct(text: str, gold: str) -> bool:
+    m = _LETTER.search(text.strip())
+    return bool(m) and m.group(1) == gold
+
+
 def math_correct(text: str, gold: float) -> bool:
     tail = text.split("Answer:")[-1] if "Answer:" in text else text
     nums = _NUM.findall(tail)
@@ -133,16 +156,16 @@ def math_correct(text: str, gold: float) -> bool:
         return False
 
 
-def evaluate(model, tok, args, math) -> dict:
+def evaluate(model, tok, args, math, arc=None) -> dict:
     res: dict[str, float] = {}
-    for ds in OWN_SETS:
+    for ds in args.own_sets:
         if not os.path.isfile(os.path.join(DIR_ROOT, "datasets", ds, "test.json")):
             continue
         _, test = load_data(ds, test_limit=args.limit)
         with student_autocast():
             res[ds] = eval_model(model, tok, PromptAnswerDataset(ds, test, tok), ds, 256, None)
         print(f"    {ds:24s} {res[ds]:.4f}  (n {len(test)})", flush=True)
-    for ds in BFCL_SETS:
+    for ds in (() if args.skip_bfcl else BFCL_SETS):
         path = os.path.join(DIR_ROOT, "datasets", ds, "test.json")
         if not os.path.isfile(path):
             continue
@@ -161,6 +184,12 @@ def evaluate(model, tok, args, math) -> dict:
         texts = generate(model, tok, prompts, 320, 96)
         res[ds] = sum(math_correct(t, g) for t, (_, g) in zip(texts, items)) / len(items)
         print(f"    {ds:24s} {res[ds]:.4f}  (n {len(items)}) | e.g. ...{texts[0][-70:]!r}", flush=True)
+    if arc:
+        prompts = [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                           add_generation_prompt=True) for p, _ in arc]
+        texts = generate(model, tok, prompts, 16, 96)
+        res["arc_challenge"] = sum(arc_correct(t, g) for t, (_, g) in zip(texts, arc)) / len(arc)
+        print(f"    {'arc_challenge':24s} {res['arc_challenge']:.4f}  (n {len(arc)}) | e.g. {texts[0][:40]!r}", flush=True)
     return res
 
 
@@ -173,9 +202,13 @@ def main() -> None:
     ap.add_argument("--bfcl-limit", type=int, default=1000)
     ap.add_argument("--math-limit", type=int, default=300)
     ap.add_argument("--skip-math", action="store_true")
+    ap.add_argument("--own-sets", nargs="*", default=list(OWN_SETS))
+    ap.add_argument("--skip-bfcl", action="store_true")
+    ap.add_argument("--arc-limit", type=int, default=0)
     args = ap.parse_args()
     set_bos_mode("on")
     math = None if args.skip_math else math_sets(args.math_limit)
+    arc = arc_set(args.arc_limit) if args.arc_limit > 0 else None
     results: dict[str, dict] = {}
     if os.path.isfile(args.out):
         results = json.load(open(args.out))["models"]
@@ -188,7 +221,7 @@ def main() -> None:
         print(f"{label}  <- {path}", flush=True)
         model, tok = load_model(path) if kind == "teacher" else load_student(path, "float32")
         model.eval()
-        results[label] = evaluate(model, tok, args, math)
+        results[label] = evaluate(model, tok, args, math, arc)
         del model
         torch.cuda.empty_cache()
         os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
