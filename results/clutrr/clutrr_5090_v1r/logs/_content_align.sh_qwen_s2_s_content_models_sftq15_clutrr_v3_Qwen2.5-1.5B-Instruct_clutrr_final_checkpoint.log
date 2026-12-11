@@ -1,0 +1,61 @@
+/content/Math-Circuit-Distillation-ESE5460/src/training/mcd.py:261: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  losses[name] += float(loss)
+[mcd] transcoders step=0 | side=teacher | steps=1000 | seconds=46.1 | first_fvu=0.08543 | first_loss=0.0008853 | last_fvu=0.03336 | last_loss=0.002121
+[mcd] transcoders step=0 | side=student | steps=1000 | seconds=48.4 | first_fvu=0.09433 | first_loss=0.0007365 | last_fvu=0.2597 | last_loss=0.006541
+{
+ "args": {
+  "teacher": "/content/models/sftq15_clutrr_v3/Qwen2.5-1.5B-Instruct/clutrr/final_checkpoint",
+  "student": "/content/students/qwen_s2",
+  "dataset": "clutrr",
+  "train_limit": 100,
+  "seed": 2,
+  "transcoder_steps": 1000,
+  "n_permutations": 5,
+  "out": "/content/analysis/mcd_alignment_qwen_s2.json"
+ },
+ "transcoders": [
+  {
+   "step": 0,
+   "side": "teacher",
+   "steps": 1000,
+   "seconds": 46.1,
+   "first_fvu": 0.08543199300765991,
+   "first_loss": 0.000885282046510838,
+   "last_fvu": 0.033357277512550354,
+   "last_loss": 0.002120594959706068
+  },
+  {
+   "step": 0,
+   "side": "student",
+   "steps": 1000,
+   "seconds": 48.4,
+   "first_fvu": 0.0943283960223198,
+   "first_loss": 0.0007365348719758913,
+   "last_fvu": 0.2596503794193268,
+   "last_loss": 0.006541365873999894
+  }
+ ],
+ "tokens": 7965,
+ "index_correlation": {
+  "mean": -0.00024102540919557214,
+  "median": -0.00012606935342773795,
+  "abs_mean": 0.0627274215221405,
+  "frac_abs_gt_0.3": 0.000732421875
+ },
+ "best_match_correlation": {
+  "mean": 0.2835899293422699,
+  "median": 0.275287389755249,
+  "abs_mean": 0.2835899293422699,
+  "frac_abs_gt_0.3": 0.330810546875
+ },
+ "edge_overlap_topk": {
+  "teacher_vs_student": 0.0,
+  "teacher_vs_permuted_student": 0.0
+ },
+ "mcd_loss": {
+  "real_target": 5.124940015286064e-05,
+  "permuted_target": 5.32887746185924e-05,
+  "real_over_permuted": 0.961729754900008
+ }
+}

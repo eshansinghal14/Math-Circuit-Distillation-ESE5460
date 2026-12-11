@@ -1,0 +1,56 @@
+{
+ "args": {
+  "teacher": "/content/models/sftl8_clutrr/Llama-3.1-8B-Instruct/clutrr/final_checkpoint",
+  "student": "/content/students/llama_s1",
+  "dataset": "clutrr",
+  "train_limit": 100,
+  "seed": 1,
+  "transcoder_steps": 1000,
+  "n_permutations": 5,
+  "out": "/content/analysis/mcd_alignment_llama_s1.json"
+ },
+ "transcoders": [
+  {
+   "step": 0,
+   "side": "teacher",
+   "steps": 1000,
+   "seconds": 73.5,
+   "first_fvu": 0.030997922644019127,
+   "first_loss": 5.544009673030814e-05,
+   "last_fvu": 0.010453984141349792,
+   "last_loss": 0.00038516974746016786
+  },
+  {
+   "step": 0,
+   "side": "student",
+   "steps": 1000,
+   "seconds": 39.0,
+   "first_fvu": 0.017296526581048965,
+   "first_loss": 0.00012796013106708415,
+   "last_fvu": 0.033149272203445435,
+   "last_loss": 0.0015436579997185618
+  }
+ ],
+ "tokens": 7786,
+ "index_correlation": {
+  "mean": -0.00031385530019178987,
+  "median": -0.0010987140703946352,
+  "abs_mean": 0.06680719554424286,
+  "frac_abs_gt_0.3": 0.003173828125
+ },
+ "best_match_correlation": {
+  "mean": 0.26068776845932007,
+  "median": 0.24600496888160706,
+  "abs_mean": 0.26068776845932007,
+  "frac_abs_gt_0.3": 0.204833984375
+ },
+ "edge_overlap_topk": {
+  "teacher_vs_student": 0.0,
+  "teacher_vs_permuted_student": 0.0
+ },
+ "mcd_loss": {
+  "real_target": 1.6352188420289447e-05,
+  "permuted_target": 1.4566252404900018e-05,
+  "real_over_permuted": 1.1226077899617233
+ }
+}

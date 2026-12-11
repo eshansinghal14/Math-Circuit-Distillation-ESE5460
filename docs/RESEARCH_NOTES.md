@@ -1301,6 +1301,33 @@ cheap GRAD recipe:
 GRAD's gain carries to the second family at a similar size (+0.12 to +0.18 on three seeds); MCD at its
 published weight is at or below KD on both pairs. Graph time on the 8B teacher: 2.3 s a step (cheap arm).
 
+*Was MCD given a fair chance?* Three further checks (2026-12-11):
+
+1. Weight, seeds 1 and 3 (Qwen, KD base; test first 500): seed 1 KD 0.706 vs MCD 1e4 / 1e5 / 1e6 = 0.658 /
+   0.630 / 0.582; seed 3 KD 0.680 vs 0.660 / 0.630 / 0.508; seed 2 (above) 0.448 vs 0.438 / 0.408 / 0.434.
+   Every weight on every seed is below KD; smaller weights are closer to KD, i.e. the term only subtracts.
+2. Their base loss (cross-entropy on the teacher's top answer, `--kd-target argmax`; on CLUTRR that is the
+   gold answer 99% of the time), seeds 1-3, from students at 0.376 / 0.330 / 0.358: CE alone 0.390 / 0.292 /
+   0.258, CE + MCD (1e5) 0.346 / 0.232 / 0.288. At 100 stories hard labels do not train the student at all,
+   and MCD does not rescue them; the teacher's soft distribution is what KD (and GRAD) build on.
+3. Does MCD's target carry teacher information in the student's basis? (`experiments/mcd_feature_alignment.py`,
+   transcoders trained as in a run; `diagnostics/mcd_alignment_*.json`, ~7.9k tokens):
+
+| | Qwen 1.5B -> 0.5B (s2) | Llama 8B -> 1B (s1) |
+|---|---|---|
+| Transcoder unexplained variance, first / last layer (teacher; student) | 0.085 / 0.033; 0.094 / 0.26 | 0.031 / 0.010; 0.017 / 0.033 |
+| Mean \|corr\| of teacher feature i with student feature i | 0.063 | 0.067 |
+| Mean \|corr\| of teacher feature i with its best student match | 0.28 | 0.26 |
+| Teacher top-64 edges also in the student's own top 64 | 0% | 0% |
+| MCD loss on the real target / on index-permuted targets | 0.96 | 1.12 |
+
+The transcoders fit well, but the index that MCD uses to pair teacher and student features pairs unrelated
+features (correlation at the level of the best match is 4x higher), and the student is no closer to the real
+target than to a randomly relabelled one. The target is in effect a scrambled graph, which matches the
+outcome: like GRAD's scrambled control (0.519 vs KD 0.642), MCD lands at or below KD. This is a property of
+independent dictionaries matched by index, not of the training budget; GRAD avoids it by pairing nodes by
+token position and comparing routing shares, not feature identities.
+
 Not done: KD lr re-tuned for the Llama pair, more seeds on the new students, the scrambled control on
 the Llama pair.
 
