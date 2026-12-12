@@ -292,8 +292,8 @@ def dynamics(width: float = 5.5, height: float = 1.62) -> None:
     for tag, c, lab in (("kdre", KD_C, "KD"), ("mcdw1e5", MCD_C, "KD+MCD"), ("g8re", GR_C, "KD+GRAD")):
         x, y = mean_curve(QW, tag, (1, 2, 3), "accuracy_clutrr_val")
         ax.plot(x, y, color=c, label=lab, marker="o", markersize=2)
-    x, y = mean_curve(QW, "g8rsBscr", (1,), "accuracy_clutrr_val")
-    ax.plot(x, y, color=SCR_C, ls=(0, (3, 1.5)), label="scrambled target (seed 1)")
+    x, y = mean_curve(QW, "g8rescr", (1, 2, 3), "accuracy_clutrr_val")
+    ax.plot(x, y, color=SCR_C, ls=(0, (3, 1.5)), label="scrambled target")
     ax.set_xlabel("step")
     ax.set_ylabel("validation accuracy")
     ax.set_ylim(-0.1, 0.92)

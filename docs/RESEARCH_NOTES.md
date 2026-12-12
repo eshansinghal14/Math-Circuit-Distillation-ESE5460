@@ -1331,6 +1331,58 @@ token position and comparing routing shares, not feature identities.
 Not done: KD lr re-tuned for the Llama pair, more seeds on the new students, the scrambled control on
 the Llama pair.
 
+### CLUTRR: other base objectives, scrambled control and KL distance, forgetting (2026-12-12)
+
+One rented RTX 5090 (instance 65414935, about 7.5 h, ~$4.50). Qwen2.5-1.5B -> 0.5B, 100 stories, the
+regenerated fine-tuned students of seeds 1-3 (same students as kdre / mcdw1e5 / g8re), 600 steps, lr 3e-5, first
+500 test stories at the last step. Code f572991 (`--kd-loss`, `--on-policy-frac`, `--graph-temperature`).
+
+*Base objectives* (each replaces the forward-KL KD term; the graph term and its settings unchanged, graph target
+at τ 8):
+
+- OPD (on-policy distillation, Thinking Machines / MiniLLM-style): `--kd-loss rkl --on-policy-frac 1`, reverse
+  KL on the student's own samples (temperature 1, at most 8 new tokens, cut at EOS).
+- GKD: `--kd-loss jsd --kd-beta 0.5 --on-policy-frac 0.5` (generalized JSD, half the batches student-sampled).
+- DistiLLM: `--kd-loss srkl --kd-skew 0.1` (skew reverse KL, off-policy; no adaptive student-generated-output
+  schedule).
+
+τ screen, seed 1 (test): OPD τ 8 0.764 / τ 1 0.334; GKD 0.742 / 0.320; DistiLLM 0.686 / 0.370. τ 8 for all.
+
+| Base | Alone, s1 / s2 / s3 | Mean | + GRAD (cheap), s1 / s2 / s3 | Mean | Gain |
+|---|---|---|---|---|---|
+| KD (forward KL; kdre / g8re) | 0.706 / 0.448 / 0.680 | 0.611 | 0.810 / 0.790 / 0.772 | 0.791 | +0.179 (3/3) |
+| OPD | 0.764 / 0.432 / 0.596 | 0.597 | 0.840 / 0.756 / 0.794 | 0.797 | +0.200 (3/3) |
+| GKD | 0.742 / 0.420 / 0.662 | 0.608 | 0.710 / 0.746 / 0.690 | 0.715 | +0.107 (2/3) |
+| DistiLLM | 0.686 / 0.458 / 0.672 | 0.605 | 0.828 / 0.786 / 0.758 | 0.791 | +0.185 (3/3) |
+
+- The gain holds on every base objective: 11 of 12 seed pairs. None of the newer objectives beats tuned KD alone
+  here (all ~0.60); with the graph term they reach ~0.79, GKD 0.72. Largest gains on the hard seed-2 student
+  (+0.32 to +0.34 for every base). The one loss is GKD seed 1 (−0.032).
+
+*Scrambled control, seeds 1-3* (`--scramble-teacher-graph`, cheap recipe): 0.502 / 0.362 / 0.530, mean 0.465,
+−0.146 below KD on all three seeds (GRAD 0.791). Confirms the seed-1 result on the original students (0.519).
+
+*KL instead of JSD as the graph distance* (`--graph-loss-type kld`): 0.776 / 0.730 / 0.730, mean 0.745, below
+JSD (0.791) on all three seeds. JSD stays. (On tool calling, Dec 5, KL was +0.0075 above JSD, within noise.)
+
+*Forgetting* (`external_eval.py --own-sets --skip-bfcl --math-limit 300 --arc-limit 500`, chat prompts; students
+averaged over seeds 1-3; `results/clutrr/clutrr_forgetting/{qwen,llama}.json`):
+
+| | Teacher | Base | Fine-tuned | KD | KD+MCD | KD+GRAD |
+|---|---|---|---|---|---|---|
+| Qwen GSM8K | 0.000 | 0.430 | 0.109 | 0.001 | 0.003 | 0.001 |
+| Qwen SVAMP | 0.000 | 0.500 | 0.211 | 0.002 | 0.026 | 0.003 |
+| Qwen ARC-Challenge | 0.196 | 0.410 | 0.461 | 0.083 | 0.223 | 0.172 |
+| Llama GSM8K | – | – | 0.168 | 0.000 | 0.000 | 0.000 |
+| Llama SVAMP | – | – | 0.353 | 0.000 | 0.000 | 0.000 |
+| Llama ARC-Challenge | – | – | 0.427 | 0.000 | 0.000 | 0.000 |
+
+- The CLUTRR training itself destroys general ability: the teacher (9k stories) scores 0 on math, the 100-story
+  fine-tuning already halves it, and every distilled student is near 0. The graph term neither causes nor
+  prevents it. The distilled Llama students return empty replies to chat prompts (EOS first); the fine-tuned
+  Llama student loaded the same way answers, so it is not a loading fault. Llama base and teacher not scored
+  (base is gated without the token; the 8B teacher did not fit beside the training queue).
+
 **bf16 runs on hold** (seed 1). A graph at every decision token of the batch (exact rows, 16-row replay) was
 started Dec 5 4:18 pm EST and paused at its step-125 checkpoint (held-out 0.524, seen 0.610; KD bf16 at step
 125: 0.510 / 0.604); the checkpoint is on B2. It and the three runs queued behind it (every supernode's row,
