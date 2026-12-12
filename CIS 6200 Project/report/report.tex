@@ -100,14 +100,33 @@ freezes attention patterns and normalization so an edge is a gradient-times-acti
 linearization on MLP neurons, inside training.
 
 \textbf{Circuit distillation.} MCD \citep{luo2026mcd} first used attribution graphs as a distillation loss. It
-trains equal-width transcoders on the first and last MLP of each model; an edge is first-layer feature $i$ times the
-weight coupling $\langle w^{\text{dec}}_i, w^{\text{enc}}_j\rangle$ to last-layer feature $j$ at the same token, and
-the teacher's top-64 edges are compared with the student's at the same indices by a sliced Wasserstein distance. Its gains (0.3--4
-win-rate points, 20k prompts) come without a shuffled-circuit control, and it pairs features by index across
-independently trained dictionaries; we test both.
+trains equal-width transcoders on the first and last MLP of each model; an edge is first-layer feature $i$'s
+activation times the fixed weight coupling $\langle w^{\text{dec}}_i, w^{\text{enc}}_j\rangle$ to last-layer feature
+$j$ at the same token, and the teacher's top-64 edges are compared with the student's at the same indices by a sliced
+Wasserstein distance. Four properties limit what it can transfer. (i) Features are paired by index across
+dictionaries trained independently on the two models, so nothing makes teacher feature $i$ and student feature $i$
+the same feature; on our pairs they are unrelated (\Cref{sec:mcd}). (ii) An edge joins two layers at one token by the
+direct path, skipping the layers between and attention, so it cannot record which tokens an answer is read from,
+which is what a multi-hop answer needs. (iii) The coupling is a constant and the transcoders are frozen, so the loss
+reaches the student only through its first-layer features (embeddings, first attention layer, norms). (iv) Its gains
+(0.3--4 win-rate points with 20k prompts) are in a data-rich regime, and come without a shuffled-circuit control.
 
 \section{Method: GRAD}
 \label{sec:method}
+
+\textbf{Overview.} GRAD adds to KD a loss on \emph{routing}: for each training prompt, how much of the computation at
+the answer is drawn from each earlier token, as the teacher does it. Three choices address the gaps above.
+\emph{Nodes both models have.} Output-only objectives leave the internal solution free, and feature-based losses must
+align spaces of different width, by a learned projection or, in MCD, by index. GRAD's nodes are token positions plus
+an output node: each model's node for a token is the group of its own neurons that matter most at that token, so the
+correspondence comes from the shared input, and what is compared, shares of attribution that sum to one, has no
+width. \emph{Edges across tokens and layers.} Edges follow circuit tracing \citep{ameisen2025circuit}:
+gradient-times-activation through every layer, with frozen attention carrying them between positions, so a row
+records which story tokens the answer is computed from (on CLUTRR, the names and the relation words that link
+them). \emph{A loss on the student's own graph.} The student's graph is rebuilt during training and the loss is
+differentiated through it, so every layer is pulled toward the teacher's routing. The term runs beside KD, not
+instead of it, for the first 150 steps.
+
 
 \begin{figure}[t]
 \centering
@@ -210,9 +229,8 @@ target on ${\sim}$7.9k answer tokens (\Cref{tab:mcd}) shows why: the transcoders
 and student feature $i$ are unrelated (mean $|$correlation$|$ 0.06, against 0.26--0.28 for each teacher feature's
 best match), none of the teacher's top-64 edges is in the student's top 64, and the loss of the real target equals
 that of randomly relabelled targets (ratio 0.96, 1.12). MCD's target is in effect scrambled, and its outcome matches
-our scrambled control. Its
-published gains (0.3--4 points, 20k prompts) come from a data-rich regime, where our data curve predicts little
-room, and lack a shuffled control. 
+our scrambled control. At 20k prompts, MCD's published regime, our data curve predicts little room for any routing
+target. 
 
 \subsection{What the gain costs}
 
