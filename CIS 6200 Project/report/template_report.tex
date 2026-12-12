@@ -1,0 +1,88 @@
+% =====================================================================
+%  CIS 6200: Emerging Theory of LLMs (Fall 2026)
+%  Final Report Template
+% ---------------------------------------------------------------------
+%  Due:     Monday, December 14, 2026
+%  Length:  At most 4 pages of main text. The AI use statement, What we learned, references, and appendix do not count toward the limit.
+%  Format:  ICLR 2027 (the closest venue you can submit a workshop paper to).
+%
+%  DO NOT CHANGE THE TEMPLATE. Do not edit the style files or change the margins, font size, or spacing. It is meant to be a tight template for you to learn to write concisely and effectively. Reports that change the formatting will lose points.
+%
+%  The sections below are suggestions. Feel free to change them to fit your project.
+%
+% =====================================================================
+
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\iclrfinalcopy % shows author names and removes line numbers
+
+% Gray placeholder text. Replace each \guide{...} with your own writing.
+\newcommand{\guide}[1]{{\leavevmode\color{black!55}\itshape #1\par}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{Title of Your Project}
+
+\author{First Member \\
+\texttt{pennkey@upenn.edu}
+\And
+Second Member \\
+\texttt{pennkey@upenn.edu}
+\And
+Third Member \\
+\texttt{pennkey@upenn.edu}
+}
+
+\begin{document}
+
+\maketitle
+\lhead{\small CIS 6200: Emerging Theory of LLMs \hfill Final Project Report}
+
+\begin{abstract}
+\guide{Your question, what you did, and your main result.}
+\end{abstract}
+
+\section{Introduction}
+\guide{Motivate the problem you are addressing, why it matters, and then describe your main contributions.}
+
+\section{Related Work}
+\guide{The closest prior works and where your contribution fits relative to them. Make sure you actually briefly read the papers you add here.}
+
+\section{Preliminaries / Experimental Setup}
+\guide{Describe the setting you are studying precisely using clear and simple notation. If your focus is primarily experimental, then describe the setup precisely here.}
+
+\section{Results}
+\guide{Explain your main results and evidence supporting them. Given the restricted space, focus on the main contributions and move everything else (like ablations etc.) to the appendix.}
+
+\section{Discussion}
+\guide{Add some discussion on the limitations of your work, and what are possible future directions. You can also use this section to discuss your key findings.}
+
+\section*{AI Use Statement}
+\guide{Concretely describe the AI tools you used and how. You are encouraged to use tools, the purpose of this is to understand where they were most helpful. This does not count towards the page limit.}
+
+\section*{What We Learned}
+\guide{In a few sentences (or longer if you want), describe what you learned from this project (about the topic or about doing research). You can also add here anything you would like my help on to make this project into a workshop or conference paper. This does not count towards the page limit.}
+
+\bibliography{report} % Add references to report.bib
+\bibliographystyle{iclr2027_conference}
+
+\clearpage
+\appendix
+\section{Appendix}
+\guide{Optional: Add any additional proofs, experiments, or details.}
+
+\end{document}

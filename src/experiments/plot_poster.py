@@ -1,7 +1,7 @@
 """Poster figures for the tool-calling graph-distillation results (RTX 5090 runs, Nov 30 - Dec 1 2026).
 
 Reads the run histories pulled to the laptop (results/toolcall_5090/, results/toolcall_lowdata/) and writes PNG
-(300 dpi) + PDF to "CIS 6200 Poster/figures/":
+(300 dpi) + PDF to "CIS 6200 Project/poster/figures/":
 
   fig_data_efficiency  held-out / seen accuracy vs number of training prompts: KD curve (3 seeds) and graph KD at
                        100 and 300 prompts, with the KD-equivalent data size of each graph point.
@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FULL = os.path.join(ROOT, "results", "toolcall_5090")
 LOW = os.path.join(ROOT, "results", "toolcall_lowdata")
-OUT = os.path.join(ROOT, "CIS 6200 Poster", "figures")
+OUT = os.path.join(ROOT, "CIS 6200 Project", "poster", "figures")
 
 KD_C, GR_C, SCR_C = "#2a78d6", "#eb6834", "#1baf7a"
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e6e5e0", "#ffffff"

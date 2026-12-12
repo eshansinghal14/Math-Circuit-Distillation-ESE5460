@@ -1,0 +1,477 @@
+% =====================================================================
+%  CIS 6200: Emerging Theory of LLMs (Fall 2026) -- Final Report
+%  Built from the course template (template_report.tex); format unchanged.
+%  Figures: python src/experiments/plot_report.py   (writes figures/)
+%  Build:   latexmk -pdf report.tex
+% =====================================================================
+
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\usepackage{multirow}
+\usepackage{cleveref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\iclrfinalcopy % shows author names and removes line numbers
+
+% Gray placeholder text. Replace each \guide{...} with your own writing.
+\newcommand{\guide}[1]{{\leavevmode\color{black!55}\itshape #1\par}}
+% A result a queued run will fill; rendered in orange so none ships unfilled.
+\newcommand{\pending}[1]{{\color{orange}\emph{[pending#1]}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\DeclareMathOperator{\JSD}{JSD}
+
+\title{Teaching a Student Its Teacher's Circuit:\\Attribution-Graph Distillation from Few Examples}
+
+\author{Eshan Singhal \\
+\texttt{pennkey@seas.upenn.edu} % TODO: real address
+\And
+Praneel Varshney \\
+\texttt{pennkey@seas.upenn.edu} % TODO: real address
+}
+
+\begin{document}
+
+\maketitle
+\lhead{\small CIS 6200: Emerging Theory of LLMs \hfill Final Project Report}
+
+\begin{abstract}
+Knowledge distillation (KD) trains a small student to match a large teacher's outputs, but with few training
+examples many internal computations reproduce those outputs, and most generalize poorly. We ask whether the
+teacher's \emph{computation}, read out as an attribution graph, can supervise the student. GRAD (GRaph Attribution
+Distillation) adds to KD a loss that matches how much each prompt token's internal features feed the features that
+produce the answer. Nodes are token positions, so the two graphs align without a feature correspondence.  On CLUTRR, a multi-hop
+kinship-reasoning benchmark, with 100 training stories GRAD beats a tuned KD baseline by $+0.15$ accuracy (Qwen2.5
+1.5B$\to$0.5B, 6 of 6 seeds) and $+0.12$ (Llama-3.1-8B$\to$3.2-1B, 3 of 3), while a scrambled teacher graph falls
+below KD. Meta Circuit Distillation, the closest prior method, does not beat KD: its index-matched target is no
+closer to the student's edges than a randomly relabelled one. The gain is a low-data effect, shrinking
+from $+0.15$ at 100 stories to $+0.01$ at 400.
+\end{abstract}
+
+\section{Introduction}
+
+Knowledge distillation \citep{hinton2015distilling} trains a student on the teacher's softened next-token
+distribution. This constrains what the student says, not how it computes it. With scarce data the gap matters: the
+teacher's outputs on a hundred examples are consistent with many internal solutions, and a student can fit all of
+them and still fail on new inputs. We see exactly this on CLUTRR: KD and our method reach the same KD loss on the
+100 training stories, yet differ by 0.15 in held-out accuracy (\Cref{sec:why}).
+
+Mechanistic interpretability now offers a readout of the computation itself. Attribution graphs
+\citep{ameisen2025circuit} trace, for one prediction, which internal features drive which, through attention across
+token positions, down to the input tokens. Applied to a production model \citep{lindsey2025biology}, they expose
+multi-step reasoning: for ``the capital of the state containing Dallas'' the graph routes \emph{Dallas} $\to$
+\emph{Texas} $\to$ \emph{Austin}. A teacher's graph thus describes, per example, \emph{which context the answer
+is computed from}, which its outputs do not. We ask whether matching it trains a better student.
+
+Unlike the closest prior work, Meta Circuit Distillation \citep[MCD;][]{luo2026mcd}, which matches transcoder
+features of the first and last MLP at one token, GRAD's nodes are token positions, which exist in both models; its
+edges run across tokens and layers; and its gradient reaches the whole network.
+
+\textbf{Contributions.} (i) GRAD, an attribution-graph loss added to KD, at about 1.7$\times$ the cost of a KD run
+(\Cref{sec:method}). (ii) On CLUTRR with 100 stories, GRAD beats tuned KD on every seed in two model families, and a
+scrambled graph falls below KD (\Cref{sec:results}). (iii) A head-to-head with MCD showing its index-matched target
+is effectively scrambled (\Cref{sec:mcd}). 
+
+\section{Related Work}
+
+\textbf{Distillation and circuits.} Beyond token-level KD, sequence-level KD trains on teacher generations
+\citep{kim2016seqkd}, MiniLLM uses reverse KL \citep{gu2024minillm}, GKD and on-policy distillation score the
+student's own samples \citep{agarwal2024onpolicy,lu2025onpolicy}, and DistiLLM a skewed KL \citep{ko2024distillm};
+all supervise outputs. Feature-based methods match hidden states \citep{romero2015fitnets,jiao2020tinybert},
+attention maps \citep{zagoruyko2017attention,wang2020minilm} or representation geometry
+\citep{kornblith2019similarity}: where information is, not how it flows to the answer. Circuit analyses find
+mechanisms such as induction heads \citep{elhage2021mathematical,olsson2022context} and the indirect-object circuit
+\citep{wang2023interpretability}, with automated, gradient-based and sparse-feature discovery
+\citep{conmy2023towards,nanda2023attribution,syed2023attribution,dunefsky2024transcoders,marks2024sparse}. Circuit tracing \citep{ameisen2025circuit,lindsey2025biology}
+freezes attention patterns and normalization so an edge is a gradient-times-activation product; we use the same
+linearization on MLP neurons, inside training.
+
+\textbf{Circuit distillation.} MCD \citep{luo2026mcd} first used attribution graphs as a distillation loss. It
+trains equal-width transcoders on the first and last MLP of each model; an edge is first-layer feature $i$ times the
+weight coupling $\langle w^{\text{dec}}_i, w^{\text{enc}}_j\rangle$ to last-layer feature $j$ at the same token, and
+the teacher's top-64 edges are compared with the student's at the same indices by a sliced Wasserstein distance. Its gains (0.3--4
+win-rate points, 20k prompts) come without a shuffled-circuit control, and it pairs features by index across
+independently trained dictionaries; we test both.
+
+\section{Method: GRAD}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_method.pdf}
+\caption{GRAD on a CLUTRR story (schematic; edge widths illustrative). Each token has a supernode, its 100 most
+influential MLP neurons over all layers. Edges are neuron-to-neuron attributions through attention, normalized into
+routing shares. GRAD matches teacher and student routing into the decision token (orange), the output node, and the
+content tokens the teacher's decision row reads most (blue, ``source rows''); filler tokens are masked. KD matches
+next-token distributions as usual.}
+\label{fig:method}
+\end{figure}
+
+Teacher $\mathcal{T}$ and student $\mathcal{S}$ share a tokenizer. With answer positions $\mathcal{P}$, the
+objective is
+\begin{equation}
+\mathcal{L}(\theta) = \frac{\tau^2}{|\mathcal{P}|}\sum_{p\in\mathcal{P}}\mathrm{KL}\big(p^{\tau}_{\mathcal{T},p}\Vert
+p^{\tau}_{\mathcal{S},p}\big) + \lambda\,\mathbf{1}[\text{step}\le 150]\,\frac{1}{|\mathcal{R}|}\sum_{r\in\mathcal{R}}
+\JSD\big(A^{\mathcal{T}}_{r}\Vert A^{\mathcal{S}}_{r}(\theta)\big),
+\label{eq:loss}
+\end{equation}
+where $A_r$ is a row of a \emph{supernode routing matrix} (\Cref{fig:method}), built as follows.
+
+\textbf{Edges.} For a prompt cut at a decision token, every MLP neuron is scored by its influence
+$|a_i\,(w^{\text{out}}_i\cdot\nabla_{x}f)|$, where $f$ is the teacher's probability-weighted salient logits at
+temperature $\tau$; the student is scored against the same target. As in circuit tracing, the edge from neuron $i$
+to neuron $j$ is the gradient of $j$'s pre-activation with respect to $i$'s write, times $i$'s activation, with
+attention patterns and normalization denominators frozen, so edges cross positions through attention.
+
+\textbf{Supernodes and rows.} The models share no neurons, so neurons are grouped into nodes both models have: one
+\emph{position node} per token (its 100 most influential neurons across all layers) and one \emph{output node} (the
+100 neurons at the last position whose direct logit effect best matches the teacher's distribution). A target
+neuron's inbound $|$edges$|$ are normalized to sum to one; averaging over a node's members the share arriving from
+each source node gives a distribution $A[u,\cdot]$. The student's members are
+chosen once, on the untrained student, and then held fixed. GRAD scores the \emph{decision row} (into the position
+that predicts the answer), the \emph{output node's} row, and the rows of the 6 content tokens the teacher's decision
+row reads most (\emph{source rows}, the hop before the decision). Source columns whose share of the teacher's row
+barely varies across prompts (coefficient of variation $\le 0.8$: brackets, punctuation, ``Question:'') are masked.
+Decision tokens are answer tokens the teacher gets right where a prompt swap and the untrained student both change
+its distribution (KL $>1$): on CLUTRR, the first answer token. Neither rule reads the prompt format.
+
+\textbf{Gradient and cost.} The loss is differentiated through the student's attribution itself (second order); the
+double backward is recomputed chunk by chunk, so memory stays at one chunk's. The \emph{cheap} variant builds graphs
+for 8 of 32 stories a batch, estimating rows from 8 sampled members (24 for the output node); with $\lambda=5$ and the
+term off after step 150 it adds about 6 GPU-minutes to a 9-minute KD run.
+
+\section{Experimental Setup}
+
+\textbf{Data and models.} CLUTRR \citep{sinha2019clutrr}: a short family story and the question ``[A] is the what of
+[B]?'', answered by one of 18 relation words that compose 2--4 relations in the story. Disjoint story splits: 9,003
+to fine-tune the teacher, a pool of 1,000 from which each seed draws $N$ training stories ($N{=}100$ unless stated),
+500 validation, and 1,500 test (500 each at 2, 3, 4 hops). We report exact-match accuracy on the first 500 test
+stories at step 600. Pairs: Qwen2.5-1.5B$\to$0.5B-Instruct \citep{qwen2024qwen25} and Llama-3.1-8B$\to$3.2-1B-Instruct
+\citep{dubey2024llama}. Teachers are fine-tuned on the 9,003 stories (0.991 and 0.992 test). Each student is first
+fine-tuned on the gold answers of its $N$ stories, then distilled from that checkpoint for 600 steps (batch 32,
+float32 master weights). Seeds vary subset and order; comparisons are paired on the same fine-tuned student.
+
+\textbf{Baselines.} KD's temperature and learning rate were tuned on validation (\Cref{tab:kdtune}); $\tau=8$, lr
+$3{\cdot}10^{-5}$ is used for every arm, and $\tau$ is the main lever (0.37$\to$0.65 from $\tau{=}1$ to 8). GRAD's
+settings come unchanged from its development on a synthetic tool-calling task (\Cref{app:toolcall,app:history}); none
+was tuned on CLUTRR. MCD is our port of the released code (it matches the reference loop to $10^{-10}$; \Cref{app:mcd}), at
+its published weight $10^{5}$, with weight and base-loss sweeps.
+
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_results.pdf}\\[-1pt]
+\includegraphics[width=\linewidth]{figures/fig_dynamics.pdf}
+\caption{(a, b) Test accuracy, 100 training stories; dots are seeds, lines join a seed's arms, bars are means.
+(c) Accuracy against training stories (seeds 1--3, mean and range). (d) Validation accuracy (Qwen, seeds 1--3;
+scrambled: seed 1). (e) Both runs fit the training outputs equally; the graph loss falls 10$\times$ while on.
+(f) Seed-1 test accuracy against GPU minutes per run (measured graph time added to a 9-min KD run).}
+\label{fig:results}
+\end{figure}
+
+
+\textbf{GRAD beats tuned KD on every seed, in both families} (\Cref{fig:results}a,b; \Cref{tab:main}). Over six Qwen
+seeds on the full test set it adds $+0.154$ (0.642$\to$0.796); every seed improves, by $+0.09$ to $+0.24$ (paired $t\approx7$). On
+Llama, with KD settings not re-tuned, it adds $+0.116$ (3/3). The gain is spread over 2, 3 and 4 hops ($+0.16$,
+$+0.16$, $+0.14$; \Cref{tab:hops}) and absent on 5--10-hop stories ($-0.02$), where the teacher itself scores 0.21:
+GRAD can only transfer routing the teacher has. Seed spread also shrinks (KD
+0.56--0.71, GRAD 0.75--0.82).
+
+\textbf{The content of the routing is what helps.} With every teacher row randomly permuted, the same term at the
+same weight and schedule gives 0.519, below KD (0.713) on the same seed (\Cref{fig:results}d). A wrong routing target
+actively hurts, so the term is not a generic regularizer.
+
+\textbf{The gain is a low-data effect.} With 50 / 100 / 200 / 400 stories (\Cref{fig:results}c), GRAD minus KD is
+$+0.10$ / $+0.15$ / $+0.05$ / $+0.01$: largest where KD is far from the teacher, gone once KD is within a few points.
+
+\subsection{Meta Circuit Distillation}
+\label{sec:mcd}
+
+At its published weight MCD is below KD on all three Qwen seeds ($-0.055$) and level on Llama ($+0.005$). Every
+weight in $\{10^4,10^5,10^6\}$ is below KD on every Qwen seed, a $10^{-9}$-weight control reproduces KD exactly, and
+MCD's default cross-entropy base does not learn at 100 stories (0.313 from 0.355; 0.289 with MCD). Measuring the
+target on ${\sim}$7.9k answer tokens (\Cref{tab:mcd}) shows why: the transcoders fit well, but teacher feature $i$
+and student feature $i$ are unrelated (mean $|$correlation$|$ 0.06, against 0.26--0.28 for each teacher feature's
+best match), none of the teacher's top-64 edges is in the student's top 64, and the loss of the real target equals
+that of randomly relabelled targets (ratio 0.96, 1.12). MCD's target is in effect scrambled, and its outcome matches
+our scrambled control. Its
+published gains (0.3--4 points, 20k prompts) are in a data-rich regime where, by our data curve, even a correct target
+adds little, and lack a shuffled control. GRAD's token-position nodes mean the same thing in both models.
+
+\subsection{What the gain costs}
+
+\Cref{fig:results}f places every seed-1 graph variant by GPU time. The cheap recipe (15 min) reaches 0.820; KD
+trained twice as long (18 min) reaches 0.718, so the gain is not extra compute; denser graphs (up to 55 min) give
+0.79--0.83. KD on 200 stories (0.89) beats GRAD on 100: GRAD pays off when labelled data, not compute, is scarce.
+
+\section{Discussion}
+\label{sec:why}
+
+\textbf{Why does matching the routing help?} \emph{Output matching is underdetermined at 100 examples.} KD and GRAD
+reach the same KD loss on the training stories (\Cref{fig:results}e) yet differ by 0.15 held-out (\Cref{fig:results}d). The
+graph term does not help the student fit the teacher; it selects, among solutions that fit equally well, one that
+computes the answer the teacher's way. \emph{The routing target carries more information per example.} An answer is
+one of 18 words; a row is a distribution over the story's content tokens---which kinship words and names to read
+from and, via source rows, what those read in turn: the multi-hop path of \citet{lindsey2025biology}. \emph{The routing is set early and kept.}
+GRAD's lead forms while the term is on and persists after step 150; keeping it to step 300 or 600 changes nothing
+(0.822, 0.826 vs 0.820; \Cref{tab:sweep}). It picks a starting basin that KD then refines. On tool calling the gain is on two-hop lookups (\Cref{app:toolcall}).
+
+\textbf{Limitations.} Gains are on multi-hop lookup; arithmetic and math word problems tied KD (\Cref{app:history}).
+Models share a tokenizer and are at most 8B; Llama used Qwen's KD settings. Other base objectives and forgetting are
+still running (\Cref{app:pending}); next are cross-tokenizer nodes and chain-of-thought answers.
+
+\section*{AI Use Statement}
+We used Claude Code (Anthropic's Claude Opus 5.5) throughout: to implement and test the training code (including
+the MCD port and its equivalence test), to run and monitor experiments on rented GPUs, to analyze runs, to make the
+figures, and to draft this report from our research notes. We chose the research questions and the method
+direction, reviewed the code and every result reported here, and edited the text.
+% TODO (authors): adjust this statement to describe your own use accurately.
+
+\section*{What We Learned}
+Baselines decide the story: a tuned KD temperature moved KD from 0.34 to 0.71 on CLUTRR, and several earlier graph
+``wins'' disappeared against a converged or tuned baseline. A control that scrambles the auxiliary target was the
+single most informative experiment we ran. An interpretability signal that \emph{detects} student errors is not
+necessarily a gradient that \emph{fixes} them. Optimizing the real objective (fixed membership, full second-order
+gradient) was a precondition for any gain. We would value guidance on turning this into a workshop paper, in
+particular on which further task families would make the multi-hop claim convincing.
+
+\bibliography{report}
+\bibliographystyle{iclr2027_conference}
+
+\clearpage
+\appendix
+
+\section{Main results table, settings and per-hop results}
+\label{app:settings}
+
+\begin{table}[h]
+\centering
+\small
+\caption{CLUTRR test accuracy, 100 training stories (mean; in brackets, seeds above the paired KD run). The
+six-seed column uses all 1,500 test stories and the original fine-tuned students (\Cref{app:students}).}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Qwen, 3 seeds & Qwen, 6 seeds (full test) & Llama, 3 seeds \\
+\midrule
+Teacher / fine-tuned student & 0.990 / 0.355 & 0.991 / 0.352 & 0.992 / 0.393 \\
+KD ($\tau{=}8$, tuned) & 0.611 & 0.642 & 0.584 \\
+\quad + MCD ($10^{4}$ / $10^{5}$ / $10^{6}$) & 0.585 / 0.556 / 0.508 (0/9) & -- & -- / 0.589 / -- (2/3) \\
+\quad + GRAD (cheap) & \textbf{0.791} (3/3) & \textbf{0.796} (6/6) & \textbf{0.700} (3/3) \\
+\quad + GRAD, scrambled target & -- & 0.519 (seed 1; KD 0.713) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[h]
+\centering
+\small
+\caption{KD tuning on CLUTRR (seed 1, 100 stories): validation / test accuracy at the last step.}
+\label{tab:kdtune}
+\begin{tabular}{lccccc}
+\toprule
+lr $\backslash$ $\tau$ & 1 & 2 & 4 & 8 & 16 \\
+\midrule
+$10^{-5}$ & 0.370 / 0.340 & 0.488 / 0.486 & 0.564 / 0.572 & 0.652 / 0.628 & 0.628 / 0.612 \\
+$3{\cdot}10^{-5}$ & -- & 0.518 / 0.460 & 0.584 / 0.608 & \textbf{0.736 / 0.706} & 0.730 / 0.716 \\
+$6{\cdot}10^{-5}$ & -- & -- & -- & 0.730 / 0.722 & -- \\
+$10^{-4}$ & -- & 0.398 / 0.416 & -- & 0.732 / 0.742 & -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+{\footnotesize 1,200 steps instead of 600: $\tau{=}8$, lr $3{\cdot}10^{-5}$: 0.708 / 0.718. At 50 stories $\tau$ 4 / 8
+/ 16 gives 0.496 / 0.508 / 0.504 test; at 400, $\tau$ 4 / 8 gives 0.918 / 0.948.}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Accuracy by number of hops (Qwen, six seeds, all 1,500 test stories; 5--10 hops: 826 official long
+stories, outside the training range).}
+\label{tab:hops}
+\begin{tabular}{lcccc}
+\toprule
+ & 2 hops & 3 hops & 4 hops & 5--10 hops \\
+\midrule
+Teacher & 0.994 & 0.984 & 0.994 & 0.214 \\
+KD & 0.611 & 0.635 & 0.680 & 0.299 \\
+KD + GRAD & 0.774 & 0.799 & 0.815 & 0.282 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{GRAD settings.}
+\begin{itemize}
+\item Graph and attribution: 100 neurons per node; attention and RMSNorm denominators frozen for edges; JSD over
+masked, renormalized rows.
+\item Loss schedule: $\lambda=5$, on for steps 1--150; decision row, output-node row and 6 source rows.
+\item Cheap sampling: 8 graphs a step, rows estimated from 8 + 24 sampled members, gradient replayed on 32 rows.
+\item Student membership: pinned on the untrained student.
+\item Teacher targets: cached.
+\end{itemize}
+Graph computation runs in bf16. Training uses float32 master weights with bf16 autocast, AdamW, 10 warmup steps,
+then cosine decay to $0.1\times$, gradient clip 1. With bf16 master weights at lr $10^{-5}$, 82\% of the student's
+weights never moved during training, which is why we use float32.
+
+\section{GRAD variants and sensitivity on CLUTRR}
+\label{app:sweep}
+
+\begin{table}[h]
+\centering
+\small
+\caption{One change at a time from the cheap recipe (validation / first-500 test accuracy at step 600). Reference:
+recipe 0.820 / 0.820 (seed 1) and 0.754 / 0.774 (seed 2); KD 0.736 / 0.706 and 0.568 / 0.586. Graph minutes are
+the measured graph-term GPU time per run.}
+\label{tab:sweep}
+\begin{tabular}{llccc}
+\toprule
+Setting & Recipe value & Seed 1 & Seed 2 & Graph min. \\
+\midrule
+Graph term to step 300 & 150 & 0.822 / 0.822 & -- & 12 \\
+Graph term to step 600 & 150 & 0.828 / 0.826 & -- & 24 \\
+Weight $\lambda=1$ & 5 & 0.772 / 0.806 & 0.788 / 0.788 & 6 \\
+Weight $\lambda=2.5$ & 5 & 0.830 / 0.824 & 0.798 / 0.780 & 6 \\
+Weight $\lambda=10$ & 5 & 0.786 / 0.784 & -- & 6 \\
+No source rows & 6 & 0.784 / 0.806 & 0.756 / 0.752 & 6 \\
+12 source rows & 6 & 0.794 / 0.812 & 0.772 / 0.786 & 6 \\
+4 graphs a step & 8 & 0.802 / 0.798 & 0.808 / 0.820 & 3 \\
+16 graphs a step & 8 & 0.806 / 0.794 & -- & 11 \\
+All members (no sampling) & 8 + 24 sampled & 0.812 / 0.826 & -- & 13 \\
+All $\sim$31 graphs, sampled members & 8 graphs & 0.778 / 0.820 & -- & 22 \\
+Dense: all graphs, all members & cheap & 0.768 / 0.794 & 0.726 / 0.742$^{*}$ & 46--67 \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+{\footnotesize $^{*}$On the regenerated seed-2 student (\Cref{app:students}), whose paired KD run gives 0.468 / 0.448.}
+\end{table}
+
+Nothing moves accuracy by more than seed noise ($\sim$0.03). Weights 1--5 are equivalent and 10 is slightly worse.
+Source rows are worth at most $\sim$0.02 on CLUTRR. The cheap graph loses nothing against the dense one at 1/8 of
+the graph cost.
+
+\section{How the recipe was found: variants and why}
+\label{app:history}
+
+GRAD was developed on other tasks before CLUTRR, always against a seed-paired KD run. \Cref{tab:history} lists the
+steps that shaped the recipe. Each is a change motivated by a measured failure of the previous version.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Development history (synthetic tool calling unless stated; ``held-out'' = tools never seen in training).}
+\label{tab:history}
+\begin{tabular}{p{3.6cm}p{4.6cm}p{4.6cm}}
+\toprule
+Variant & Why we tried it & What happened \\
+\midrule
+Arithmetic, SVAMP, multi-step arithmetic (3 model families) & First targets; ANOVA- or factor-labelled supernodes & Tie with KD once KD was tuned / converged; graph and KD gradients nearly orthogonal \\
+Pinned student membership + full second-order gradient & With per-step re-selection the graph loss \emph{rose} while trained; 61\% of a prompt's selected neurons changed after one step & Loss trains; necessary for any later gain \\
+100 neurons per node (not 10) & Knocking out 10 neurons a node removed 7\% of the all-MLP knockout effect (100: 29\%) & First held-out gain; made affordable by the replayed double backward \\
+Low data (100 prompts) & At convergence on 5,000 prompts KD caught up & $+0.05$--$0.06$ held-out at 100 and 300 prompts, 6/6 seeds; scrambled target $-0.27$ \\
+Float32 master weights & bf16 left 82\% of weights frozen at lr $10^{-5}$ & KD itself improved; gain re-measured \\
+Two rows instead of every row & Full matrix (3 h a run) did not beat two rows on one seed & Two rows kept \\
+Filler mask (format tokens) & Section markers took 27\% of routing weight; filler differences are style, not errors & $+0.025$ seen tools over unmasked \\
+Graph term off after step 150 & Late on, the graph gradient was 3--18$\times$ KD's but no longer lowered the graph loss & First held-out gain under float32: $+0.036$ (9 pairs) \\
+Six source rows & Two-hop errors are flagged by the request tokens' rows & $+0.027$ held-out over two rows, 6/6 seeds \\
+Format-free token and mask rules & Avoid hand rules tied to the prompt format & Same gain ($+0.05$ / $+0.04$) \\
+Sharpened (cubed) shares; more graphs per step & Offline error-detection lead; ``use every token'' & No gain \\
+Cheap graph (8 problems, 8+24 members) & Dense CLUTRR runs took 61 min & Same accuracy at 1/8 the graph cost \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Synthetic tool calling}
+\label{app:toolcall}
+
+The prompt lists 30 tools (10 more are held out) and a context of facts. The request requires looking up an
+argument, 60\% of the time through two hops (``Raj's manager's city''). Qwen2.5 1.5B$\to$0.5B, 100 training
+prompts. With the final recipe, over six seeds, GRAD minus KD is $+0.065$ on held-out tools (6/6, $t\approx 8$)
+and $+0.048$ on seen tools. A scrambled target gives $-0.11$ / $-0.04$. Per decision (613 held-out decisions, gold
+prefix), the gain is on two-hop lookups (teacher 0.95; KD 0.53--0.65; GRAD 0.55--0.71 by seed). One-hop lookups, tool names
+and copied numbers are within $\pm0.04$ of KD. On transfer sets (seeds 4--6):
+\begin{itemize}
+\item the gain holds when every lookup is two-hop ($+0.095$ held-out tools), with unseen entities ($+0.057$), and
+with eight listed tools ($+0.062$);
+\item it is flat on three-hop requests, where the teacher scores 0.2;
+\item it is zero on BFCL, which has no context lookups.
+\end{itemize}
+Both students lose most of their math ability (GSM8K 0.43 for the base student, 0.06--0.08 after distillation). KD causes this, and GRAD neither helps nor
+hurts.
+
+\section{MCD port and diagnosis}
+\label{app:mcd}
+
+We port the released implementation (commit \texttt{2fcdac0}). It differs from the paper's equations in three ways,
+and we follow the code:
+\begin{itemize}
+\item transcoders are linear (no ReLU);
+\item edge weights pass through a softmax rather than being squared and renormalized;
+\item the sliced Wasserstein distance is taken between two single 64-dimensional vectors, so the sort is the
+identity and it reduces to a random-projection distance between index-matched edge weights.
+\end{itemize}
+Transcoders have 4,096 features. They train for 1,000 steps on the run's stories, and the student's are retrained
+every 500 steps. The weight ramps up over 100 steps. The gradient reaches only the student's first layer
+(embeddings and first attention). Our loss and gradient equal a literal copy of the reference loop (loss 0.017611
+both; max gradient difference $5.8{\times}10^{-11}$).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Does MCD's index-matched target carry teacher information? Transcoders trained as in a run; $\sim$7.9k
+answer tokens.}
+\label{tab:mcd}
+\begin{tabular}{lcc}
+\toprule
+ & Qwen 1.5B$\to$0.5B (s2) & Llama 8B$\to$1B (s1) \\
+\midrule
+Unexplained variance, teacher (first / last layer) & 0.085 / 0.033 & 0.031 / 0.010 \\
+Unexplained variance, student (first / last layer) & 0.094 / 0.26 & 0.017 / 0.033 \\
+Mean $|$corr$|$, teacher feature $i$ vs student feature $i$ & 0.063 & 0.067 \\
+Mean $|$corr$|$, teacher feature $i$ vs best student match & 0.28 & 0.26 \\
+Teacher top-64 edges in the student's own top 64 & 0\% & 0\% \\
+MCD loss, real target / index-permuted targets & 0.96 & 1.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Students and seeds}
+\label{app:students}
+
+The six-seed Qwen result (\Cref{tab:main}, middle column) used fine-tuned students whose weights were later lost.
+Seeds 1--3 were fine-tuned again with the same command. Same-seed fine-tuning is not bit-reproducible, and KD is
+sensitive to its starting point: on the new seed-2 student KD ends at 0.448, against 0.586 on the old one. The
+three-seed Qwen columns, MCD included, are therefore all paired on the regenerated students. GRAD's gain is
+$+0.179$ there, against $+0.154$ on the original six.
+
+\section{Runs in progress}
+\label{app:pending}
+
+\textbf{GRAD on other base objectives.} The question is whether the gain holds when the KD term is replaced by:
+\begin{itemize}
+\item on-policy distillation (reverse KL on the student's own samples; \citealp{lu2025onpolicy,gu2024minillm});
+\item GKD (generalized JSD, half the batches on-policy; \citealp{agarwal2024onpolicy});
+\item DistiLLM's skew reverse KL \citep{ko2024distillm}.
+\end{itemize}
+Each base is run with and without GRAD on Qwen seeds 1--3. The graph target is kept at $\tau=8$. \pending{}
+
+\textbf{Forgetting.} Accuracy on GSM8K, SVAMP and ARC-Challenge, and on the 5--10-hop stories, for the base
+student, the fine-tuned student, KD, KD+MCD and KD+GRAD, for both pairs. \pending{}
+
+\end{document}
