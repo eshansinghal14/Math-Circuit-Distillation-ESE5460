@@ -1,0 +1,89 @@
+{
+ "args": {
+  "models": [
+   "finetuned-s1=/content/fe/clutrr_llama_v1/clutrr-sft-n100-st600-s1",
+   "kd-s1=/content/fe/clutrr_llama_v1/clutrr-kdwt8lr3-n100-st600-s1",
+   "mcd-s1=/content/fe/clutrr_llama_v1/clutrr-mcdw1e5-n100-st600-s1",
+   "grad-s1=/content/fe/clutrr_llama_v1/clutrr-g8rsB-n100-st600-s1",
+   "finetuned-s2=/content/fe/clutrr_llama_v1/clutrr-sft-n100-st600-s2",
+   "kd-s2=/content/fe/clutrr_llama_v1/clutrr-kdwt8lr3-n100-st600-s2",
+   "mcd-s2=/content/fe/clutrr_llama_v1/clutrr-mcdw1e5-n100-st600-s2",
+   "grad-s2=/content/fe/clutrr_llama_v1/clutrr-g8rsB-n100-st600-s2",
+   "finetuned-s3=/content/fe/clutrr_llama_v1/clutrr-sft-n100-st600-s3",
+   "kd-s3=/content/fe/clutrr_llama_v1/clutrr-kdwt8lr3-n100-st600-s3",
+   "mcd-s3=/content/fe/clutrr_llama_v1/clutrr-mcdw1e5-n100-st600-s3",
+   "grad-s3=/content/fe/clutrr_llama_v1/clutrr-g8rsB-n100-st600-s3"
+  ],
+  "teacher": null,
+  "out": "/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/clutrr_forgetting/llama.json",
+  "limit": 500,
+  "bfcl_limit": 1000,
+  "math_limit": 300,
+  "skip_math": false,
+  "own_sets": [],
+  "skip_bfcl": true,
+  "arc_limit": 500
+ },
+ "models": {
+  "finetuned-s1": {
+   "gsm8k": 0.20666666666666667,
+   "svamp": 0.42,
+   "arc_challenge": 0.462
+  },
+  "kd-s1": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "mcd-s1": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "grad-s1": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "finetuned-s2": {
+   "gsm8k": 0.09,
+   "svamp": 0.23666666666666666,
+   "arc_challenge": 0.444
+  },
+  "kd-s2": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "mcd-s2": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "grad-s2": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "finetuned-s3": {
+   "gsm8k": 0.20666666666666667,
+   "svamp": 0.4033333333333333,
+   "arc_challenge": 0.374
+  },
+  "kd-s3": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "mcd-s3": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "grad-s3": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  }
+ }
+}

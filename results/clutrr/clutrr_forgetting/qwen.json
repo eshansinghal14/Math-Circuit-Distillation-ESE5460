@@ -1,0 +1,100 @@
+{
+ "args": {
+  "models": [
+   "base-s0=Qwen/Qwen2.5-0.5B-Instruct",
+   "finetuned-s1=/content/fe/clutrr_5090_v1r/clutrr-sft-n100-st600-s1",
+   "kd-s1=/content/fe/clutrr_5090_v1r/clutrr-kdre-n100-st600-s1",
+   "mcd-s1=/content/fe/clutrr_5090_v1r/clutrr-mcdw1e5-n100-st600-s1",
+   "grad-s1=/content/fe/clutrr_5090_v1r/clutrr-g8re-n100-st600-s1",
+   "finetuned-s2=/content/fe/clutrr_5090_v1r/clutrr-sft-n100-st600-s2",
+   "kd-s2=/content/fe/clutrr_5090_v1r/clutrr-kdre-n100-st600-s2",
+   "mcd-s2=/content/fe/clutrr_5090_v1r/clutrr-mcdw1e5-n100-st600-s2",
+   "grad-s2=/content/fe/clutrr_5090_v1r/clutrr-g8re-n100-st600-s2",
+   "finetuned-s3=/content/fe/clutrr_5090_v1r/clutrr-sft-n100-st600-s3",
+   "kd-s3=/content/fe/clutrr_5090_v1r/clutrr-kdre-n100-st600-s3",
+   "mcd-s3=/content/fe/clutrr_5090_v1r/clutrr-mcdw1e5-n100-st600-s3",
+   "grad-s3=/content/fe/clutrr_5090_v1r/clutrr-g8re-n100-st600-s3"
+  ],
+  "teacher": "teacher=/content/models/sftq15_clutrr_v3/Qwen2.5-1.5B-Instruct/clutrr/final_checkpoint",
+  "out": "/content/drive/My Drive/Math Circuit Distillation (ESE 5460)/FINAL_RESULTS/clutrr_forgetting/qwen.json",
+  "limit": 500,
+  "bfcl_limit": 1000,
+  "math_limit": 300,
+  "skip_math": false,
+  "own_sets": [],
+  "skip_bfcl": true,
+  "arc_limit": 500
+ },
+ "models": {
+  "teacher": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.196
+  },
+  "base-s0": {
+   "gsm8k": 0.43,
+   "svamp": 0.5,
+   "arc_challenge": 0.41
+  },
+  "finetuned-s1": {
+   "gsm8k": 0.21666666666666667,
+   "svamp": 0.21333333333333335,
+   "arc_challenge": 0.494
+  },
+  "kd-s1": {
+   "gsm8k": 0.0033333333333333335,
+   "svamp": 0.006666666666666667,
+   "arc_challenge": 0.204
+  },
+  "mcd-s1": {
+   "gsm8k": 0.0033333333333333335,
+   "svamp": 0.05333333333333334,
+   "arc_challenge": 0.298
+  },
+  "grad-s1": {
+   "gsm8k": 0.0033333333333333335,
+   "svamp": 0.0033333333333333335,
+   "arc_challenge": 0.242
+  },
+  "finetuned-s2": {
+   "gsm8k": 0.043333333333333335,
+   "svamp": 0.19,
+   "arc_challenge": 0.422
+  },
+  "kd-s2": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.0
+  },
+  "mcd-s2": {
+   "gsm8k": 0.0033333333333333335,
+   "svamp": 0.01,
+   "arc_challenge": 0.088
+  },
+  "grad-s2": {
+   "gsm8k": 0.0,
+   "svamp": 0.0033333333333333335,
+   "arc_challenge": 0.064
+  },
+  "finetuned-s3": {
+   "gsm8k": 0.06666666666666667,
+   "svamp": 0.23,
+   "arc_challenge": 0.468
+  },
+  "kd-s3": {
+   "gsm8k": 0.0,
+   "svamp": 0.0,
+   "arc_challenge": 0.046
+  },
+  "mcd-s3": {
+   "gsm8k": 0.0033333333333333335,
+   "svamp": 0.013333333333333334,
+   "arc_challenge": 0.284
+  },
+  "grad-s3": {
+   "gsm8k": 0.0,
+   "svamp": 0.0033333333333333335,
+   "arc_challenge": 0.21
+  }
+ }
+}
