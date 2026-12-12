@@ -93,7 +93,7 @@ student's own samples \citep{agarwal2024onpolicy,lu2025onpolicy}, and DistiLLM a
 all supervise outputs. Feature-based methods match hidden states \citep{romero2015fitnets,jiao2020tinybert},
 attention maps \citep{zagoruyko2017attention,wang2020minilm} or representation geometry
 \citep{kornblith2019similarity}: where information is, not how it flows to the answer. Circuit analyses find
-mechanisms such as induction heads \citep{elhage2021mathematical,olsson2022context} and the indirect-object circuit
+induction heads \citep{elhage2021mathematical,olsson2022context} and an indirect-object circuit
 \citep{wang2023interpretability}, with automated, gradient-based and sparse-feature discovery
 \citep{conmy2023towards,nanda2023attribution,syed2023attribution,dunefsky2024transcoders,marks2024sparse}. Circuit tracing \citep{ameisen2025circuit,lindsey2025biology}
 freezes attention patterns and normalization so an edge is a gradient-times-activation product; we use the same
@@ -112,11 +112,11 @@ independently trained dictionaries; we test both.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_method.pdf}
-\caption{GRAD on a CLUTRR story (schematic; edge widths illustrative). Each token has a supernode, its 100 most
-influential MLP neurons over all layers. Edges are neuron-to-neuron attributions through attention, normalized into
-routing shares. GRAD matches teacher and student routing into the decision token (orange), the output node, and the
-content tokens the teacher's decision row reads most (blue, ``source rows''); filler tokens are masked. KD matches
-next-token distributions as usual.}
+\caption{GRAD on a CLUTRR story (schematic; shades and edge widths illustrative). (a) Each token's supernode is its
+100 MLP neurons, over all layers, with the largest $|$gradient$\times$activation$|$ on the teacher's prediction;
+the output node holds last-token neurons. (b) Attributions between members, through attention, are summed into routing
+shares; GRAD matches them into the decision token (orange), the output node and the content tokens the decision row
+reads most (blue, source rows); filler (grey) is masked. KD matches outputs.}
 \label{fig:method}
 \end{figure}
 
@@ -148,8 +148,8 @@ barely varies across prompts (coefficient of variation $\le 0.8$: brackets, punc
 Decision tokens are answer tokens the teacher gets right where a prompt swap and the untrained student both change
 its distribution (KL $>1$): on CLUTRR, the first answer token. Neither rule reads the prompt format.
 
-\textbf{Gradient and cost.} The loss is differentiated through the student's attribution itself (second order); the
-double backward is recomputed chunk by chunk, so memory stays at one chunk's. The \emph{cheap} variant builds graphs
+\textbf{Gradient and cost.} The loss is differentiated through the student's attribution (second order), recomputed
+chunk by chunk to bound memory. The \emph{cheap} variant builds graphs
 for 8 of 32 stories a batch, estimating rows from 8 sampled members (24 for the output node); with $\lambda=5$ and the
 term off after step 150 it adds about 6 GPU-minutes to a 9-minute KD run.
 
@@ -180,24 +180,23 @@ its published weight $10^{5}$, with weight and base-loss sweeps.
 \caption{(a, b) Test accuracy, 100 training stories; dots are seeds, lines join a seed's arms, bars are means.
 (c) Accuracy against training stories (seeds 1--3, mean and range). (d) Validation accuracy (Qwen, seeds 1--3;
 scrambled: seed 1). (e) Both runs fit the training outputs equally; the graph loss falls 10$\times$ while on.
-(f) Seed-1 test accuracy against GPU minutes per run (measured graph time added to a 9-min KD run).}
+(f) Seed-1 test accuracy against GPU minutes per run (graph time added to a 9-min KD run).}
 \label{fig:results}
 \end{figure}
 
 
 \textbf{GRAD beats tuned KD on every seed, in both families} (\Cref{fig:results}a,b; \Cref{tab:main}). Over six Qwen
-seeds on the full test set it adds $+0.154$ (0.642$\to$0.796); every seed improves, by $+0.09$ to $+0.24$ (paired $t\approx7$). On
+seeds (all 1,500 test stories) it adds $+0.154$; every seed improves, by $+0.09$ to $+0.24$ (paired $t\approx7$). On
 Llama, with KD settings not re-tuned, it adds $+0.116$ (3/3). The gain is spread over 2, 3 and 4 hops ($+0.16$,
-$+0.16$, $+0.14$; \Cref{tab:hops}) and absent on 5--10-hop stories ($-0.02$), where the teacher itself scores 0.21:
-GRAD can only transfer routing the teacher has. Seed spread also shrinks (KD
-0.56--0.71, GRAD 0.75--0.82).
+$+0.16$, $+0.14$; \Cref{tab:hops}) and absent on 5--10-hop stories ($-0.02$), where the teacher scores 0.21:
+GRAD can only transfer routing the teacher has. Seed spread shrinks (KD 0.56--0.71, GRAD 0.75--0.82).
 
 \textbf{The content of the routing is what helps.} With every teacher row randomly permuted, the same term at the
 same weight and schedule gives 0.519, below KD (0.713) on the same seed (\Cref{fig:results}d). A wrong routing target
 actively hurts, so the term is not a generic regularizer.
 
 \textbf{The gain is a low-data effect.} With 50 / 100 / 200 / 400 stories (\Cref{fig:results}c), GRAD minus KD is
-$+0.10$ / $+0.15$ / $+0.05$ / $+0.01$: largest where KD is far from the teacher, gone once KD is within a few points.
+$+0.10$ / $+0.15$ / $+0.05$ / $+0.01$, gone once KD nears the teacher.
 
 \subsection{Meta Circuit Distillation}
 \label{sec:mcd}
@@ -211,13 +210,13 @@ best match), none of the teacher's top-64 edges is in the student's top 64, and 
 that of randomly relabelled targets (ratio 0.96, 1.12). MCD's target is in effect scrambled, and its outcome matches
 our scrambled control. Its
 published gains (0.3--4 points, 20k prompts) are in a data-rich regime where, by our data curve, even a correct target
-adds little, and lack a shuffled control. GRAD's token-position nodes mean the same thing in both models.
+adds little, and lack a shuffled control. 
 
 \subsection{What the gain costs}
 
 \Cref{fig:results}f places every seed-1 graph variant by GPU time. The cheap recipe (15 min) reaches 0.820; KD
 trained twice as long (18 min) reaches 0.718, so the gain is not extra compute; denser graphs (up to 55 min) give
-0.79--0.83. KD on 200 stories (0.89) beats GRAD on 100: GRAD pays off when labelled data, not compute, is scarce.
+0.79--0.83. KD on 200 stories (0.89) beats GRAD on 100: GRAD helps when data, not compute, is scarce.
 
 \section{Discussion}
 \label{sec:why}
@@ -229,11 +228,10 @@ computes the answer the teacher's way. \emph{The routing target carries more inf
 one of 18 words; a row is a distribution over the story's content tokens---which kinship words and names to read
 from and, via source rows, what those read in turn: the multi-hop path of \citet{lindsey2025biology}. \emph{The routing is set early and kept.}
 GRAD's lead forms while the term is on and persists after step 150; keeping it to step 300 or 600 changes nothing
-(0.822, 0.826 vs 0.820; \Cref{tab:sweep}). It picks a starting basin that KD then refines. On tool calling the gain is on two-hop lookups (\Cref{app:toolcall}).
+(0.822, 0.826 vs 0.820; \Cref{tab:sweep}). It picks a starting basin that KD then refines. 
 
 \textbf{Limitations.} Gains are on multi-hop lookup; arithmetic and math word problems tied KD (\Cref{app:history}).
-Models share a tokenizer and are at most 8B; Llama used Qwen's KD settings. Other base objectives and forgetting are
-still running (\Cref{app:pending}); next are cross-tokenizer nodes and chain-of-thought answers.
+Models share a tokenizer and are at most 8B. Next: cross-tokenizer nodes, chain-of-thought answers (runs in progress: \Cref{app:pending}).
 
 \section*{AI Use Statement}
 We used Claude Code (Anthropic's Claude Opus 5.5) throughout: to implement and test the training code (including

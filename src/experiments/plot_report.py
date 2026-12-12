@@ -79,17 +79,61 @@ def _dot(xy, r, **kw):
     return Ellipse(xy, 2 * r, 2 * r * _YS, **kw)
 
 
-def method(width: float = 5.5, height: float = 1.95) -> None:
+def _expansion(ax, width: float, h: float) -> None:
+    """How nodes are built: at each token, every MLP neuron of every layer is scored by |gradient x activation| on the
+    teacher's prediction; the 100 highest become that token's supernode. The output node takes last-token neurons whose
+    direct logit effect matches the teacher's next-token distribution."""
+    import numpy as np
+    rng = np.random.default_rng(3)
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    cols = [("[Amy]", 0.95, "#7aa7de", {(2, 4), (1, 1)}), ("son", 1.85, "#7aa7de", {(2, 2), (0, 5)}),
+            ("[Glen]", 2.75, "#7aa7de", {(1, 3), (2, 0)}), ("Answer:", 3.95, GR_C, {(1, 1), (0, 4)})]
+    out_members = {(2, 1), (2, 4)}          # output-node neurons: last token only
+    layer_y = [0.22, 0.42, 0.62]
+    for name, y in zip(("layer 1", "layer 2", "layer L"), layer_y):
+        ax.text(0.08, y, name, ha="left", va="center", fontsize=6.0, color=INK2)
+    ax.text(3.35, 0.42, "…", ha="center", va="center", fontsize=9, color=INK2)
+    y_top = 0.82
+    for tok, x, c, ring in cols:
+        ax.text(x, 0.06, tok, ha="center", va="center", fontsize=6.3, color=INK)
+        ax.add_patch(Ellipse((x, y_top), 0.12, 0.12, fc=c, ec="white", lw=0.8, zorder=6))
+        for li, y in enumerate(layer_y):
+            ax.add_patch(FancyBboxPatch((x - 0.33, y - 0.065), 0.66, 0.13, boxstyle="round,pad=0.0,rounding_size=0.03",
+                                        fc="white", ec="#a3a29a", lw=0.5, zorder=2))
+            for k in range(6):
+                xx = x - 0.25 + 0.1 * k
+                is_out = tok == "Answer:" and (li, k) in out_members
+                a = 0.95 if ((li, k) in ring or is_out) else float(rng.uniform(0.12, 0.6))
+                ax.add_patch(Ellipse((xx, y), 0.06, 0.06, fc=INK if is_out else c, alpha=a, ec="none", zorder=3))
+                if (li, k) in ring or is_out:
+                    rc = INK if is_out else c
+                    ax.add_patch(Ellipse((xx, y), 0.085, 0.085, fc="none", ec=rc, lw=0.9, zorder=4))
+                    tx, ty = (4.55, y_top) if is_out else (x, y_top)
+                    ax.plot([xx, tx], [y + 0.045, ty - 0.06], color=rc, lw=0.55, alpha=0.8, zorder=1)
+    ax.add_patch(Ellipse((4.55, y_top), 0.13, 0.13, fc=INK, ec="white", lw=0.8, zorder=6))
+    ax.text(4.55, 0.06, "output node", ha="center", va="center", fontsize=6.0, color=INK2)
+    for j, line in enumerate(("supernode: a token's", "100 MLP neurons (all", "layers) with the largest", "|grad × act|;",
+                              "output node: last-token", "neurons whose logit", "effect best matches the", "teacher's next token")):
+        ax.text(4.76, 0.86 - 0.1 * j, line, ha="left", va="center", fontsize=5.5, color=INK2)
+    ax.text(0.04, 0.9, "(a)", ha="left", va="center", fontsize=7, weight="bold", color=INK)
+
+
+def method(width: float = 5.5, height: float = 1.7) -> None:
     """Story tokens -> one supernode per token (top-100 MLP neurons by |grad x act|) plus an output node. Three kinds of
     rows are scored: the decision token's row (into the last position), the output node's row, and the rows of the
     content tokens the teacher's decision row reads most (source rows). Filler sources are masked. Teacher and student
     rows are compared with JSD; KD compares the next-token distributions."""
-    fig = plt.figure(figsize=(width, height))
-    ax = fig.add_axes([0, 0, 1, 1])
+    h_exp = 0.95
+    total = height + h_exp
+    fig = plt.figure(figsize=(width, total))
+    _expansion(fig.add_axes([0, height / total, 1, h_exp / total]), width, h_exp)
+    ax = fig.add_axes([0, 0, 1, height / total])
     ax.set_xlim(0, width)
-    ax.set_ylim(0, 2.3)   # layout drawn in a 2.3-unit frame, squeezed to the figure height
+    ax.set_ylim(0.3, 2.3)   # layout drawn in a 2.3-unit frame, squeezed to the figure height
     global _YS
-    _YS = 2.3 / height
+    _YS = 2.0 / height
     ax.axis("off")
     toks = ["[Ann]", "'s", "daughter", "[Amy]", "Her", "son", "[Glen]", "Question:", "[Glen]", "of",
             "[Ann]", "Answer:"]
@@ -135,8 +179,6 @@ def method(width: float = 5.5, height: float = 1.95) -> None:
         ax.text(x, 0.47, t, ha="center", va="center", fontsize=6.0, color=INK2 if i in filler else INK,
                 rotation=0, style="italic" if i in filler else "normal")
     ax.text(xo, 0.45, "output\nnode", ha="center", va="center", fontsize=6.2, color=INK2)
-    ax.text(0.04, 0.16, "grey = masked filler token; each circle = a supernode, the 100 MLP neurons at that token "
-            "with the largest |gradient × activation|", ha="left", va="center", fontsize=6.2, color=INK2)
     # JSD bracket between the two decision rows
     xm = (xs[3] + xs[10]) / 2
     ax.add_patch(FancyBboxPatch((xm - 0.95, 1.2), 1.9, 0.25, boxstyle="round,pad=0.02,rounding_size=0.05",
@@ -157,7 +199,8 @@ def method(width: float = 5.5, height: float = 1.95) -> None:
                                 fc="#dbe8f8", ec=KD_C, lw=1.0, zorder=7))
     ax.text(px + 0.67, 1.325, r"KL$_\tau$ (KD)", ha="center", va="center", fontsize=7, zorder=8)
     # legend line
-    lx, ly = 0.05, 2.2
+    ax.text(0.04, 2.2, "(b)", ha="left", va="center", fontsize=7, weight="bold", color=INK)
+    lx, ly = 0.3, 2.2
     items = ((GR_C, "decision row: routing into the last token"), ("#7aa7de", "source row: routing into a content token"),
              (INK, "output node"))
     for c, lab in items:
