@@ -170,12 +170,13 @@ filler tokens (grey) are masked. KD matches the output distribution.}
 and let $\mathcal{P}$ be the set of answer positions. GRAD minimizes
 \begin{equation}
 \mathcal{L}(\theta) = \frac{\tau^2}{|\mathcal{P}|}\sum_{p\in\mathcal{P}}\mathrm{KL}\big(p^{\tau}_{\mathcal{T},p}\Vert
-p^{\tau}_{\mathcal{S},p}\big) + \lambda\,\mathbf{1}[\text{step}\le 150]\,\frac{1}{|\mathcal{R}|}\sum_{r\in\mathcal{R}}
+p^{\tau}_{\mathcal{S},p}\big) + \lambda\,\mathbf{1}[t\le T]\,\frac{1}{|\mathcal{R}|}\sum_{r\in\mathcal{R}}
 \JSD\big(A^{\mathcal{T}}_{r}\Vert A^{\mathcal{S}}_{r}(\theta)\big),
 \label{eq:loss}
 \end{equation}
 where the first term is standard KD at temperature $\tau$, $A_r$ is a row of the \emph{supernode routing matrix}
-defined below, $\mathcal{R}$ is the set of matched rows, and JSD is the Jensen--Shannon divergence.
+defined below, $\mathcal{R}$ is the set of matched rows, JSD is the Jensen--Shannon divergence, and the graph term is
+active for the first $T$ training steps $t$. Hyperparameter values are listed in \Cref{app:settings}.
 
 \textbf{Edges.} For a prompt that ends at a decision token, we score every MLP neuron $i$ by its influence
 $|a_i\,(w^{\text{out}}_i\cdot\nabla_{x}f)|$, where $a_i$ is its activation, $w^{\text{out}}_i$ its output weights,
@@ -185,49 +186,39 @@ pre-activation with respect to $i$'s output, multiplied by $i$'s activation, wit
 normalization denominators held fixed. Edges therefore cross token positions through attention.
 
 \textbf{Supernodes and routing rows.} Because the two models share no neurons, we group neurons into nodes that both
-models have. Each token has a \emph{position node}, consisting of its 100 most influential neurons across all
-layers, and the last position additionally has an \emph{output node}, consisting of the 100 neurons whose direct
+models have. Each token has a \emph{position node}, consisting of its $k$ most influential neurons across all
+layers, and the last position additionally has an \emph{output node}, consisting of the $k$ neurons whose direct
 effect on the logits best matches the teacher's output distribution. For each member neuron, we normalize the
 absolute values of its incoming edges to sum to one; averaging these shares over the members of node $u$ and summing
 them by source node gives the routing distribution $A[u,\cdot]$. The student's members are selected once, on the
 student before distillation, and then held fixed.
 
 \textbf{Matched rows.} GRAD matches three kinds of rows: the \emph{decision row}, which routes into the position that
-predicts the answer; the row of the \emph{output node}; and the rows of the six content tokens from which the
+predicts the answer; the row of the \emph{output node}; and the rows of the $m$ content tokens from which the
 teacher's decision row draws most (\emph{source rows}), which capture the hop before the decision. Columns whose
-share of the teacher's row barely varies across prompts (coefficient of variation at most 0.8), such as brackets,
-punctuation and the word ``Question:'', are masked, and the remaining shares are renormalized. Decision tokens are
-the answer tokens that the teacher predicts correctly and for which both a swapped prompt and the untrained student
-give a substantially different distribution (KL divergence above 1); on CLUTRR this selects the first answer token. Neither rule depends on the prompt format.
+share of the teacher's row barely varies across prompts, such as brackets, punctuation and the word ``Question:'',
+are masked, and the remaining shares are renormalized. Decision tokens are the answer tokens that the teacher
+predicts correctly and for which both a swapped prompt and the untrained student give a substantially different
+distribution; on CLUTRR this selects the first answer token. Neither rule depends on the prompt format.
 
 \textbf{Gradient and cost.} The loss is differentiated through the student's attribution computation, which
-requires second-order gradients; to bound memory, the computation is repeated chunk by chunk. In the \emph{cheap}
-variant used throughout, graphs are built for 8 of the 32 stories in each batch, and each row is estimated from 8
-sampled member neurons (24 for the output node). With $\lambda=5$ and the graph term switched off after step 150, this
-adds about 6 GPU-minutes to a 9-minute KD run.
+requires second-order gradients; to bound memory, the computation is repeated chunk by chunk. To reduce cost, the \emph{cheap}
+variant used throughout builds graphs for a subset of each batch and estimates each row from a sample of member
+neurons; it adds about 6 GPU-minutes to a 9-minute KD run.
 
 \section{Experimental Setup}
+\label{sec:setup}
 
-\textbf{Data.} Each CLUTRR \citep{sinha2019clutrr} example is a short family story followed by the question ``[A] is
-the what of [B]?'', whose answer is one of 18 relation words obtained by composing two to four relations in the
-story. We use disjoint splits of stories: 9,003 to fine-tune the teacher, a pool of 1,000 from which each seed draws
-$N$ training stories ($N=100$ unless stated otherwise), 500 for validation, and 1,500 for testing (500 each with two,
-three and four hops). We report exact-match accuracy on the first 500 test stories after 600 steps.
-
-\textbf{Models and training.} We distill Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and
-Llama-3.1-8B-Instruct into Llama-3.2-1B-Instruct \citep{dubey2024llama}. Both teachers are fine-tuned on the 9,003 stories
-and reach test accuracies of 0.991 and 0.992. Each student is first fine-tuned on the gold answers of its $N$
-training stories and then distilled from that checkpoint for 600 steps with batch size 32 and float32 master
-weights. Seeds vary the training subset and the data order, and all comparisons are paired on the same fine-tuned
-student.
-
-\textbf{Baselines.} We tune the KD temperature and learning rate on the validation set (\Cref{tab:kdtune}) and use
-the best setting, $\tau=8$ and a learning rate of $3{\cdot}10^{-5}$, for every method. The temperature matters most:
-raising it from 1 to 8 increases validation accuracy from 0.37 to 0.65. GRAD's hyperparameters are taken unchanged
-from its development on a synthetic tool-calling task (\Cref{app:toolcall,app:history}), and none was tuned on
-CLUTRR. For MCD we port the released code, verify that it reproduces the reference training loop to within
-$10^{-10}$ (\Cref{app:mcd}), and run it at its published weight of $10^{5}$ as well as with other weights and base
-losses.
+We evaluate on CLUTRR \citep{sinha2019clutrr}, in which a model reads a short family story and names the relation
+between two of its characters, one of 18 relation words composed from two to four relations in the story. Each
+student is distilled from 100 training stories, and we report exact-match accuracy on held-out test stories. We
+distill Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and Llama-3.1-8B-Instruct into
+Llama-3.2-1B-Instruct \citep{dubey2024llama}. Both teachers are fine-tuned on CLUTRR and reach 0.99 test accuracy,
+and each student is fine-tuned on its own training stories before distillation. Each seed draws a different training
+set, and all comparisons are paired on the same student. We tune the KD temperature and learning rate on validation
+data and use them for every method; GRAD's hyperparameters were fixed during development on another task and not
+tuned on CLUTRR, and MCD is a port of the released code that we verified against the reference implementation.
+Full details are in \Cref{app:settings}.
 
 \section{Results}
 \label{sec:results}
@@ -239,7 +230,7 @@ losses.
 \caption{(a, b) Test accuracy with 100 training stories. Dots are seeds, lines connect the methods of one seed, and
 bars are means; (a) shows the three Qwen seeds on which MCD was also run (\Cref{app:students} gives all six). (c) Test accuracy as a function of the number of training stories (seeds 1--3; mean and range).
 (d) Validation accuracy during training (Qwen, seeds 1--3). (e) Both methods fit the teacher's outputs on the
-training set equally well, while the graph loss falls tenfold during the first 150 steps. (f) Seed-1 test accuracy
+training set equally well, and the graph loss falls tenfold while its term is active. (f) Seed-1 test accuracy
 against GPU minutes per run; graph time is added to a 9-minute KD run.}
 \label{fig:results}
 \end{figure}
@@ -299,7 +290,7 @@ routing target carries more information per example. An answer is one of 18 word
 over the content tokens of the story: which names and relation words the answer is read from and, through the
 source rows, what those tokens read in turn. This is the multi-hop path described by \citet{lindsey2025biology}.
 Third, the routing is established early and then preserved. GRAD's lead forms while the graph term is active and
-persists after step 150, and keeping the term active for longer changes nothing (\Cref{tab:sweep}).
+persists after it is switched off, and keeping the term active for longer changes nothing (\Cref{tab:sweep}).
 
 \textbf{Limitations.} Our gains are on multi-hop lookup: on arithmetic and on math word problems, GRAD tied KD
 (\Cref{app:history}). The teacher and student must share a tokenizer, and the largest model we study has 8B
@@ -337,8 +328,26 @@ a workshop paper, in particular on which further task families would make the mu
 \clearpage
 \appendix
 
-\section{Main results table, settings and per-hop results}
+\section{Experimental setup and hyperparameters}
 \label{app:settings}
+
+\textbf{Data.} Each CLUTRR example is a short family story followed by the question ``[A] is the what of [B]?'',
+whose answer is one of 18 relation words. We use disjoint splits of stories: 9,003 to fine-tune the teacher, a pool
+of 1,000 from which each seed draws $N$ training stories ($N=100$ unless stated otherwise), 500 for validation, and
+1,500 for testing (500 each with two, three and four hops). We report exact-match accuracy on the first 500 test
+stories after 600 steps.
+
+\textbf{Models and training.} The teachers are fine-tuned on the 9,003 stories and reach test accuracies of 0.991
+(Qwen) and 0.992 (Llama). Each student is first fine-tuned on the gold answers of its $N$ training stories and then
+distilled from that checkpoint for 600 steps with batch size 32.
+
+\textbf{Baselines.} We tune the KD temperature and learning rate on the validation set (\Cref{tab:kdtune}) and use
+the best setting, $\tau=8$ and a learning rate of $3{\cdot}10^{-5}$, for every method. The temperature matters most:
+raising it from 1 to 8 increases validation accuracy from 0.37 to 0.65. GRAD's hyperparameters are taken unchanged
+from its development on a synthetic tool-calling task (\Cref{app:toolcall,app:history}). For MCD we port the
+released code, verify that it reproduces the reference training loop to within $10^{-10}$ (\Cref{app:mcd}), and run
+it at its published weight of $10^{5}$ as well as with other weights and base losses.
+
 
 \begin{table}[h]
 \centering
@@ -413,14 +422,18 @@ KD + GRAD & 0.774 & 0.799 & 0.815 & 0.282 \\
 \end{tabular}
 \end{table}
 
-\textbf{GRAD settings.}
+\textbf{GRAD settings.} Unless noted otherwise, all GRAD runs use $k=100$ neurons per node, $m=6$ source rows,
+$\lambda=5$, $T=150$ and $\tau=8$ (\Cref{sec:method}).
 \begin{itemize}
-\item Graph and attribution: 100 neurons per node; attention patterns and RMSNorm denominators are frozen when
-computing edges; the JSD is taken over masked, renormalized rows.
-\item Loss schedule: $\lambda=5$ for steps 1--150; the decision row, the output-node row and six source rows are
-matched.
-\item Cheap sampling: 8 graphs per step; rows are estimated from 8 sampled members (24 for the output node), and the
-gradient is replayed on 32 rows.
+\item Graph and attribution: attention patterns and RMSNorm denominators are frozen when computing edges; the JSD is
+taken over masked, renormalized rows.
+\item Loss schedule: the graph term is active for steps $1,\dots,T$; the decision row, the output-node row and the
+$m$ source rows are matched.
+\item Masking and token selection: source columns whose share of the teacher's row has a coefficient of variation
+across prompts of at most 0.8 are masked; decision tokens require a KL divergence above 1 under both the swapped
+prompt and the untrained student.
+\item Cheap sampling: graphs for 8 of the 32 stories in each batch; rows are estimated from 8 sampled members (24 for
+the output node), and the gradient is replayed on 32 rows.
 \item Student membership: fixed on the student before distillation.
 \item Teacher targets: computed once and cached.
 \end{itemize}
