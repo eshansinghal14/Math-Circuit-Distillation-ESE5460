@@ -209,16 +209,21 @@ neurons; it adds about 6 GPU-minutes to a 9-minute KD run.
 \section{Experimental Setup}
 \label{sec:setup}
 
-We evaluate on CLUTRR \citep{sinha2019clutrr}, in which a model reads a short family story and names the relation
-between two of its characters, one of 18 relation words composed from two to four relations in the story. Each
-student is distilled from 100 training stories, and we report exact-match accuracy on held-out test stories. We
-distill Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and Llama-3.1-8B-Instruct into
-Llama-3.2-1B-Instruct \citep{dubey2024llama}. Both teachers are fine-tuned on CLUTRR and reach 0.99 test accuracy,
-and each student is fine-tuned on its own training stories before distillation. Each seed draws a different training
-set, and all comparisons are paired on the same student. We tune the KD temperature and learning rate on validation
-data and use them for every method; GRAD's hyperparameters were fixed during development on another task and not
-tuned on CLUTRR, and MCD is a port of the released code that we verified against the reference implementation.
-Full details are in \Cref{app:settings}.
+\textbf{Task.} We evaluate on CLUTRR \citep{sinha2019clutrr}, in which a model reads a short family story and names
+the relation between two of its characters, one of 18 relation words composed from two to four relations in the
+story. Each student is distilled from 100 training stories, and we report exact-match accuracy on held-out test
+stories.
+
+\textbf{Models.} We distill Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and
+Llama-3.1-8B-Instruct into Llama-3.2-1B-Instruct \citep{dubey2024llama}. Both teachers are fine-tuned on CLUTRR and
+reach 0.99 test accuracy, and each student is fine-tuned on its own training stories before distillation. Each seed
+draws a different training set, and all comparisons are paired on the same student.
+
+\textbf{Baselines and settings.} We compare against KD with its temperature and learning rate tuned on validation
+data, and against MCD, using our port of the released code. We set $k=100$, $m=6$, $\lambda=5$ and $T=150$ for GRAD
+throughout; these values were fixed while developing the method on a synthetic tool-calling task and were not tuned
+on CLUTRR. All methods share the tuned KD temperature and learning rate. Further details on the experimental setup
+are given in \Cref{app:settings}.
 
 \section{Results}
 \label{sec:results}
