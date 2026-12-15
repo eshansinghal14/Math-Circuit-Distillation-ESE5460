@@ -242,7 +242,7 @@ is switched off (\Cref{tab:sweep}).
 
 \textbf{Limitations.} GRAD's gains are confined to the low-data regime: they vanish at 400 stories, and we have not
 shown a benefit when data are plentiful. GRAD also uses 1.67 times the training FLOPs of KD. On math, the current graph
-construction ties KD (\Cref{app:history}). We do not read this as evidence against attribution graphs for math: other
+construction ties KD. We do not read this as evidence against attribution graphs for math: other
 nodes and matched rows, built on the same attribution graph, may capture the computation that matters there. The
 obstacle is that math answers come through a chain of thought whose sampled tokens vary between generations and mostly
 do not carry the computation behind the answer, and we lack a reliable way to find the tokens that do. Distillation on
@@ -262,7 +262,7 @@ distilling circuits for arithmetic and math word problems, where the graph term 
 why showed that KD alone already moves the student's graph toward the teacher's on those tasks, so a graph term has
 little left to add. A routing loss helps only where KD leaves structure untransferred: which context tokens an answer
 must be read from, as in multi-hop lookup, and only when examples are too few for the outputs to pin that down. Moving
-to tasks with that structure, first synthetic tool calls with two-hop lookups and then CLUTRR, is what produced a gain.
+to tasks with that structure, such as CLUTRR, is what produced a gain.
 
 The second lesson was to work through the mathematics of the objective before changing the method. Our early variants
 re-selected the student's nodes at every step, so the gradient we followed was not a descent direction for the graph
@@ -531,39 +531,6 @@ All $\sim$31 graphs, sampled members & 8 graphs & 0.778 / 0.820 & 22 \\
 No single change moves accuracy by more than the variation between seeds ($\sim$0.03). Weights between 1 and 5
 perform equivalently, and a weight of 10 is slightly worse. Source rows contribute at most $\sim$0.02 on CLUTRR. The
 cheap graph performs as well as the dense graph at one eighth of its cost.
-
-\section{How the recipe was found: variants and why}
-\label{app:history}
-
-GRAD was developed on other tasks before we applied it to CLUTRR, and every version was compared against a KD run
-with the same seed. \Cref{tab:history} lists the steps that shaped the final recipe; each change was motivated by a
-measured failure of the previous version.
-
-\begin{table}[h]
-\centering
-\small
-\caption{Development history of GRAD (on a synthetic tool-calling task with context lookups unless stated otherwise; ``held-out'' refers to
-tools never seen during training).}
-\label{tab:history}
-\begin{tabular}{p{3.6cm}p{4.6cm}p{4.6cm}}
-\toprule
-Variant & Why we tried it & What happened \\
-\midrule
-Arithmetic, SVAMP and multi-step arithmetic (three model families) & First targets, with supernodes labelled by ANOVA or by factors & Tied KD once KD was tuned or converged; graph and KD gradients were nearly orthogonal \\
-Fixed student membership and the full second-order gradient & With members re-selected at every step, the graph loss \emph{rose} during training; 61\% of a prompt's selected neurons changed after one step & The graph loss decreased; necessary for every later gain \\
-100 neurons per node instead of 10 & Ablating 10 neurons per node removed 7\% of the effect of ablating all MLPs (100 neurons: 29\%) & First held-out gain, made affordable by replaying the second-order backward pass \\
-Low-data regime (100 prompts) & With 5,000 prompts, KD caught up at convergence & $+0.05$--$0.06$ held-out at 100 and 300 prompts on 6/6 seeds; scrambled target $-0.27$ \\
-Float32 master weights & With bf16 weights, 82\% of weights never changed at lr $10^{-5}$ & KD itself improved, and the gain was re-measured \\
-Two rows instead of the full matrix & The full matrix (3 h per run) did not outperform two rows on one seed & Two rows kept \\
-Masking filler (format tokens) & Section markers received 27\% of the routing weight, and differences on filler reflect style rather than errors & $+0.025$ on seen tools over the unmasked loss \\
-Graph term switched off after step 150 & Late in training, the graph gradient was 3--18$\times$ larger than KD's but no longer reduced the graph loss & First held-out gain under float32: $+0.036$ over 9 pairs \\
-Six source rows & Two-hop errors are visible in the rows of the request tokens & $+0.027$ held-out over two rows on 6/6 seeds \\
-Format-independent token and mask rules & Replace hand-written rules tied to the prompt format & Same gain ($+0.05$ / $+0.04$) \\
-Sharpened (cubed) shares; more graphs per step & Promising in offline error detection; using every token & No gain \\
-Cheap graph (8 problems, 8 + 24 sampled members) & Dense runs on CLUTRR took 61 min & Same accuracy at one eighth of the graph cost \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \section{MCD port and diagnosis}
 \label{app:mcd}
