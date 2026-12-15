@@ -120,11 +120,10 @@ match hidden states or attention maps \citep{romero2015fitnets,wang2020minilm}; 
 represented but not how it flows to the answer, and they require a learned projection between spaces of different
 width. GRAD is complementary to output objectives, and we add it to four of them in \Cref{sec:results}.
 
-\textbf{Circuits and attribution.} Circuit analyses have identified mechanisms such as induction heads
-\citep{olsson2022context}, and automated methods scale circuit discovery to sparse features
-\citep{conmy2023towards,marks2024sparse}. Circuit tracing \citep{ameisen2025circuit} freezes attention patterns and
-normalization so that an edge becomes a product of a gradient and an activation. We use the same linearization on
-MLP neurons, but inside the training loop rather than for post-hoc analysis.
+\textbf{Circuits and attribution.} Circuit analyses find mechanisms such as induction heads \citep{olsson2022context},
+and automated methods scale discovery to sparse features \citep{conmy2023towards,marks2024sparse}. We use the
+linearization of circuit tracing \citep{ameisen2025circuit}, with attention and normalization frozen, inside the
+training loop rather than for post-hoc analysis.
 
 \textbf{Circuit distillation.} Two recent methods use circuits as a distillation signal. \citet{wadhwa2025circuit}
 align the representations of teacher and student components that are matched by function, which requires the
@@ -144,13 +143,12 @@ construction.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_method.pdf}
+\includegraphics[width=0.93\linewidth]{figures/fig_method.pdf}
 \caption{GRAD on a CLUTRR story (schematic; shades and edge widths are illustrative). (a) The supernode of each token
 consists of its $k$ MLP neurons, across all layers, with the largest $|$gradient$\times$activation$|$ on the
 teacher's prediction; the output node consists of neurons at the last position. (b) Attributions between members,
-which pass through attention, are summed into routing shares. GRAD matches the shares into the decision token
-(orange), into the output node, and into the content tokens that the decision row reads most (blue, source rows);
-filler tokens (grey) are masked. KD matches the output distribution.}
+which pass through attention, are summed into routing shares; GRAD matches the rows of the decision token (orange),
+the output node and the source rows (blue), with filler (grey) masked, while KD matches the outputs.}
 \label{fig:method}
 \end{figure}
 
@@ -180,8 +178,8 @@ attribution, which requires second-order gradients; with the sampling of \Cref{a
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_results.pdf}
-\caption{(a) Test accuracy with 100 training stories for both model pairs: mean and standard error over seeds 1--3
-(\Cref{app:students} gives the six-seed Qwen result). (b) Qwen test accuracy against the number of training stories
+\caption{(a) Test accuracy with 100 training stories for both model pairs: mean and standard error
+over seeds 1--3. (b) Qwen test accuracy against the number of training stories
 (mean and standard error, seeds 1--3). (c) Qwen test accuracy over training against cumulative training FLOPs, measured per step on seed 1
 (\Cref{app:compute}); mean and standard error over seeds 1--3. KD and KD+MCD end at 600 steps; beyond that, their
 final accuracy is carried forward to GRAD's budget.}
@@ -242,10 +240,14 @@ source rows, what those tokens read in turn, the multi-hop path of \citet{lindse
 Third, the routing is set early and kept: GRAD's lead forms while the graph term is active and persists after it
 is switched off (\Cref{tab:sweep}).
 
-\textbf{Limitations.} GRAD's gains are confined to the low-data regime and vanish at 400 stories. GRAD also uses 1.67 times the training FLOPs of KD. Our results are on multi-hop lookup; on math, the current graph construction ties KD
-(\Cref{app:history}), which we attribute to noise in chain-of-thought samples that we cannot yet filter rather than to
-attribution graphs as such. Distillation on CLUTRR also erases accuracy on GSM8K, with or without the graph term (\Cref{tab:forget}), and our
-largest model has 8B parameters.
+\textbf{Limitations.} GRAD's gains are confined to the low-data regime: they vanish at 400 stories, and we have not
+shown a benefit when data are plentiful. GRAD also uses 1.67 times the training FLOPs of KD. On math, the current graph
+construction ties KD (\Cref{app:history}). We do not read this as evidence against attribution graphs for math: other
+nodes and matched rows, built on the same attribution graph, may capture the computation that matters there. The
+obstacle is that math answers come through a chain of thought whose sampled tokens vary between generations and mostly
+do not carry the computation behind the answer, and we lack a reliable way to find the tokens that do. Distillation on
+CLUTRR also erases accuracy on GSM8K, with or without the graph term (\Cref{tab:forget}), and our largest model has 8B
+parameters.
 
 \section*{AI Use Statement}
 We used Claude Code (Anthropic's Claude Opus 5.5) throughout: to implement and test the training code (including
