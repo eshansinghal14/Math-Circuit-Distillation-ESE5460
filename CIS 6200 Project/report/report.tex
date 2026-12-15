@@ -172,20 +172,41 @@ where the first term is standard KD at temperature $\tau$, $A_r$ is a row of the
 defined below, $\mathcal{R}$ is the set of matched rows, JSD is the Jensen--Shannon divergence, and the graph term is
 active for the first $T$ training steps $t$. Hyperparameter values are listed in \Cref{app:settings}.
 
-\textbf{Edges.} For a prompt that ends at a decision token, we score every MLP neuron $i$ by its influence
-$|a_i\,(w^{\text{out}}_i\cdot\nabla_{x}f)|$, where $a_i$ is its activation, $w^{\text{out}}_i$ its output weights,
-and $f$ the teacher's salient logits weighted by its probabilities at temperature $\tau$. The student is scored
-against the same target. As in circuit tracing, the edge from neuron $i$ to neuron $j$ is the gradient of $j$'s
-pre-activation with respect to $i$'s output, multiplied by $i$'s activation, with attention patterns and
-normalization denominators held fixed. Edges therefore cross token positions through attention.
+\textbf{Edges.} An MLP neuron $s$ at layer $\ell_s$ and position $p_s$, with activation $a_s$ and output weights
+$w^{\text{out}}_s$, writes $v_s = a_s w^{\text{out}}_s$ into the residual stream. A SwiGLU neuron $t$ reads the
+normalized MLP input $x$ of its layer through $a_t = \mathrm{SiLU}(g_t)\,u_t$, with $g_t = \langle w^{\text{gate}}_t,
+x\rangle$ and $u_t = \langle w^{\text{up}}_t, x\rangle$, so its read direction is
+$e_t = \partial a_t/\partial x = \mathrm{SiLU}(g_t)\,w^{\text{up}}_t + u_t\,\mathrm{SiLU}'(g_t)\,w^{\text{gate}}_t$.
+Following circuit tracing \citep{ameisen2025circuit}, the edge from $s$ to $t$ is
+\begin{equation}
+A_{ts} \;=\; e_t^{\top}\,\frac{\partial x^{(\ell_t)}_{p_t}}{\partial h^{(\ell_s)}_{p_s}}\,v_s ,
+\label{eq:edge}
+\end{equation}
+where $h^{(\ell_s)}$ is the output of the MLP in layer $\ell_s$ and the Jacobian is taken with attention patterns and
+normalization denominators held fixed. The Jacobian passes through every intermediate layer, and attention carries it
+between positions, so edges connect neurons at different tokens. Token embeddings are additional sources, with $v$
+the embedding vector.
 
-\textbf{Supernodes and routing rows.} Because the two models share no neurons, we group neurons into nodes that both
-models have. Each token has a \emph{position node}, consisting of its $k$ most influential neurons across all
-layers, and the last position additionally has an \emph{output node}, consisting of the $k$ neurons whose direct
-effect on the logits best matches the teacher's output distribution. For each member neuron, we normalize the
-absolute values of its incoming edges to sum to one; averaging these shares over the members of node $u$ and summing
-them by source node gives the routing distribution $A[u,\cdot]$. The student's members are selected once, on the
-student before distillation, and then held fixed.
+\textbf{Supernodes.} Because the two models share no neurons, we group neurons into nodes that both models have. For
+a prompt that ends at a decision token, let $f$ be the teacher's salient logits weighted by its probabilities at
+temperature $\tau$, minus the mean logit. Each token has a \emph{position node}, consisting of its $k$ neurons with the largest influence
+$|a_i\,(w^{\text{out}}_i \cdot \nabla_{h} f)|$ across all layers; the student is scored against the same target. The
+last position additionally has an \emph{output node}, consisting of the $k$ neurons whose direct effect on the logits
+best matches the teacher's output distribution: with $Q$ the teacher's distribution renormalized over its most likely
+tokens $\mathcal{V}$ and $W_U$ the unembedding, neuron $i$ scores
+$-\mathrm{KL}\big(Q \,\Vert\, \mathrm{softmax}_{\mathcal{V}}(a_i\, W_U^{\top} w^{\text{out}}_i)\big)$. The student's
+members are selected once, on the student before distillation, and then held fixed.
+
+\textbf{Routing rows.} Each neuron's inbound edges are normalized over all of its sources,
+$\hat{A}_{ts} = |A_{ts}| / \sum_{s'} |A_{ts'}|$. As in \citet{ameisen2025circuit}, the routing from node $w$ into node
+$u$, with member sets $N_u$ and $N_w$, is
+\begin{equation}
+A[u,w] \;=\; \frac{\sum_{t\in N_u} \phi_t \sum_{s\in N_w} \hat{A}_{ts}}{\sum_{t\in N_u} \phi_t},
+\qquad \phi_t = 1 - \sum_{s\in N_u} \hat{A}_{ts},
+\label{eq:supernode}
+\end{equation}
+where $\phi_t$, the share of $t$'s inbound attribution that comes from outside its own node, keeps a node's internal
+edges from dominating its row. The row $A[u,\cdot]$ is the routing distribution of node $u$.
 
 \textbf{Matched rows.} GRAD matches three kinds of rows: the \emph{decision row}, which routes into the position that
 predicts the answer; the row of the \emph{output node}; and the rows of the $m$ content tokens from which the
@@ -422,8 +443,9 @@ KD + GRAD & 0.774 & 0.799 & 0.815 & 0.282 \\
 \textbf{GRAD settings.} Unless noted otherwise, all GRAD runs use $k=100$ neurons per node, $m=6$ source rows,
 $\lambda=5$, $T=150$ and $\tau=8$ (\Cref{sec:method}).
 \begin{itemize}
-\item Graph and attribution: attention patterns and RMSNorm denominators are frozen when computing edges; the JSD is
-taken over masked, renormalized rows.
+\item Graph and attribution: attention patterns and RMSNorm denominators are frozen when computing edges; the
+output-node score compares over the teacher's $|\mathcal{V}|=100$ most likely tokens; the JSD is taken over masked,
+renormalized rows.
 \item Loss schedule: the graph term is active for steps $1,\dots,T$; the decision row, the output-node row and the
 $m$ source rows are matched.
 \item Masking and token selection: source columns whose share of the teacher's row has a coefficient of variation
