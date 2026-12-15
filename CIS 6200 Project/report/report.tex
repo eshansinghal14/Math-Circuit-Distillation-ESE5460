@@ -98,8 +98,7 @@ training and the loss is differentiated through it, so that the gradient reaches
 
 Our contributions are as follows:
 \begin{itemize}
-\item We propose GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which adds
-about 70\% to the cost of a KD run (\Cref{sec:method}).
+\item We propose GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which adds 70--100\% to the cost of a KD run (\Cref{sec:method}).
 \item On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, we show that GRAD improves on a
 tuned KD baseline on every seed in two model families in a low-data regime, and that the gain persists when KD is
 replaced by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM
@@ -178,8 +177,7 @@ no neurons, neurons are grouped into nodes that both models have: one per token 
 influential neurons, and an output node at the last position. Row $A[u,\cdot]$ gives the share of node $u$'s inbound
 attribution that comes from each other node. GRAD matches the rows of the decision token and the output node, and the
 rows of the $m$ content tokens that the decision row draws on most. The loss is differentiated through the student's
-attribution, which requires second-order gradients; with the sampling of \Cref{app:graph}, the graph term adds about
-6 GPU-minutes to a 9-minute KD run.
+attribution, which requires second-order gradients; with the sampling of \Cref{app:graph}, the graph term adds 6--9 GPU-minutes, depending on the machine, to a 9-minute KD run.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -208,8 +206,8 @@ are given in \Cref{app:settings}.
 \includegraphics[width=\linewidth]{figures/fig_results.pdf}
 \caption{(a) Test accuracy with 100 training stories for both model pairs: mean and standard error over seeds 1--3
 (\Cref{app:students} gives the six-seed Qwen result). (b) Qwen test accuracy against the number of training stories
-(mean and standard error, seeds 1--3). (c) Seed-1 test accuracy against GPU minutes per run, with graph time added to
-a 9-minute KD run.}
+(mean and standard error, seeds 1--3). (c) Qwen test accuracy over training against cumulative GPU time (mean and standard error, seeds 1--3); KD
+time is spread evenly over the 600 steps of a 9-minute run, and GRAD adds its measured graph time.}
 \label{fig:results}
 \end{figure}
 
@@ -255,10 +253,12 @@ outcome matches that of our scrambled control.
 
 \subsection{Computational cost}
 
-\Cref{fig:results}c places every seed-1 variant of the graph term by its GPU time. The cheap variant takes 15 minutes
-and reaches 0.820, whereas KD trained for twice as many steps takes 18 minutes and reaches 0.718, so the improvement
-is not a consequence of additional compute. Denser graphs, which take up to 55 minutes, reach 0.79--0.83. KD trained
-on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not compute.
+\Cref{fig:results}c plots test accuracy over training against cumulative GPU time. KD levels off at about 0.61
+within its 9 minutes, and the graph term, whose 8--9 extra minutes all fall in the first 150 steps, raises the level
+to 0.79. More compute alone does not close the gap: on seed 1, KD trained for twice as many steps (18 minutes) reaches
+0.718 against GRAD's 0.820, and denser graphs that take up to 55 minutes do no better than the cheap one
+(\Cref{tab:sweep}). KD trained on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not
+compute.
 
 \section{Discussion}
 \label{sec:why}
@@ -397,7 +397,7 @@ unbiased estimate of the parameter gradient; the loss value and $G$ remain exact
 \end{itemize}
 With these measures alone, the dense variant of \Cref{tab:sweep}, which builds graphs for every story in the batch
 from every member of each matched node, takes 46--67 GPU-minutes per run, against 9 minutes for KD. The cheap variant
-adds two samplings that bring this to about 6 minutes at no loss in accuracy (\Cref{tab:sweep}).
+adds two samplings that bring this to 6--9 minutes, depending on the machine, at no loss in accuracy (\Cref{tab:sweep}).
 \begin{itemize}
 \item \emph{Stories.} The graph term covers 8 of the 32 stories in each batch, drawn at random at every step.
 \item \emph{Member neurons.} Each matched row of the student is estimated from 8 of its node's members (24 for the

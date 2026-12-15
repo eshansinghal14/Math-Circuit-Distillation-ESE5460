@@ -241,7 +241,8 @@ def main_panel(ax) -> None:
     ax.set_ylabel("test accuracy")
     ax.set_title("(a) main results (100 stories)", loc="left")
     ax.grid(axis="x", visible=False)
-    ax.legend(loc="lower right", frameon=False, handlelength=1.0, fontsize=5.9, borderaxespad=0.2)
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.94), frameon=False, handlelength=1.0, fontsize=5.9,
+              borderaxespad=0.2)
 
 
 def data_panel(ax) -> None:
@@ -268,7 +269,7 @@ def data_panel(ax) -> None:
 
 
 def results(width: float = 5.5, height: float = 1.75) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(width, height), gridspec_kw={"width_ratios": [1.15, 1, 1.1]})
+    fig, axes = plt.subplots(1, 3, figsize=(width, height), gridspec_kw={"width_ratios": [1.15, 1, 1.05]})
     main_panel(axes[0])
     data_panel(axes[1])
     compute_panel(axes[2])
@@ -295,33 +296,28 @@ def smooth(v, k: int = 15):
 
 
 def compute_panel(ax) -> None:
-    kd_min = 9.0         # a 600-step KD run on the RTX 5090, 13 evaluations included (queue log)
+    """Test accuracy over training against cumulative GPU time (Qwen, seeds 1-3, mean and standard error).
 
-    def graph_min(tag, seed=1):
-        r = run(QW, f"clutrr-{tag}-n100-st600-s{seed}")
-        return (sum(r["step_graph_time_student"]) + sum(r["step_graph_time_teacher"])) / 60
-
-    pts = [  # (label, minutes, accuracy, color, marker, label offset)
-        ("KD", kd_min, final(QW, "kdwt8lr3", 1), KD_C, "o", (4, 6)),
-        ("KD, 1,200 steps", 17.9, run(QW, "clutrr-kdwt8lr3-n100-st1200-s1")["accuracy"][-1], KD_C, "o", (4, -7)),
-        ("KD, 200 stories", kd_min, final(QW, "kdwt8lr3", 1, 200), KD_C, "^", (4, 0)),
-    ]
-    for lab, tag, off in (("4 graphs/step", "cBg4", (-22, -8)), ("recipe", "g8rsB", (-10, 8)),
-                          ("16/step", "cBg16", (-8, -8)), ("all members", "g8B", (-6, 8)),
-                          ("all stories", "rsB", (-10, -8)), ("dense", "gradwB", (-12, 8))):
-        pts.append((lab, kd_min + graph_min(tag), final(QW, tag, 1), GR_C, "D", off))
-    for lab, m, a, c, mk, off in pts:
-        ax.scatter([m], [a], color=c, marker=mk, s=14, zorder=3, edgecolor="white", linewidth=0.4)
-        ax.annotate(lab, (m, a), xytext=off, textcoords="offset points", fontsize=5.8, color=INK2, va="center")
-    ax.set_xscale("log")
-    ax.set_xlim(7, 80)
-    ax.set_xticks([10, 20, 40, 80])
-    ax.set_xticklabels(["10", "20", "40", "80"])
-    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    ax.set_xlabel("GPU minutes per run (RTX 5090)")
-    ax.set_ylabel("test accuracy (seed 1)")
-    ax.set_ylim(0.68, 0.92)
+    KD time is spread evenly over the 600 steps of a 9-minute KD run (queue log, evaluations included); GRAD adds
+    the graph term's measured time per step (teacher and student graphs) on top of it.
+    """
+    kd_min, n_steps = 9.0, 600
+    for tag, c, lab, mk in (("kdre", KD_C, "KD", "o"), ("g8re", GR_C, "KD+GRAD", "D")):
+        runs = [run(QW, f"clutrr-{tag}-n100-st600-s{sd}") for sd in (1, 2, 3)]
+        steps = runs[0]["accuracy_step"]
+        xs, ys, es = [], [], []
+        for i, stp in enumerate(steps):
+            graph = st.mean((sum(r["step_graph_time_student"][:stp]) + sum(r["step_graph_time_teacher"][:stp])) / 60
+                            for r in runs)
+            xs.append(kd_min * stp / n_steps + graph)
+            v = [r["accuracy"][i] for r in runs]
+            ys.append(st.mean(v)); es.append(se(v))
+        ax.errorbar(xs, ys, yerr=es, color=c, marker=mk, markersize=2.5, capsize=1.5, elinewidth=0.8, label=lab)
+    ax.set_xlabel("training GPU minutes (RTX 5090)")
+    ax.set_ylabel("test accuracy (Qwen)")
+    ax.set_ylim(0.3, 0.9)
     ax.set_title("(c) accuracy against compute", loc="left")
+    ax.legend(loc="lower right", frameon=False, handlelength=1.6, fontsize=5.9)
 
 
 def dynamics(width: float = 4.2, height: float = 1.7) -> None:
