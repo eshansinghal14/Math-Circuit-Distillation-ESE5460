@@ -334,11 +334,11 @@ def compute_panel(ax) -> None:
         means = [st.mean(v) for v in vals]
         band(ax, xs, means, [se(v) for v in vals], c, mk, lab, ms=2.5)
         ends.append((xs[-1], means[-1], c))
-    # Runs that end before GRAD's budget: their final accuracy carried forward (dashed; not trained).
+    # Runs that end before GRAD's budget: their final accuracy carried forward (not trained).
     x_max = cum["KD+GRAD"][-1] / 1e15
     for x_end, y_end, c in ends:
         if x_end < x_max:
-            ax.plot([x_end, x_max], [y_end, y_end], color=c, lw=1.2, ls=(0, (3, 2)))
+            ax.plot([x_end, x_max], [y_end, y_end], color=c, lw=1.4)
     ax.set_xlabel("training PFLOPs")
     ax.set_ylabel("test accuracy (Qwen)")
     ax.set_ylim(0.3, 1.0)
