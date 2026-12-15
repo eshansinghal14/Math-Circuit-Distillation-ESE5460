@@ -172,41 +172,15 @@ where the first term is standard KD at temperature $\tau$, $A_r$ is a row of the
 defined below, $\mathcal{R}$ is the set of matched rows, JSD is the Jensen--Shannon divergence, and the graph term is
 active for the first $T$ training steps $t$. Hyperparameter values are listed in \Cref{app:settings}.
 
-\textbf{Edges.} An MLP neuron $s$ at layer $\ell_s$ and position $p_s$, with activation $a_s$ and output weights
-$w^{\text{out}}_s$, writes $v_s = a_s w^{\text{out}}_s$ into the residual stream. A SwiGLU neuron $t$ reads the
-normalized MLP input $x$ of its layer through $a_t = \mathrm{SiLU}(g_t)\,u_t$, with $g_t = \langle w^{\text{gate}}_t,
-x\rangle$ and $u_t = \langle w^{\text{up}}_t, x\rangle$, so its read direction is
-$e_t = \partial a_t/\partial x = \mathrm{SiLU}(g_t)\,w^{\text{up}}_t + u_t\,\mathrm{SiLU}'(g_t)\,w^{\text{gate}}_t$.
-Following circuit tracing \citep{ameisen2025circuit}, the edge from $s$ to $t$ is
-\begin{equation}
-A_{ts} \;=\; e_t^{\top}\,\frac{\partial x^{(\ell_t)}_{p_t}}{\partial h^{(\ell_s)}_{p_s}}\,v_s ,
-\label{eq:edge}
-\end{equation}
-where $h^{(\ell_s)}$ is the output of the MLP in layer $\ell_s$ and the Jacobian is taken with attention patterns and
-normalization denominators held fixed. The Jacobian passes through every intermediate layer, and attention carries it
-between positions, so edges connect neurons at different tokens. Token embeddings are additional sources, with $v$
-the embedding vector.
-
-\textbf{Supernodes.} Because the two models share no neurons, we group neurons into nodes that both models have. For
-a prompt that ends at a decision token, let $f$ be the teacher's salient logits weighted by its probabilities at
-temperature $\tau$, minus the mean logit. Each token has a \emph{position node}, consisting of its $k$ neurons with the largest influence
-$|a_i\,(w^{\text{out}}_i \cdot \nabla_{h} f)|$ across all layers; the student is scored against the same target. The
-last position additionally has an \emph{output node}, consisting of the $k$ neurons whose direct effect on the logits
-best matches the teacher's output distribution: with $Q$ the teacher's distribution renormalized over its most likely
-tokens $\mathcal{V}$ and $W_U$ the unembedding, neuron $i$ scores
-$-\mathrm{KL}\big(Q \,\Vert\, \mathrm{softmax}_{\mathcal{V}}(a_i\, W_U^{\top} w^{\text{out}}_i)\big)$. The student's
-members are selected once, on the student before distillation, and then held fixed.
-
-\textbf{Routing rows.} Each neuron's inbound edges are normalized over all of its sources,
-$\hat{A}_{ts} = |A_{ts}| / \sum_{s'} |A_{ts'}|$. As in \citet{ameisen2025circuit}, the routing from node $w$ into node
-$u$, with member sets $N_u$ and $N_w$, is
-\begin{equation}
-A[u,w] \;=\; \frac{\sum_{t\in N_u} \phi_t \sum_{s\in N_w} \hat{A}_{ts}}{\sum_{t\in N_u} \phi_t},
-\qquad \phi_t = 1 - \sum_{s\in N_u} \hat{A}_{ts},
-\label{eq:supernode}
-\end{equation}
-where $\phi_t$, the share of $t$'s inbound attribution that comes from outside its own node, keeps a node's internal
-edges from dominating its row. The row $A[u,\cdot]$ is the routing distribution of node $u$.
+\textbf{Routing graph.} Edges follow circuit tracing \citep{ameisen2025circuit}: the edge from neuron $s$ to
+neuron $t$ is the gradient of $t$'s linearized activation with respect to $s$'s write to the residual stream, times
+that write, with attention patterns and normalization denominators held fixed, so that edges cross token positions
+through attention. Because the two models share no neurons, we group neurons into nodes that both models have. The
+\emph{position node} of a token holds its $k$ neurons, across all layers, with the largest gradient-times-activation
+influence on the teacher's prediction, and an \emph{output node} holds the $k$ neurons at the last position whose
+direct effect on the logits best matches the teacher's output distribution. Normalizing each neuron's inbound edges
+into shares and merging them by node gives the routing distribution $A[u,\cdot]$ of node $u$; \Cref{app:graph}
+gives the formulas. The student's members are selected once, before distillation, and then held fixed.
 
 \textbf{Matched rows.} GRAD matches three kinds of rows: the \emph{decision row}, which routes into the position that
 predicts the answer; the row of the \emph{output node}; and the rows of the $m$ content tokens from which the
@@ -217,9 +191,10 @@ predicts correctly and for which both a swapped prompt and the untrained student
 distribution; on CLUTRR this selects the first answer token. Neither rule depends on the prompt format.
 
 \textbf{Gradient and cost.} The loss is differentiated through the student's attribution computation, which
-requires second-order gradients; to bound memory, the computation is repeated chunk by chunk. To reduce cost, the \emph{cheap}
-variant used throughout builds graphs for a subset of each batch and estimates each row from a sample of member
-neurons; it adds about 6 GPU-minutes to a 9-minute KD run.
+requires second-order gradients. We attribute only the matched rows and replay the second-order gradient in
+memory-bounded chunks, but building graphs for every story from every member neuron still takes five to seven times
+as long as a KD run. The \emph{cheap} variant used throughout also samples stories and member neurons, and adds about
+6 GPU-minutes to a 9-minute KD run (\Cref{app:graph-cost}).
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -346,6 +321,96 @@ a workshop paper, in particular on which further task families would make the mu
 \clearpage
 \appendix
 
+\section{Graph construction}
+\label{app:graph}
+
+This section gives the formulas behind the routing graph of \Cref{sec:method} and the implementation that makes it
+affordable inside training.
+
+\subsection{Edges}
+
+An MLP neuron $s$ at layer $\ell_s$ and position $p_s$, with activation $a_s$ and output weights
+$w^{\text{out}}_s$, writes $v_s = a_s w^{\text{out}}_s$ into the residual stream. A SwiGLU neuron $t$ reads the
+normalized MLP input $x$ of its layer through $a_t = \mathrm{SiLU}(g_t)\,u_t$, with $g_t = \langle w^{\text{gate}}_t,
+x\rangle$ and $u_t = \langle w^{\text{up}}_t, x\rangle$, so its read direction is
+$e_t = \partial a_t/\partial x = \mathrm{SiLU}(g_t)\,w^{\text{up}}_t + u_t\,\mathrm{SiLU}'(g_t)\,w^{\text{gate}}_t$.
+Following circuit tracing \citep{ameisen2025circuit}, the edge from $s$ to $t$ is
+\begin{equation}
+A_{ts} \;=\; e_t^{\top}\,\frac{\partial x^{(\ell_t)}_{p_t}}{\partial h^{(\ell_s)}_{p_s}}\,v_s ,
+\label{eq:edge}
+\end{equation}
+where $h^{(\ell_s)}$ is the output of the MLP in layer $\ell_s$ and the Jacobian is taken with attention patterns and
+normalization denominators held fixed. The Jacobian passes through every intermediate layer, and attention carries it
+between positions, so edges connect neurons at different tokens. Token embeddings are additional sources, with $v$
+the embedding vector.
+
+\subsection{Supernodes}
+
+Because the two models share no neurons, we group neurons into nodes that both models have. For
+a prompt that ends at a decision token, let $f$ be the teacher's salient logits weighted by its probabilities at
+temperature $\tau$, minus the mean logit. Each token has a \emph{position node}, consisting of its $k$ neurons with the largest influence
+$|a_i\,(w^{\text{out}}_i \cdot \nabla_{h} f)|$ across all layers; the student is scored against the same target. The
+last position additionally has an \emph{output node}, consisting of the $k$ neurons whose direct effect on the logits
+best matches the teacher's output distribution: with $Q$ the teacher's distribution renormalized over its most likely
+tokens $\mathcal{V}$ and $W_U$ the unembedding, neuron $i$ scores
+$-\mathrm{KL}\big(Q \,\Vert\, \mathrm{softmax}_{\mathcal{V}}(a_i\, W_U^{\top} w^{\text{out}}_i)\big)$. The student's
+members are selected once, on the student before distillation, and then held fixed. Each graph is built over the
+union of all nodes' members: its targets are these neurons, and its sources are these neurons and the token
+embeddings.
+
+\subsection{Routing rows}
+
+Each neuron's inbound edges are normalized over all of the graph's sources,
+$\hat{A}_{ts} = |A_{ts}| / \sum_{s'} |A_{ts'}|$. As in \citet{ameisen2025circuit}, the routing from node $w$ into node
+$u$, with member sets $N_u$ and $N_w$, is
+\begin{equation}
+A[u,w] \;=\; \frac{\sum_{t\in N_u} \phi_t \sum_{s\in N_w} \hat{A}_{ts}}{\sum_{t\in N_u} \phi_t},
+\qquad \phi_t = 1 - \sum_{s\in N_u} \hat{A}_{ts},
+\label{eq:supernode}
+\end{equation}
+where $\phi_t$, the share of $t$'s inbound attribution that comes from outside its own node, keeps a node's internal
+edges from dominating its row. The row $A[u,\cdot]$ is the routing distribution of node $u$.
+
+\subsection{Making the graph term affordable}
+\label{app:graph-cost}
+
+Three costs dominate the graph term: one backward pass per attributed target neuron, a second-order backward pass
+through every attributed row, and the memory that pass holds. Every GRAD run uses the following measures, which leave
+the graph and the loss exact.
+\begin{itemize}
+\item \emph{Matched rows only.} A node's row depends only on the inbound edges of its own members
+(\Cref{eq:supernode}), so edges are computed only into the members of the matched nodes; the other members still
+enter as sources. This removes most of the backward passes.
+\item \emph{Ordered, truncated chunks.} Target neurons are attributed in chunks ordered by layer and position, and
+each chunk's forward pass stops at the highest layer and the last position its targets read.
+\item \emph{One forward pass per chunk.} Instead of a separate forward copy of the sequence for every target, the
+sequence is run forward once and the backward pass is batched over the chunk's targets. This gives the same edges
+and roughly halves the time of the passes that are not differentiated (the teacher's graph and the student's first
+pass); the replayed chunks use it too, at a smaller saving.
+\item \emph{Replayed second-order gradient.} Keeping each chunk's double-backward graph until the loss is
+backpropagated would make memory grow with the number of attributed rows. Instead, the student's adjacency is computed
+without that graph and returned behind an identity whose backward receives $G=\partial\mathcal{L}/\partial A$; it then
+recomputes the rows chunk by chunk with a differentiable graph and backpropagates $\sum_t \langle A_{t\cdot},
+G_{t\cdot}\rangle$ for each chunk. By the chain rule this gives the same parameter gradient at the memory of one chunk;
+a chunk that runs out of memory is retried at half its size.
+\item \emph{Sampled replay rows.} The second-order pass, about 70\% of a graph's time, is replayed on 32 attributed
+rows drawn uniformly without replacement, each weighted by the number of attributed rows divided by 32. This is an
+unbiased estimate of the parameter gradient; the loss value and $G$ remain exact.
+\item \emph{Cached teacher targets.} The teacher's rows are computed once per prompt, without gradients, and stored.
+\end{itemize}
+With these measures alone, the dense variant of \Cref{tab:sweep}, which builds graphs for every story in the batch
+from every member of each matched node, takes 46--67 GPU-minutes per run, against 9 minutes for KD. The cheap variant
+adds two samplings that bring this to about 6 minutes at no loss in accuracy (\Cref{tab:sweep}).
+\begin{itemize}
+\item \emph{Stories.} The graph term covers 8 of the 32 stories in each batch, drawn at random at every step.
+\item \emph{Member neurons.} Each matched row of the student is estimated from 8 of its node's members (24 for the
+output node). To draw $n$ of a node's $N$ members, the members are sorted by position and layer and every
+$(N/n)$-th member is taken from a random start, so each member is equally likely to be drawn and every range of layers is represented; \Cref{eq:supernode} is
+then applied to the sample. The teacher's rows stay exact. On tool-calling graphs, the Jensen--Shannon divergence
+between a sampled and an exact row was 0.002 for a position node and 0.005 for the output node, at about a sixth of
+the cost of the exact graph.
+\end{itemize}
+
 \section{Experimental setup and hyperparameters}
 \label{app:settings}
 
@@ -441,21 +506,10 @@ KD + GRAD & 0.774 & 0.799 & 0.815 & 0.282 \\
 \end{table}
 
 \textbf{GRAD settings.} Unless noted otherwise, all GRAD runs use $k=100$ neurons per node, $m=6$ source rows,
-$\lambda=5$, $T=150$ and $\tau=8$ (\Cref{sec:method}).
-\begin{itemize}
-\item Graph and attribution: attention patterns and RMSNorm denominators are frozen when computing edges; the
-output-node score compares over the teacher's $|\mathcal{V}|=100$ most likely tokens; the JSD is taken over masked,
-renormalized rows.
-\item Loss schedule: the graph term is active for steps $1,\dots,T$; the decision row, the output-node row and the
-$m$ source rows are matched.
-\item Masking and token selection: source columns whose share of the teacher's row has a coefficient of variation
-across prompts of at most 0.8 are masked; decision tokens require a KL divergence above 1 under both the swapped
-prompt and the untrained student.
-\item Cheap sampling: graphs for 8 of the 32 stories in each batch; rows are estimated from 8 sampled members (24 for
-the output node), and the gradient is replayed on 32 rows.
-\item Student membership: fixed on the student before distillation.
-\item Teacher targets: computed once and cached.
-\end{itemize}
+$\lambda=5$, $T=150$, $\tau=8$ and an output-node vocabulary of $|\mathcal{V}|=100$ tokens (\Cref{sec:method},
+\Cref{app:graph}). Filler columns are those whose share of the teacher's row has a coefficient of variation across
+prompts of at most 0.8, and decision tokens require a KL divergence above 1 under both the swapped prompt and the
+untrained student. The sampling sizes of the cheap variant are given in \Cref{app:graph-cost}.
 Graphs are computed in bf16. Training uses float32 master weights with bf16 autocast, AdamW, 10 warm-up steps
 followed by cosine decay to $0.1\times$ the peak learning rate, and gradient clipping at 1. We use float32 master
 weights because with bf16 weights and a learning rate of $10^{-5}$, 82\% of the student's weights never changed
