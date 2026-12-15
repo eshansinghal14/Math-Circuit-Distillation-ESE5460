@@ -172,29 +172,14 @@ where the first term is standard KD at temperature $\tau$, $A_r$ is a row of the
 defined below, $\mathcal{R}$ is the set of matched rows, JSD is the Jensen--Shannon divergence, and the graph term is
 active for the first $T$ training steps $t$. Hyperparameter values are listed in \Cref{app:settings}.
 
-\textbf{Routing graph.} Edges follow circuit tracing \citep{ameisen2025circuit}: the edge from neuron $s$ to
-neuron $t$ is the gradient of $t$'s linearized activation with respect to $s$'s write to the residual stream, times
-that write, with attention patterns and normalization denominators held fixed, so that edges cross token positions
-through attention. Because the two models share no neurons, we group neurons into nodes that both models have. The
-\emph{position node} of a token holds its $k$ neurons, across all layers, with the largest gradient-times-activation
-influence on the teacher's prediction, and an \emph{output node} holds the $k$ neurons at the last position whose
-direct effect on the logits best matches the teacher's output distribution. Normalizing each neuron's inbound edges
-into shares and merging them by node gives the routing distribution $A[u,\cdot]$ of node $u$; \Cref{app:graph}
-gives the formulas. The student's members are selected once, before distillation, and then held fixed.
-
-\textbf{Matched rows.} GRAD matches three kinds of rows: the \emph{decision row}, which routes into the position that
-predicts the answer; the row of the \emph{output node}; and the rows of the $m$ content tokens from which the
-teacher's decision row draws most (\emph{source rows}), which capture the hop before the decision. Columns whose
-share of the teacher's row barely varies across prompts, such as brackets, punctuation and the word ``Question:'',
-are masked, and the remaining shares are renormalized. Decision tokens are the answer tokens that the teacher
-predicts correctly and for which both a swapped prompt and the untrained student give a substantially different
-distribution; on CLUTRR this selects the first answer token. Neither rule depends on the prompt format.
-
-\textbf{Gradient and cost.} The loss is differentiated through the student's attribution computation, which
-requires second-order gradients. We attribute only the matched rows and replay the second-order gradient in
-memory-bounded chunks, but building graphs for every story from every member neuron still takes five to seven times
-as long as a KD run. The \emph{cheap} variant used throughout also samples stories and member neurons, and adds about
-6 GPU-minutes to a 9-minute KD run (\Cref{app:graph-cost}).
+\textbf{Routing graph.} The routing matrix comes from an attribution graph over MLP neurons whose edges follow
+circuit tracing \citep{ameisen2025circuit} and cross token positions through attention. Because the two models share
+no neurons, neurons are grouped into nodes that both models have: one per token position, holding its $k$ most
+influential neurons, and an output node at the last position. Row $A[u,\cdot]$ gives the share of node $u$'s inbound
+attribution that comes from each other node. GRAD matches the rows of the decision token and the output node, and the
+rows of the $m$ content tokens that the decision row draws on most. The loss is differentiated through the student's
+attribution, which requires second-order gradients; with the sampling of \Cref{app:graph}, the graph term adds about
+6 GPU-minutes to a 9-minute KD run.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -373,6 +358,17 @@ A[u,w] \;=\; \frac{\sum_{t\in N_u} \phi_t \sum_{s\in N_w} \hat{A}_{ts}}{\sum_{t\
 \end{equation}
 where $\phi_t$, the share of $t$'s inbound attribution that comes from outside its own node, keeps a node's internal
 edges from dominating its row. The row $A[u,\cdot]$ is the routing distribution of node $u$.
+
+\subsection{Matched rows}
+\label{app:rows}
+
+GRAD matches three kinds of rows: the \emph{decision row}, which routes into the position that
+predicts the answer; the row of the \emph{output node}; and the rows of the $m$ content tokens from which the
+teacher's decision row draws most (\emph{source rows}), which capture the hop before the decision. Columns whose
+share of the teacher's row barely varies across prompts, such as brackets, punctuation and the word ``Question:'',
+are masked, and the remaining shares are renormalized. Decision tokens are the answer tokens that the teacher
+predicts correctly and for which both a swapped prompt and the untrained student give a substantially different
+distribution; on CLUTRR this selects the first answer token. Neither rule depends on the prompt format.
 
 \subsection{Making the graph term affordable}
 \label{app:graph-cost}
