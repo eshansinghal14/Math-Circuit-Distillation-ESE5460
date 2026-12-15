@@ -191,8 +191,8 @@ the relation between two of its characters, one of 18 relation words composed fr
 Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and Llama-3.1-8B-Instruct into
 Llama-3.2-1B-Instruct \citep{dubey2024llama} from 100 training stories, compare against KD with its temperature and
 learning rate tuned on validation data and against MCD, and report exact-match test accuracy. GRAD uses $k=100$,
-$m=6$, $\lambda=5$ and $T=150$ in every run; no single change to them moves accuracy by more than the variation
-between seeds (\Cref{tab:sweep}).
+$m=6$, $\lambda=5$ and $T=150$ in every run; changing any one of them moves accuracy by at most 0.04
+(\Cref{tab:sweep}).
 \Cref{app:settings} gives the full setup.
 
 \textbf{GRAD improves on tuned KD on every seed in both model families} (\Cref{fig:results}a; \Cref{tab:main}).
@@ -528,8 +528,8 @@ All $\sim$31 graphs, sampled members & 8 graphs & 0.778 / 0.820 & 22 \\
 0.468 / 0.448.}
 \end{table}
 
-No single change moves accuracy by more than the variation between seeds ($\sim$0.03). Weights between 1 and 5
-perform equivalently, and a weight of 10 is slightly worse. Source rows contribute at most $\sim$0.02 on CLUTRR. The
+No single change moves seed-1 test accuracy by more than 0.04, comparable to the spread across seeds. Weights
+between 1 and 5 perform equivalently, and a weight of 10 is slightly worse. Source rows contribute at most $\sim$0.02 on CLUTRR. The
 cheap graph performs as well as the dense graph at one eighth of its cost.
 
 \section{MCD port and diagnosis}
@@ -545,18 +545,18 @@ identity and the distance reduces to a random-projection distance between index-
 \end{itemize}
 Transcoders have 4,096 features and are trained for 1,000 steps on the stories of the run; the student's
 transcoders are retrained every 500 steps. The loss weight is ramped up over the first 100 steps. The gradient
-reaches only the student's first layer, that is, its embeddings and first attention block. On the three Qwen seeds, weights of $10^4$, $10^5$ and $10^6$ give 0.585, 0.556 and
-0.508 (KD: 0.611), below KD in all nine runs. A weight of $10^{-9}$ reproduces KD exactly, and with MCD's default
-cross-entropy base loss in place of KD the student reaches only 0.289. To understand why, we measure MCD's target on about 7.9k answer tokens (\Cref{tab:mcd}). The transcoders
-reconstruct their layers well, but teacher feature $i$ and student feature $i$ are unrelated: their mean absolute
-correlation is 0.06, compared with 0.26--0.28 between each teacher feature and its best-matching student feature.
-None of the teacher's 64 largest edges is among the student's 64 largest, and the loss of the real target equals
-that of randomly relabelled targets (ratios of 0.96 and 1.12). MCD's target is therefore scrambled in effect, and its
-outcome matches that of our scrambled control.
+reaches only the student's first layer, that is, its embeddings and first attention block. Our loss and gradient agree
+with a literal copy of the reference training loop (a loss of 0.017611 in both, and a maximum gradient difference of
+$5.8{\times}10^{-11}$).
 
-Our loss and gradient
-agree with a literal copy of the reference training loop (a loss of 0.017611 in both, and a maximum gradient
-difference of $5.8{\times}10^{-11}$).
+On the three Qwen seeds, weights of $10^4$, $10^5$ and $10^6$ give 0.585, 0.556 and 0.508 (KD: 0.611), below KD in
+all nine runs, and a weight of $10^{-9}$ reproduces KD exactly. With MCD's default cross-entropy base loss in place of
+KD, the student reaches 0.289, against 0.313 for cross-entropy alone. To understand why, we measure MCD's target on
+about 7.9k answer tokens (\Cref{tab:mcd}). The transcoders reconstruct their layers well, but teacher feature $i$ and
+student feature $i$ are unrelated: their mean absolute correlation is 0.06, compared with 0.26--0.28 between each
+teacher feature and its best-matching student feature. None of the teacher's 64 largest edges is among the student's
+64 largest, and the loss of the real target equals that of randomly relabelled targets (ratios of 0.96 and 1.12).
+MCD's target is therefore scrambled in effect, and its outcome matches that of our scrambled control.
 
 \begin{table}[h]
 \centering
@@ -615,8 +615,8 @@ places the accuracy of every evaluation at the cumulative FLOPs of its step, app
 three seeds. KD stops improving at about 0.61 after 4 PFLOPs, and KD+MCD at about 0.56. GRAD trails KD during its
 first few PFLOPs, passes KD's best accuracy at 7.5 PFLOPs, and reaches 0.72 at 11.3 PFLOPs, less than KD's full 600
 steps use. Extra compute does not close the gap: on seed 1, KD trained for twice as many steps (about 24 PFLOPs)
-reaches 0.718 against GRAD's 0.820, and denser graphs, which take up to 55 GPU-minutes, do no better than the cheap
-one (\Cref{tab:sweep}). In wall-clock time the graph term adds 6--9 GPU-minutes to a 9-minute KD run, depending on
+reaches 0.718 against GRAD's 0.820, and denser graphs, whose graph term takes 46--67 GPU-minutes, do no better than
+the cheap one (\Cref{tab:sweep}). In wall-clock time the graph term adds 6--9 GPU-minutes to a 9-minute KD run, depending on
 the machine. KD trained on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not
 compute.
 
@@ -632,7 +632,7 @@ the original. All three-seed Qwen results, including MCD, are therefore paired o
 students, GRAD improves on KD by $+0.179$, compared with $+0.154$ on the original six.
 
 \section{Other base objectives, graph distance and forgetting}
-\label{app:pending}
+\label{app:objectives}
 
 \begin{table}[h]
 \centering
