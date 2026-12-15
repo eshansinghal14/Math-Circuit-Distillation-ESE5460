@@ -134,13 +134,9 @@ relevant circuit to be identified for each task. Meta Circuit Distillation \cite
 transcoders on the first and last MLP of each model and defines an edge as the activation of first-layer feature $i$
 times the fixed coupling $\langle w^{\text{dec}}_i, w^{\text{enc}}_j\rangle$ to last-layer feature $j$ at the same
 token. It then compares the teacher's 64 largest edges with the student's edges at the same indices using a sliced
-Wasserstein distance. This design has four limitations. First, features are paired by index across dictionaries that
-are trained independently, so nothing makes teacher feature $i$ and student feature $i$ the same feature. Second, an
-edge connects two layers at one token through the direct path, bypassing the intermediate layers and attention, and
-therefore cannot represent which tokens an answer is read from. Third, because the coupling is constant and the
-transcoders are frozen, the loss reaches the student only through its first layer. Finally, its reported gains of
-0.3--4 win-rate points are obtained with 20k prompts, a regime in which our results predict little room for
-improvement, and are not compared against a shuffled-circuit control. GRAD addresses each of these points.
+Wasserstein distance. Features are paired by index across independently trained dictionaries, and
+an edge joins two layers at one token, bypassing attention, so it cannot show which tokens an answer is read from;
+its reported gains (0.3--4 win-rate points with 20k prompts) also lack a shuffled-circuit control.
 
 \section{Method: GRAD}
 \label{sec:method}
@@ -218,13 +214,10 @@ explanation that the graph term acts as a generic regularizer.
 
 \textbf{The improvement holds for other distillation objectives.}
 \label{sec:objectives}
-We replace the KD term by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or
-DistiLLM \citep{ko2024distillm}, keeping the graph term unchanged. Each objective alone reaches an accuracy of about
-0.60, similar to KD. This is expected on CLUTRR: an answer is a single relation word with no chain of thought, so
-on-policy sampling has no generated sequence whose exposure bias it could correct, and the objectives differ from KD
-only in the divergence applied to one token's distribution. The comparison therefore tests whether GRAD combines with
-these objectives, not the objectives' own advantages. Adding GRAD raises them to 0.80, 0.72 and 0.79 respectively, improving 11 of the 12 paired
-seeds (\Cref{tab:objectives}).
+Replacing KD by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM
+\citep{ko2024distillm} gives about 0.60 alone, like KD, and adding GRAD raises them to 0.80, 0.72 and 0.79 (11 of 12
+seed pairs; \Cref{tab:objectives}). With one-word answers and no chain of thought, these objectives differ from KD
+only in the divergence on one token, so this tests whether GRAD combines with them rather than their own advantages.
 
 \textbf{The improvement is largest when data are scarce.} As the number of training stories grows from 50 to 100, 200
 and 400 (\Cref{fig:results}b), the gain of GRAD over KD is +0.10, +0.15, +0.05 and +0.01, and it vanishes once KD
@@ -263,12 +256,6 @@ chain of thought, whose sampled tokens vary from one generation to the next and 
 that determines the answer; without a reliable way to identify the tokens that do, the graph's targets are dominated
 by this noise. Finally, distillation on CLUTRR erases the students' ability on unrelated tasks such as GSM8K, with or
 without the graph term (\Cref{tab:forget}), and the largest model we study has 8B parameters.
-
-\textbf{Conclusion.} We introduced GRAD, which distills a teacher's internal routing, read out as an attribution graph over token
-positions, alongside its outputs. In a low-data regime on a multi-hop reasoning task, GRAD outperforms tuned KD on every seed in two model families and improves on-policy distillation, GKD and DistiLLM, whereas a scrambled graph and an
-index-matched circuit target do not. Since the benefit is largest when labelled data are scarce, we view routing
-supervision as a complement to output distillation in the low-data regime that distillation for specialized tasks
-often faces.
 
 \section*{AI Use Statement}
 We used Claude Code (Anthropic's Claude Opus 5.5) throughout: to implement and test the training code (including
