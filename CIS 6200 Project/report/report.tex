@@ -105,10 +105,9 @@ tuned KD baseline on every seed in two model families in a low-data regime, and 
 replaced by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM
 \citep{ko2024distillm} (\Cref{sec:results}).
 \item With a scrambled-graph control and a study of training-set size, we show that the gain comes from the content
-of the teacher's routing rather than from an additional loss, and that it vanishes once data are plentiful
-(\Cref{sec:results}).
-\item We diagnose why Meta Circuit Distillation does not improve on KD in this setting: its index-matched target is,
-in effect, scrambled (\Cref{sec:mcd}).
+of the teacher's routing rather than from an additional loss, and that it vanishes once data are plentiful; the
+closest prior method, Meta Circuit Distillation, does not improve on KD because its index-matched target is in effect
+scrambled (\Cref{sec:results}).
 \end{itemize}
 
 \section{Related Work}
