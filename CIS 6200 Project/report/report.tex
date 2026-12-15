@@ -49,18 +49,17 @@ Praneel Varshney \\
 \lhead{\small CIS 6200: Emerging Theory of LLMs \hfill Final Project Report}
 
 \begin{abstract}
-Knowledge distillation (KD) trains a small student to reproduce the output distribution of a larger teacher, but when
-training data are scarce, many internal computations reproduce the same outputs, and most of them generalize poorly.
-We propose GRAD (GRaph Attribution Distillation), which additionally supervises the student with the teacher's
-computation, read out as an attribution graph. For each prediction, GRAD groups each model's MLP neurons into one
-node per token position, measures how much attribution reaches the answer from every earlier token, and trains the
-student to match the teacher's distribution of these routing shares, differentiating through the student's own
-attribution graph. Because the nodes are token positions rather than features, the two graphs align through the
-shared input, without any correspondence between the models' features. On CLUTRR, a multi-hop relational reasoning benchmark, in a low-data regime of 100 training stories, GRAD raises test accuracy over a tuned KD baseline from 0.64 to 0.80 for
-Qwen2.5 and from 0.58 to 0.70 for Llama-3. The gain holds when KD is replaced by on-policy distillation, GKD or DistiLLM, and reverses when
-the teacher's graph is scrambled, whereas Meta Circuit Distillation, which pairs features by index, does not improve
-on KD. These results suggest that a teacher's internal routing is a useful source of supervision precisely where its
-outputs are least informative: when labelled data are scarce.
+Knowledge distillation (KD) trains a student to match a teacher's outputs, but with few training examples many
+internal computations fit those outputs, and most of them generalize poorly. We propose GRAD (GRaph Attribution
+Distillation), which also supervises the student with the teacher's computation, read out as an attribution graph.
+GRAD groups each model's MLP neurons into one node per token position and trains the student to match the teacher's
+routing: the share of attribution that reaches the answer from each earlier token. Because the nodes are token
+positions rather than features, the two graphs align through the shared input, without any feature correspondence.
+On CLUTRR, a multi-hop reasoning benchmark, in a low-data regime of 100 training stories, GRAD improves test accuracy
+over tuned KD by 0.15 for Qwen2.5 and 0.12 for Llama-3. The gain holds with on-policy distillation, GKD or DistiLLM
+in place of KD and turns into a loss when the teacher's graph is scrambled, whereas Meta Circuit Distillation, which
+pairs features by index, does not improve on KD. A teacher's internal routing is thus a useful training signal
+precisely where its outputs are least informative: when labelled data are scarce.
 \end{abstract}
 
 \section{Introduction}
