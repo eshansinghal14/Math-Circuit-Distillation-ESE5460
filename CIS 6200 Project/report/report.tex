@@ -199,7 +199,8 @@ the relation between two of its characters, one of 18 relation words composed fr
 Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and Llama-3.1-8B-Instruct into
 Llama-3.2-1B-Instruct \citep{dubey2024llama} from 100 training stories, compare against KD with its temperature and
 learning rate tuned on validation data and against MCD, and report exact-match test accuracy. GRAD uses $k=100$,
-$m=6$, $\lambda=5$ and $T=150$ throughout, fixed during development on other tasks and not tuned on CLUTRR.
+$m=6$, $\lambda=5$ and $T=150$ in every run; no single change to them moves accuracy by more than the variation
+between seeds (\Cref{tab:sweep}).
 \Cref{app:settings} gives the full setup.
 
 \textbf{GRAD improves on tuned KD on every seed in both model families} (\Cref{fig:results}a; \Cref{tab:main}).
@@ -411,8 +412,7 @@ order, and all comparisons are paired on the same fine-tuned student.
 
 \textbf{Baselines.} We tune the KD temperature and learning rate on the validation set (\Cref{tab:kdtune}) and use
 the best setting, $\tau=8$ and a learning rate of $3{\cdot}10^{-5}$, for every method. The temperature matters most:
-raising it from 1 to 8 increases validation accuracy from 0.37 to 0.65. GRAD's hyperparameters are taken unchanged
-from its development on other tasks (\Cref{app:history}); none was tuned on CLUTRR. For MCD we port the
+raising it from 1 to 8 increases validation accuracy from 0.37 to 0.65. GRAD uses the same hyperparameters in every run (below); \Cref{tab:sweep} varies them one at a time. For MCD we port the
 released code, verify that it reproduces the reference training loop to within $10^{-10}$ (\Cref{app:mcd}), and run
 it at its published weight of $10^{5}$ as well as with other weights and base losses.
 
