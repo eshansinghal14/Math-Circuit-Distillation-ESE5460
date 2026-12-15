@@ -205,17 +205,15 @@ are given in \Cref{app:settings}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_results.pdf}\\[-1pt]
-\includegraphics[width=\linewidth]{figures/fig_dynamics.pdf}
-\caption{(a, b) Test accuracy with 100 training stories. Dots are seeds, lines connect the methods of one seed, and
-bars are means; (a) shows the three Qwen seeds on which MCD was also run (\Cref{app:students} gives all six). (c) Test accuracy as a function of the number of training stories (seeds 1--3; mean and range).
-(d) Validation accuracy during training (Qwen, seeds 1--3). (e) Both methods fit the teacher's outputs on the
-training set equally well, and the graph loss falls tenfold while its term is active. (f) Seed-1 test accuracy
-against GPU minutes per run; graph time is added to a 9-minute KD run.}
+\includegraphics[width=\linewidth]{figures/fig_results.pdf}
+\caption{(a) Test accuracy with 100 training stories for both model pairs: mean and standard error over seeds 1--3
+(\Cref{app:students} gives the six-seed Qwen result). (b) Qwen test accuracy against the number of training stories
+(mean and standard error, seeds 1--3). (c) Seed-1 test accuracy against GPU minutes per run, with graph time added to
+a 9-minute KD run.}
 \label{fig:results}
 \end{figure}
 
-\textbf{GRAD improves on tuned KD on every seed in both model families} (\Cref{fig:results}a,b; \Cref{tab:main}).
+\textbf{GRAD improves on tuned KD on every seed in both model families} (\Cref{fig:results}a; \Cref{tab:main}).
 Over six Qwen seeds, evaluated on all 1,500 test stories (\Cref{app:students}), GRAD raises accuracy from 0.642 to 0.796 (+0.154), and
 every seed improves, by 0.09 to 0.24 (paired $t\approx7$). On Llama, without re-tuning the KD settings, GRAD
 improves accuracy by 0.116 on all three seeds. The gain is similar at two, three and four hops (+0.16, +0.16 and
@@ -225,7 +223,7 @@ accuracy ranges from 0.75 to 0.82 with GRAD, compared with 0.56 to 0.71 with KD.
 
 \textbf{The improvement comes from the content of the routing.} When every row of the teacher's graph is randomly
 permuted, the same loss, with the same weight and schedule, lowers accuracy below KD on every seed (0.465 against
-0.611; \Cref{fig:results}d, \Cref{tab:controls}). An incorrect routing target therefore hurts the student, which rules out the
+0.611; \Cref{tab:controls}, \Cref{fig:dynamics}a). An incorrect routing target therefore hurts the student, which rules out the
 explanation that the graph term acts as a generic regularizer.
 
 \textbf{The improvement holds for other distillation objectives.}
@@ -239,7 +237,7 @@ these objectives, not the objectives' own advantages. Adding GRAD raises them to
 seeds (\Cref{tab:objectives}).
 
 \textbf{The improvement is largest when data are scarce.} As the number of training stories grows from 50 to 100, 200
-and 400 (\Cref{fig:results}c), the gain of GRAD over KD is +0.10, +0.15, +0.05 and +0.01, and it vanishes once KD
+and 400 (\Cref{fig:results}b), the gain of GRAD over KD is +0.10, +0.15, +0.05 and +0.01, and it vanishes once KD
 approaches the teacher.
 
 \subsection{Comparison with Meta Circuit Distillation}
@@ -257,7 +255,7 @@ outcome matches that of our scrambled control.
 
 \subsection{Computational cost}
 
-\Cref{fig:results}f places every seed-1 variant of the graph term by its GPU time. The cheap variant takes 15 minutes
+\Cref{fig:results}c places every seed-1 variant of the graph term by its GPU time. The cheap variant takes 15 minutes
 and reaches 0.820, whereas KD trained for twice as many steps takes 18 minutes and reaches 0.718, so the improvement
 is not a consequence of additional compute. Denser graphs, which take up to 55 minutes, reach 0.79--0.83. KD trained
 on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not compute.
@@ -265,8 +263,8 @@ on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data
 \section{Discussion}
 \label{sec:why}
 
-\textbf{Why does matching the routing help?} We see three reasons. First, matching outputs is underdetermined when examples are few. KD and GRAD reach the same KD loss on the training stories (\Cref{fig:results}e) but differ by 0.15 in
-held-out accuracy (\Cref{fig:results}d). The graph term does not help the student fit the teacher; instead, it
+\textbf{Why does matching the routing help?} We see three reasons. First, matching outputs is underdetermined when examples are few. KD and GRAD reach the same KD loss on the training stories (\Cref{fig:dynamics}b) but differ by 0.15 in
+held-out accuracy (\Cref{fig:dynamics}a). The graph term does not help the student fit the teacher; instead, it
 selects, among solutions that fit equally well, one that computes the answer in the way the teacher does. Second, the
 routing target carries more information per example. An answer is one of 18 words, whereas a row is a distribution
 over the content tokens of the story: which names and relation words the answer is read from and, through the
@@ -651,6 +649,24 @@ MCD loss, real target / index-permuted targets & 0.96 & 1.12 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Training dynamics}
+\label{app:dynamics}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig_dynamics.pdf}
+\caption{Training dynamics on Qwen (mean over seeds 1--3). (a) Validation accuracy during training; the shaded region
+marks the steps on which the graph term is active. (b) KD loss on the training stories for KD and KD+GRAD, and the
+graph loss while it is active. Both methods fit the teacher's outputs on the training stories equally well, while
+their held-out accuracy differs.}
+\label{fig:dynamics}
+\end{figure}
+
+GRAD's advantage forms while the graph term is active and persists after it is switched off, and the scrambled
+target falls below KD from the first evaluation after step 0 (\Cref{fig:dynamics}a). The KD loss on the training stories is the
+same with and without the graph term (\Cref{fig:dynamics}b), so the graph term changes which solution the student
+reaches rather than how well it fits the teacher (\Cref{sec:why}).
 
 \section{Students and seeds}
 \label{app:students}

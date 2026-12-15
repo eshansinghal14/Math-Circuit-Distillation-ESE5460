@@ -214,54 +214,64 @@ def method(width: float = 5.5, height: float = 1.7) -> None:
 # Main results
 # ─────────────────────────────────────────────────────────────────────────────
 
-def paired_panel(ax, base: str, kd: str, mcd: str, grad: str, seeds, title: str, teacher: float) -> None:
-    arms = [("fine-tuned\nstudent", None, SFT_C), ("KD", kd, KD_C), ("KD\n+MCD", mcd, MCD_C), ("KD\n+GRAD", grad, GR_C)]
-    vals = []
-    for label, tag, c in arms:
-        vals.append([start(base, kd, s) if tag is None else final(base, tag, s) for s in seeds])
-    for k, s in enumerate(seeds):
-        ax.plot(range(len(arms)), [v[k] for v in vals], color="#c9c8c1", lw=0.7, zorder=1)
-    for i, ((label, _, c), v) in enumerate(zip(arms, vals)):
-        ax.scatter([i] * len(v), v, s=16, color=c, edgecolor="white", linewidth=0.5, zorder=3)
-        m = st.mean(v)
-        ax.plot([i - 0.22, i + 0.22], [m, m], color=c, lw=2.0, zorder=2, solid_capstyle="round")
-        ax.text(i + 0.26, m, f"{m:.2f}", va="center", ha="left", fontsize=6.5, color=INK)
-    ax.axhline(teacher, color=INK2, lw=0.8, ls=(0, (3, 2)))
-    ax.text(len(arms) - 0.55, teacher - 0.012, f"teacher {teacher:.2f}", ha="right", va="top", fontsize=6.3,
-            color=INK2)
-    ax.set_xticks(range(len(arms)))
-    ax.set_xticklabels([a[0] for a in arms], fontsize=6.2)
-    ax.set_xlim(-0.4, len(arms) - 0.35)
+def se(v) -> float:
+    """Standard error of the mean."""
+    return st.stdev(v) / len(v) ** 0.5 if len(v) > 1 else 0.0
+
+
+def main_panel(ax) -> None:
+    """Both model pairs on one axis: per method, mean test accuracy with standard-error bars."""
+    pairs = (("Qwen2.5 1.5B→0.5B", QW, "kdre", "mcdw1e5", "g8re", INK, "o", -0.13, "white"),
+             ("Llama-3 8B→1B", LL, "kdwt8lr3", "mcdw1e5", "g8rsB", INK2, "s", 0.13, None))
+    labels = ["fine-tuned\nstudent", "KD", "KD\n+MCD", "KD\n+GRAD"]
+    for name, base, kd, mcd, grad, c, mk, dx, face in pairs:
+        means, errs = [], []
+        for tag in (None, kd, mcd, grad):
+            v = [start(base, kd, sd) if tag is None else final(base, tag, sd) for sd in (1, 2, 3)]
+            means.append(st.mean(v)); errs.append(se(v))
+        xs = [i + dx for i in range(4)]
+        ax.errorbar(xs, means, yerr=errs, fmt=mk, color=c, mfc=face or c, mec=c, ms=4, mew=0.9, elinewidth=0.9,
+                    capsize=2, label=name, zorder=3)
+    ax.axhline(0.99, color=INK2, lw=0.8, ls=(0, (3, 2)))
+    ax.text(3.45, 0.975, "teachers 0.99", ha="right", va="top", fontsize=6.2, color=INK2)
+    ax.set_xticks(range(4))
+    ax.set_xticklabels(labels, fontsize=6.2)
+    ax.set_xlim(-0.5, 3.5)
     ax.set_ylim(0.3, 1.02)
-    ax.set_title(title, loc="left")
+    ax.set_ylabel("test accuracy")
+    ax.set_title("(a) main results (100 stories)", loc="left")
     ax.grid(axis="x", visible=False)
+    ax.legend(loc="lower right", frameon=False, handlelength=1.0, fontsize=5.9, borderaxespad=0.2)
 
 
-def results(width: float = 5.5, height: float = 1.62) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(width, height), gridspec_kw={"width_ratios": [1, 1, 1.15]})
-    paired_panel(axes[0], QW, "kdre", "mcdw1e5", "g8re", (1, 2, 3), "(a) Qwen2.5 1.5B → 0.5B", 0.99)
-    paired_panel(axes[1], LL, "kdwt8lr3", "mcdw1e5", "g8rsB", (1, 2, 3), "(b) Llama-3.1-8B → 3.2-1B", 0.992)
-    axes[0].set_ylabel("test accuracy (100 stories)")
-    axes[1].set_yticklabels([])
-    ax = axes[2]
+def data_panel(ax) -> None:
     ns = [50, 100, 200, 400]
     for tag, c, lab, mk in (("kdwt8lr3", KD_C, "KD", "o"), ("g8rsB", GR_C, "KD+GRAD", "D")):
-        means, lo, hi = [], [], []
+        means, errs = [], []
         for n in ns:
-            v = [final(QW, tag, s, n) for s in (1, 2, 3)]
-            means.append(st.mean(v)); lo.append(min(v)); hi.append(max(v))
-        ax.fill_between(ns, lo, hi, color=c, alpha=0.15, lw=0)
-        ax.plot(ns, means, color=c, marker=mk, markersize=3.5, label=lab)
-    sft = [st.mean(start(QW, "kdwt8lr3", s, n) for s in (1, 2, 3)) for n in ns]
-    ax.plot(ns, sft, color=SFT_C, marker="s", markersize=3, lw=1.0, label="fine-tuned student")
+            v = [final(QW, tag, sd, n) for sd in (1, 2, 3)]
+            means.append(st.mean(v)); errs.append(se(v))
+        ax.errorbar(ns, means, yerr=errs, color=c, marker=mk, markersize=3.5, capsize=2, elinewidth=0.9, label=lab)
+    sft = [[start(QW, "kdwt8lr3", sd, n) for sd in (1, 2, 3)] for n in ns]
+    ax.errorbar(ns, [st.mean(v) for v in sft], yerr=[se(v) for v in sft], color=SFT_C, marker="s", markersize=3,
+                lw=1.0, capsize=2, elinewidth=0.9, label="fine-tuned student")
     ax.axhline(0.99, color=INK2, lw=0.8, ls=(0, (3, 2)))
     ax.set_xscale("log", base=2)
     ax.set_xticks(ns)
     ax.set_xticklabels([str(n) for n in ns])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_xlabel("training stories (log scale)")
+    ax.set_ylabel("test accuracy (Qwen)")
     ax.set_ylim(0.2, 1.02)
-    ax.set_title("(c) Qwen pair: amount of data", loc="left")
-    ax.legend(loc="lower right", frameon=False, handlelength=1.6)
+    ax.set_title("(b) amount of data", loc="left")
+    ax.legend(loc="lower right", frameon=False, handlelength=1.6, fontsize=5.9)
+
+
+def results(width: float = 5.5, height: float = 1.75) -> None:
+    fig, axes = plt.subplots(1, 3, figsize=(width, height), gridspec_kw={"width_ratios": [1.15, 1, 1.1]})
+    main_panel(axes[0])
+    data_panel(axes[1])
+    compute_panel(axes[2])
     fig.tight_layout(w_pad=0.6)
     save(fig, "fig_results")
 
@@ -284,36 +294,7 @@ def smooth(v, k: int = 15):
     return out
 
 
-def dynamics(width: float = 5.5, height: float = 1.62) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(width, height), gridspec_kw={"width_ratios": [1, 1, 1.15]})
-    ax = axes[0]
-    ax.axvspan(0, 150, color="#fbe3d6", alpha=0.6, lw=0)
-    ax.text(75, 0.9, "graph on", ha="center", va="top", fontsize=5.8, color=INK2)
-    for tag, c, lab in (("kdre", KD_C, "KD"), ("mcdw1e5", MCD_C, "KD+MCD"), ("g8re", GR_C, "KD+GRAD")):
-        x, y = mean_curve(QW, tag, (1, 2, 3), "accuracy_clutrr_val")
-        ax.plot(x, y, color=c, label=lab, marker="o", markersize=2)
-    x, y = mean_curve(QW, "g8rescr", (1, 2, 3), "accuracy_clutrr_val")
-    ax.plot(x, y, color=SCR_C, ls=(0, (3, 1.5)), label="scrambled target")
-    ax.set_xlabel("step")
-    ax.set_ylabel("validation accuracy")
-    ax.set_ylim(-0.1, 0.92)
-    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
-    ax.set_title("(d) accuracy during training", loc="left")
-    ax.legend(loc="lower right", frameon=False, handlelength=1.3, fontsize=5.6, labelspacing=0.25)
-    ax = axes[1]
-    for tag, c, lab in (("kdre", KD_C, "KD"), ("g8re", GR_C, "KD+GRAD")):
-        runs = [run(QW, f"clutrr-{tag}-n100-st600-s{s}") for s in (1, 2, 3)]
-        y = [st.mean(r["step_kl_loss"][i] for r in runs) for i in range(600)]
-        ax.plot(range(1, 601), smooth(y), color=c, label=f"KD loss, {lab}")
-    runs = [run(QW, f"clutrr-g8re-n100-st600-s{s}") for s in (1, 2, 3)]
-    g = [st.mean(r["step_graph_loss"][i] for r in runs) for i in range(150)]
-    ax.plot(range(1, 151), [v * 10 for v in smooth(g)], color=GR_C, ls=(0, (3, 1.5)), label="graph loss ×10")
-    ax.set_yscale("log")
-    ax.set_xlabel("step")
-    ax.set_ylabel("loss on training stories")
-    ax.set_title("(e) training losses", loc="left")
-    ax.legend(loc="upper right", frameon=False, handlelength=1.3, fontsize=5.8, labelspacing=0.25)
-    ax = axes[2]
+def compute_panel(ax) -> None:
     kd_min = 9.0         # a 600-step KD run on the RTX 5090, 13 evaluations included (queue log)
 
     def graph_min(tag, seed=1):
@@ -325,9 +306,9 @@ def dynamics(width: float = 5.5, height: float = 1.62) -> None:
         ("KD, 1,200 steps", 17.9, run(QW, "clutrr-kdwt8lr3-n100-st1200-s1")["accuracy"][-1], KD_C, "o", (4, -7)),
         ("KD, 200 stories", kd_min, final(QW, "kdwt8lr3", 1, 200), KD_C, "^", (4, 0)),
     ]
-    for lab, tag, off in (("4 graphs/step", "cBg4", (-20, -8)), ("8 (recipe)", "g8rsB", (-30, 7)),
-                          ("16/step", "cBg16", (-4, -8)), ("8, all members", "g8B", (-22, 9)),
-                          ("all 31, sampled", "rsB", (-14, -8)), ("dense", "gradwB", (-8, 7))):
+    for lab, tag, off in (("4 graphs/step", "cBg4", (-22, -8)), ("recipe", "g8rsB", (-10, 8)),
+                          ("16/step", "cBg16", (-8, -8)), ("all members", "g8B", (-6, 8)),
+                          ("all stories", "rsB", (-10, -8)), ("dense", "gradwB", (-12, 8))):
         pts.append((lab, kd_min + graph_min(tag), final(QW, tag, 1), GR_C, "D", off))
     for lab, m, a, c, mk, off in pts:
         ax.scatter([m], [a], color=c, marker=mk, s=14, zorder=3, edgecolor="white", linewidth=0.4)
@@ -340,8 +321,39 @@ def dynamics(width: float = 5.5, height: float = 1.62) -> None:
     ax.set_xlabel("GPU minutes per run (RTX 5090)")
     ax.set_ylabel("test accuracy (seed 1)")
     ax.set_ylim(0.68, 0.92)
-    ax.set_title("(f) accuracy against compute", loc="left")
-    fig.tight_layout(w_pad=0.6)
+    ax.set_title("(c) accuracy against compute", loc="left")
+
+
+def dynamics(width: float = 4.2, height: float = 1.7) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(width, height))
+    ax = axes[0]
+    ax.axvspan(0, 150, color="#fbe3d6", alpha=0.6, lw=0)
+    ax.text(75, 0.9, "graph on", ha="center", va="top", fontsize=5.8, color=INK2)
+    for tag, c, lab in (("kdre", KD_C, "KD"), ("mcdw1e5", MCD_C, "KD+MCD"), ("g8re", GR_C, "KD+GRAD")):
+        x, y = mean_curve(QW, tag, (1, 2, 3), "accuracy_clutrr_val")
+        ax.plot(x, y, color=c, label=lab, marker="o", markersize=2)
+    x, y = mean_curve(QW, "g8rescr", (1, 2, 3), "accuracy_clutrr_val")
+    ax.plot(x, y, color=SCR_C, ls=(0, (3, 1.5)), label="scrambled target")
+    ax.set_xlabel("step")
+    ax.set_ylabel("validation accuracy")
+    ax.set_ylim(-0.1, 0.92)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+    ax.set_title("(a) accuracy during training", loc="left")
+    ax.legend(loc="lower right", frameon=False, handlelength=1.3, fontsize=5.6, labelspacing=0.25)
+    ax = axes[1]
+    for tag, c, lab in (("kdre", KD_C, "KD"), ("g8re", GR_C, "KD+GRAD")):
+        runs = [run(QW, f"clutrr-{tag}-n100-st600-s{s}") for s in (1, 2, 3)]
+        y = [st.mean(r["step_kl_loss"][i] for r in runs) for i in range(600)]
+        ax.plot(range(1, 601), smooth(y), color=c, label=f"KD loss, {lab}")
+    runs = [run(QW, f"clutrr-g8re-n100-st600-s{s}") for s in (1, 2, 3)]
+    g = [st.mean(r["step_graph_loss"][i] for r in runs) for i in range(150)]
+    ax.plot(range(1, 151), [v * 10 for v in smooth(g)], color=GR_C, ls=(0, (3, 1.5)), label="graph loss ×10")
+    ax.set_yscale("log")
+    ax.set_xlabel("step")
+    ax.set_ylabel("loss on training stories")
+    ax.set_title("(b) training losses", loc="left")
+    ax.legend(loc="upper right", frameon=False, handlelength=1.3, fontsize=5.8, labelspacing=0.25)
+    fig.tight_layout(w_pad=0.8)
     save(fig, "fig_dynamics")
 
 
