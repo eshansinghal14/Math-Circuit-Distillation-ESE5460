@@ -247,7 +247,10 @@ explanation that the graph term acts as a generic regularizer.
 \label{sec:objectives}
 We replace the KD term by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or
 DistiLLM \citep{ko2024distillm}, keeping the graph term unchanged. Each objective alone reaches an accuracy of about
-0.60, similar to KD. Adding GRAD raises them to 0.80, 0.72 and 0.79 respectively, improving 11 of the 12 paired
+0.60, similar to KD. This is expected on CLUTRR: an answer is a single relation word with no chain of thought, so
+on-policy sampling has no generated sequence whose exposure bias it could correct, and the objectives differ from KD
+only in the divergence applied to one token's distribution. The comparison therefore tests whether GRAD combines with
+these objectives, not the objectives' own advantages. Adding GRAD raises them to 0.80, 0.72 and 0.79 respectively, improving 11 of the 12 paired
 seeds (\Cref{tab:objectives}).
 
 \textbf{The improvement is largest when data are scarce.} As the number of training stories grows from 50 to 100, 200
@@ -708,9 +711,8 @@ KD + GRAD, KL instead of JSD between rows & 0.776 / 0.730 / 0.730 & 0.745 (3/3) 
 
 On-policy samples are drawn from the student at temperature 1, with at most 8 new tokens and truncation at the
 end-of-sequence token. Our DistiLLM is simplified: it is trained off-policy, without the adaptive schedule of
-student-generated outputs. On their own, none of the three objectives outperforms tuned KD on this task. A likely
-reason is that each answer is a single word following a fixed story, so on-policy sampling has no exposure bias to
-correct, and the objectives differ only in the divergence applied to one token's distribution. With the graph term,
+student-generated outputs. On their own, none of the three objectives outperforms tuned KD on this task (\Cref{sec:results}). With the graph
+term,
 all objectives except GKD reach $\sim$0.79, and every objective gains most on the difficult seed-2 student ($+0.32$ to
 $+0.34$). Using the KL divergence instead of the JSD to compare graphs lowers accuracy on every seed (0.745 against
 0.791).
