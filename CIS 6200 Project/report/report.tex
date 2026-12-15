@@ -230,13 +230,11 @@ seeds (\Cref{tab:objectives}).
 and 400 (\Cref{fig:results}b), the gain of GRAD over KD is +0.10, +0.15, +0.05 and +0.01, and it vanishes once KD
 approaches the teacher.
 
-\subsection{Comparison with Meta Circuit Distillation}
+\textbf{MCD does not improve on KD.}
 \label{sec:mcd}
-
-MCD does not improve on KD in our setting. At its published weight it lowers accuracy on all three Qwen seeds
-($-0.055$) and leaves Llama unchanged ($+0.005$), and none of the weights or base losses we tried helps. Its target
-explains why: teacher and student features with the same index are unrelated, so the loss on the real target equals
-the loss on randomly relabelled targets, and MCD behaves like our scrambled control (\Cref{app:mcd}).
+At its published weight it lowers accuracy on Qwen ($-0.055$, 0/3 seeds) and leaves Llama unchanged ($+0.005$), and
+no other weight or base loss helps. Teacher and student features with the same index are unrelated, so its target is
+in effect scrambled (\Cref{app:mcd}).
 
 \textbf{Compute.} GRAD's gain is not a matter of training compute. A step with the graph term costs 3.7 times a KD
 step, so over 600 steps GRAD uses 1.67 times the FLOPs of KD (KD+MCD: 1.12 times). Yet KD and KD+MCD stop improving
