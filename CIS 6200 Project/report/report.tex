@@ -85,10 +85,9 @@ can matching the teacher's attribution graph train a student that generalizes be
 Using attribution graphs as a training signal raises two difficulties. First, the teacher and the student differ in
 width and share no neurons or features, so the nodes of their graphs have no natural correspondence. Second, the loss
 must be differentiable with respect to the student's parameters and cheap enough to evaluate during training. Prior
-circuit-distillation methods resolve the first difficulty by pairing features by index across separately trained
-dictionaries \citep{luo2026mcd} or by aligning circuit components identified for a specific task
-\citep{wadhwa2025circuit}. We show that the first of these choices yields a target that carries no more information
-about the teacher than a random relabelling (\Cref{sec:mcd}).
+circuit-distillation methods sidestep the first difficulty by pairing features by index or by aligning components
+identified for a specific task \citep{luo2026mcd,wadhwa2025circuit}; we discuss their limitations in
+\Cref{sec:related}.
 
 Our method, GRAD (GRaph Attribution Distillation), adds to the KD objective a loss on the teacher's
 \emph{routing}. GRAD groups each model's MLP neurons into supernodes that both models share, one per token position
@@ -113,6 +112,7 @@ in effect, scrambled (\Cref{sec:mcd}).
 \end{itemize}
 
 \section{Related Work}
+\label{sec:related}
 
 \textbf{Distillation of language models.} Sequence-level KD trains the student on teacher generations
 \citep{kim2016seqkd}, MiniLLM minimizes the reverse KL divergence \citep{gu2024minillm}, GKD evaluates the divergence
@@ -145,12 +145,7 @@ improvement, and are not compared against a shuffled-circuit control. GRAD addre
 \section{Method: GRAD}
 \label{sec:method}
 
-GRAD adds to KD a loss on \emph{routing}: for each training prompt, how much the teacher's computation at the answer
-draws on each earlier token. Three design choices distinguish it from the methods above. Its nodes are token positions
-and an output node, which both models possess, so the correspondence between the two graphs is given by the shared
-input. The quantities it compares are shares of attribution that sum to one, so they have no dependence on model
-width. Its edges follow circuit tracing through every layer, with attention carrying them between positions, so a row
-of the graph records which tokens of the context the answer is computed from. \Cref{fig:method} illustrates the
+We now define the objective and the routing matrix on which it operates; \Cref{fig:method} illustrates the
 construction.
 
 \begin{figure}[t]
