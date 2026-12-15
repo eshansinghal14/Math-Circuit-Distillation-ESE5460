@@ -325,20 +325,17 @@ def cumulative_flops(n_steps: int = 600) -> dict:
 def compute_panel(ax) -> None:
     """Test accuracy over training against cumulative training FLOPs (Qwen, seeds 1-3, mean and standard error)."""
     cum = cumulative_flops()
-    ends = []
+    x_max = cum["KD+GRAD"][-1] / 1e15
     for tag, c, lab, mk in (("kdre", KD_C, "KD", "o"), ("mcdw1e5", MCD_C, "KD+MCD", "s"), ("g8re", GR_C, "KD+GRAD", "D")):
         runs = [run(QW, f"clutrr-{tag}-n100-st600-s{sd}") for sd in (1, 2, 3)]
         steps = runs[0]["accuracy_step"]
         vals = [[r["accuracy"][i] for r in runs] for i in range(len(steps))]
         xs = [cum[lab][stp] / 1e15 for stp in steps]
         means = [st.mean(v) for v in vals]
-        band(ax, xs, means, [se(v) for v in vals], c, mk, lab, ms=2.5)
-        ends.append((xs[-1], means[-1], c))
-    # Runs that end before GRAD's budget: their final accuracy carried forward (not trained).
-    x_max = cum["KD+GRAD"][-1] / 1e15
-    for x_end, y_end, c in ends:
-        if x_end < x_max:
-            ax.plot([x_end, x_max], [y_end, y_end], color=c, lw=1.4)
+        errs = [se(v) for v in vals]
+        if xs[-1] < x_max:  # a run that ends before GRAD's budget: its final value carried forward (not trained)
+            xs, means, errs = xs + [x_max], means + [means[-1]], errs + [errs[-1]]
+        band(ax, xs, means, errs, c, mk, lab, ms=2.5)
     ax.set_xlabel("training PFLOPs")
     ax.set_ylabel("test accuracy (Qwen)")
     ax.set_ylim(0.3, 1.0)
