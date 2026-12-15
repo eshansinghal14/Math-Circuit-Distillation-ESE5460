@@ -90,23 +90,26 @@ dictionaries \citep{luo2026mcd} or by aligning circuit components identified for
 \citep{wadhwa2025circuit}. We show that the first of these choices yields a target that carries no more information
 about the teacher than a random relabelling (\Cref{sec:mcd}).
 
-We propose GRAD (GRaph Attribution Distillation), which adds to the KD objective a loss on the teacher's
+Our method, GRAD (GRaph Attribution Distillation), adds to the KD objective a loss on the teacher's
 \emph{routing}. GRAD groups each model's MLP neurons into supernodes that both models share, one per token position
 plus an output node, so that the two graphs align through the shared input rather than through an assumed feature
 correspondence. For selected supernodes, the loss compares the share of attribution that each earlier position
 contributes, a distribution whose size does not depend on model width. The student's graph is rebuilt during
 training and the loss is differentiated through it, so that the gradient reaches every layer of the student.
 
-On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on every seed in two model families in a low-data regime. The improvement holds when KD is replaced by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM \citep{ko2024distillm}, and it reverses when the teacher's graph is scrambled, which indicates that
-the content of the routing, rather than the presence of an additional loss, is responsible. The gain is largest when
-data are scarce and disappears once KD approaches the teacher. In summary, our contributions are:
+Our contributions are as follows:
 \begin{itemize}
-\item GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which adds about
-70\% to the cost of a KD run (\Cref{sec:method}).
-\item Evidence on Qwen2.5 and Llama-3 that GRAD improves on tuned KD and on on-policy distillation, GKD and DistiLLM
-when data are scarce, with a scrambled-graph control and a study of training-set size (\Cref{sec:results}).
-\item An analysis of Meta Circuit Distillation showing that its index-matched target is, in effect, scrambled
-(\Cref{sec:mcd}).
+\item We propose GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which adds
+about 70\% to the cost of a KD run (\Cref{sec:method}).
+\item On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, we show that GRAD improves on a
+tuned KD baseline on every seed in two model families in a low-data regime, and that the gain persists when KD is
+replaced by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM
+\citep{ko2024distillm} (\Cref{sec:results}).
+\item With a scrambled-graph control and a study of training-set size, we show that the gain comes from the content
+of the teacher's routing rather than from an additional loss, and that it vanishes once data are plentiful
+(\Cref{sec:results}).
+\item We diagnose why Meta Circuit Distillation does not improve on KD in this setting: its index-matched target is,
+in effect, scrambled (\Cref{sec:mcd}).
 \end{itemize}
 
 \section{Related Work}
