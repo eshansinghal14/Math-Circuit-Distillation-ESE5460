@@ -552,9 +552,16 @@ class GraphKDTrainer:
                                MCDConfig(weight=config.mcd_weight, top_k=config.mcd_top_k,
                                          transcoder_steps=config.mcd_transcoder_steps),
                                _DEVICE, autocast=self._autocast, seed=config.seed)
-            self.mcd.setup()
+            # --track-flops also counts the transcoder training (setup here, retraining in the loop),
+            # which runs outside the step's counter.
+            setup_counter = step_flop_counter(config.track_flops)
+            with setup_counter:
+                self.mcd.setup()
+            self._mcd_setup_flops = setup_counter.flops
 
         self.history: Dict[str, List] = defaultdict(list)
+        if self.mcd is not None and config.track_flops:
+            self.history["mcd_setup_flops"] = self._mcd_setup_flops
         self._cap_scale = 1.0
         self._train_step = 0
         self._last_save_step = 0
@@ -1155,7 +1162,11 @@ class GraphKDTrainer:
                     self.history["step_mcd_weight"].append(
                         self.mcd.cfg.weight * self.mcd.warmup_factor(self._train_step - 1))
                     accum_mcd = 0.0
-                    self.mcd.maybe_retrain(self._train_step)
+                    retrain_counter = step_flop_counter(cfg.track_flops)
+                    with retrain_counter:
+                        self.mcd.maybe_retrain(self._train_step)
+                    if cfg.track_flops:
+                        self.history["step_mcd_retrain_flops"].append(retrain_counter.flops)
                     self.history["mcd_transcoders"] = list(self.mcd.log)
                 self.history["train_step"].append(self._train_step)
                 self.history["step_kl_loss"].append(accum_kl)
