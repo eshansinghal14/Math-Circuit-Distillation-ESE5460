@@ -198,8 +198,9 @@ between seeds (\Cref{tab:sweep}).
 \textbf{GRAD improves on tuned KD on every seed in both model families} (\Cref{fig:results}a; \Cref{tab:main}).
 Over six Qwen seeds, evaluated on all 1,500 test stories (\Cref{app:students}), GRAD raises accuracy from 0.642 to 0.796 (+0.154), and
 every seed improves, by 0.09 to 0.24 (paired $t\approx7$). On Llama, without re-tuning the KD settings, GRAD
-improves accuracy by 0.116 on all three seeds. The gain is similar at two to four hops (\Cref{tab:hops}) and absent at five to ten, where the teacher itself
-reaches only 0.21: GRAD can transfer only routing the teacher has. 
+improves accuracy by 0.116 on all three seeds. The gain is similar at two, three and four hops (+0.16, +0.16, +0.14; \Cref{tab:hops}) and absent at five to ten,
+where the teacher itself reaches only 0.21: GRAD can transfer only routing the teacher has. GRAD also narrows the
+spread across seeds, from 0.56--0.71 with KD to 0.75--0.82. 
 
 \textbf{The improvement comes from the content of the routing.} When every row of the teacher's graph is randomly
 permuted, the same loss, with the same weight and schedule, lowers accuracy below KD on every seed (0.465 against
@@ -218,14 +219,13 @@ gain over KD is +0.10, +0.15, +0.05 and +0.01, vanishing once KD approaches the 
 
 \textbf{MCD does not improve on KD.}
 \label{sec:mcd}
-At its published weight it lowers accuracy on Qwen ($-0.055$, 0/3 seeds) and leaves Llama unchanged ($+0.005$), and
-no other weight or base loss helps. Teacher and student features with the same index are unrelated, so its target is
+At its published weight it lowers accuracy on Qwen ($-0.055$, 0/3 seeds) and leaves Llama unchanged ($+0.005$), and no other weight or base loss helps, while a weight of $10^{-9}$ reproduces KD exactly. Teacher and student features with the same index are unrelated, so its target is
 in effect scrambled (\Cref{app:mcd}).
 
 \textbf{Compute.} GRAD's gain is not a matter of training compute. A step with the graph term costs 3.7 times a KD
 step, so over 600 steps GRAD uses 1.67 times the FLOPs of KD (KD+MCD: 1.12 times). Yet KD and KD+MCD stop improving
 after about 4 PFLOPs, and GRAD passes KD's best accuracy at 7.5 PFLOPs, before it has spent KD's full budget
-(\Cref{fig:results}c). GRAD saves data, not compute, however: KD trained on 200 stories outperforms GRAD trained on
+(\Cref{fig:results}c); on seed 1, KD trained for twice as many steps reaches 0.718, against GRAD's 0.820. GRAD saves data, not compute, however: KD trained on 200 stories outperforms GRAD trained on
 100 (\Cref{app:compute}).
 
 \section{Discussion}
