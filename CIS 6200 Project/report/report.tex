@@ -71,7 +71,7 @@ changes the divergence that is minimized or the sequences on which it is measure
 \citep{gu2024minillm,agarwal2024onpolicy}, but every such method supervises only what the student
 outputs. With abundant data this is sufficient, because the outputs constrain the student on enough inputs that any
 solution matching them also generalizes. With scarce data it is not: many internal computations reproduce the
-teacher's outputs on a hundred examples, and a student can fit all of them and still fail on new inputs.
+teacher's outputs on a small training set, and a student can fit all of them and still fail on new inputs.
 
 Mechanistic interpretability offers a direct view of how a model computes its answer. Attribution graphs
 \citep{ameisen2025circuit} trace, for a single prediction, which internal features drive which others, through
@@ -97,7 +97,7 @@ correspondence. For selected supernodes, the loss compares the share of attribut
 contributes, a distribution whose size does not depend on model width. The student's graph is rebuilt during
 training and the loss is differentiated through it, so that the gradient reaches every layer of the student.
 
-On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on every seed in two model families in a low-data regime of 100 training stories. The improvement holds when KD is replaced
+On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on every seed in two model families in a low-data regime. The improvement holds when KD is replaced
 by three recent distillation objectives, and it reverses when the teacher's graph is scrambled, which indicates that
 the content of the routing, rather than the presence of an additional loss, is responsible. The gain is largest when
 data are scarce and disappears once KD approaches the teacher. In summary, our contributions are:
@@ -208,7 +208,7 @@ neurons; it adds about 6 GPU-minutes to a 9-minute KD run.
 
 \textbf{Task.} We evaluate on CLUTRR \citep{sinha2019clutrr}, in which a model reads a short family story and names
 the relation between two of its characters, one of 18 relation words composed from two to four relations in the
-story. Each student is distilled from 100 training stories, and we report exact-match accuracy on held-out test
+story. Each student is distilled from a small set of training stories (100 unless stated otherwise; \Cref{sec:results} varies this from 50 to 400), and we report exact-match accuracy on held-out test
 stories.
 
 \textbf{Models.} We distill Qwen2.5-1.5B-Instruct into Qwen2.5-0.5B-Instruct \citep{qwen2024qwen25} and
@@ -284,8 +284,7 @@ on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data
 \section{Discussion}
 \label{sec:why}
 
-\textbf{Why does matching the routing help?} We see three reasons. First, matching outputs is underdetermined with
-100 examples. KD and GRAD reach the same KD loss on the training stories (\Cref{fig:results}e) but differ by 0.15 in
+\textbf{Why does matching the routing help?} We see three reasons. First, matching outputs is underdetermined when examples are few. KD and GRAD reach the same KD loss on the training stories (\Cref{fig:results}e) but differ by 0.15 in
 held-out accuracy (\Cref{fig:results}d). The graph term does not help the student fit the teacher; instead, it
 selects, among solutions that fit equally well, one that computes the answer in the way the teacher does. Second, the
 routing target carries more information per example. An answer is one of 18 words, whereas a row is a distribution
@@ -301,7 +300,7 @@ without the graph term (\Cref{tab:forget}). Natural extensions are node definiti
 whose answers are produced by chain-of-thought reasoning.
 
 \textbf{Conclusion.} We introduced GRAD, which distills a teacher's internal routing, read out as an attribution graph over token
-positions, alongside its outputs. With 100 training examples on a multi-hop reasoning task, GRAD outperforms tuned KD
+positions, alongside its outputs. In a low-data regime on a multi-hop reasoning task, GRAD outperforms tuned KD
 and three recent distillation objectives on every seed in two model families, whereas a scrambled graph and an
 index-matched circuit target do not. Since the benefit is largest when labelled data are scarce, we view routing
 supervision as a complement to output distillation in the low-data regime that distillation for specialized tasks
