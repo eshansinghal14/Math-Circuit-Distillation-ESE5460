@@ -257,14 +257,23 @@ direction, reviewed the code and every result reported here, and edited the text
 % TODO (authors): adjust this statement to describe your own use accurately.
 
 \section*{What We Learned}
-The strength of the baseline determined our conclusions more than any other factor. Tuning the KD temperature
-alone raised KD from 0.34 to 0.71 on CLUTRR, and several early improvements from the graph term disappeared once KD
-was tuned or trained to convergence. A control that scrambles the auxiliary target was the single most informative
-experiment we ran, because it separates the content of a target from the effect of adding a loss. We also learned
-that an interpretability signal that \emph{detects} a student's errors is not necessarily a gradient that
-\emph{corrects} them, and that optimizing the intended objective exactly, with fixed node membership and the full
-second-order gradient, was a precondition for any improvement. We would value guidance on developing this work into
-a workshop paper, in particular on which further task families would make the multi-hop claim convincing.
+The main lesson was to understand what the method can transfer before choosing where to test it. We began by
+distilling circuits for arithmetic and math word problems, where the graph term tied a tuned KD baseline. Measuring
+why showed that KD alone already moves the student's graph toward the teacher's on those tasks, so a graph term has
+little left to add. A routing loss helps only where KD leaves structure untransferred: which context tokens an answer
+must be read from, as in multi-hop lookup, and only when examples are too few for the outputs to pin that down. Moving
+to tasks with that structure, first synthetic tool calls with two-hop lookups and then CLUTRR, is what produced a gain.
+
+The second lesson was to work through the mathematics of the objective before changing the method. Our early variants
+re-selected the student's nodes at every step, so the gradient we followed was not a descent direction for the graph
+loss, which rose while being trained on. Fixing the membership and differentiating through the student's attribution
+with the full second-order gradient made the loss trainable, and every later gain depended on it. The same analysis
+showed that a node's row depends only on its own members, that the second-order pass could be replayed chunk by chunk
+at the memory of one chunk, which made nodes of 100 neurons affordable, and that late in training the graph gradient
+stopped reducing the graph loss, which is why the term now stops early. Finally, a control that scrambles the target
+proved the most informative single experiment, because it separates the content of a target from the effect of adding
+a loss. We would value guidance on developing this work into a workshop paper, in particular on which further task
+families would make the multi-hop claim convincing.
 
 \bibliography{report}
 \bibliographystyle{iclr2027_conference}
