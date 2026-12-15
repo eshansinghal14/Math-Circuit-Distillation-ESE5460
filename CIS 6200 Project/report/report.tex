@@ -98,7 +98,8 @@ training and the loss is differentiated through it, so that the gradient reaches
 
 Our contributions are as follows:
 \begin{itemize}
-\item We propose GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which adds 70--100\% to the cost of a KD run (\Cref{sec:method}).
+\item We propose GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which uses 1.67 times
+the training FLOPs of KD (\Cref{sec:method}).
 \item On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, we show that GRAD improves on a
 tuned KD baseline on every seed in two model families in a low-data regime, and that the gain persists when KD is
 replaced by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM
@@ -206,8 +207,8 @@ are given in \Cref{app:settings}.
 \includegraphics[width=\linewidth]{figures/fig_results.pdf}
 \caption{(a) Test accuracy with 100 training stories for both model pairs: mean and standard error over seeds 1--3
 (\Cref{app:students} gives the six-seed Qwen result). (b) Qwen test accuracy against the number of training stories
-(mean and standard error, seeds 1--3). (c) Qwen test accuracy over training against cumulative GPU time (mean and standard error, seeds 1--3); KD
-time is spread evenly over the 600 steps of a 9-minute run, and GRAD adds its measured graph time.}
+(mean and standard error, seeds 1--3). (c) Qwen test accuracy over training against cumulative training FLOPs, measured per step on seed 1
+(\Cref{app:compute}); mean and standard error over seeds 1--3.}
 \label{fig:results}
 \end{figure}
 
@@ -246,9 +247,11 @@ MCD does not improve on KD in our setting. At its published weight it lowers acc
 explains why: teacher and student features with the same index are unrelated, so the loss on the real target equals
 the loss on randomly relabelled targets, and MCD behaves like our scrambled control (\Cref{app:mcd}).
 
-\textbf{Compute.} GRAD's gain is not a matter of training compute: at equal FLOPs, KD and KD+MCD stay at their
-plateaus while GRAD's accuracy rises past them (\Cref{fig:results}c). GRAD saves data, not compute, however: KD trained on 200
-stories outperforms GRAD trained on 100 (\Cref{app:compute}).
+\textbf{Compute.} GRAD's gain is not a matter of training compute. A step with the graph term costs 3.7 times a KD
+step, so over 600 steps GRAD uses 1.67 times the FLOPs of KD (KD+MCD: 1.12 times). Yet KD and KD+MCD stop improving
+after about 4 PFLOPs, and GRAD passes KD's best accuracy at 7.5 PFLOPs, before it has spent KD's full budget
+(\Cref{fig:results}c). GRAD saves data, not compute, however: KD trained on 200 stories outperforms GRAD trained on
+100 (\Cref{app:compute}).
 
 \section{Discussion}
 \label{sec:why}
@@ -263,8 +266,7 @@ Third, the routing is established early and then preserved. GRAD's lead forms wh
 persists after it is switched off, and keeping the term active for longer changes nothing (\Cref{tab:sweep}).
 
 \textbf{Limitations.} GRAD's gains are confined to the low-data regime: they shrink as training data grow and vanish
-at 400 stories, and we have not shown a benefit when data are plentiful. The graph term also costs compute, adding
-70--100\% to a KD run even with sampling. Our results are on multi-hop lookup; on arithmetic and math word problems,
+at 400 stories, and we have not shown a benefit when data are plentiful. The graph term also costs compute: even with sampling, GRAD uses 1.67 times the training FLOPs of KD. Our results are on multi-hop lookup; on arithmetic and math word problems,
 the current graph construction tied KD (\Cref{app:history}). We do not take this as evidence against attribution
 graphs as a training signal for math: other choices of nodes and matched rows, built on the same attribution graph,
 may capture the computation that matters there. The difficulty we met is that math answers are produced through a
@@ -653,11 +655,25 @@ reaches rather than how well it fits the teacher (\Cref{sec:why}).
 \section{Computational cost}
 \label{app:compute}
 
-\Cref{fig:results}c plots test accuracy over training against cumulative GPU time. KD levels off at about 0.61
-within its 9 minutes, and the graph term, whose 8--9 extra minutes all fall in the first 150 steps, raises the level
-to 0.79. More compute alone does not close the gap: on seed 1, KD trained for twice as many steps (18 minutes) reaches
-0.718 against GRAD's 0.820, and denser graphs that take up to 55 minutes do no better than the cheap one
-(\Cref{tab:sweep}). KD trained on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not
+We count training FLOPs with PyTorch's per-operator formulas for matrix multiplications and attention, forward and
+backward; elementwise operations are excluded, as is usual. The measurement uses the seed-1 Qwen student: 30 KD
+steps, the first 160 steps of KD+GRAD, and 510 steps of KD+MCD, including its transcoder training.
+\begin{itemize}
+\item A KD step costs $2.0{\times}10^{13}$ FLOPs.
+\item A KD+GRAD step costs $7.5{\times}10^{13}$ FLOPs while the graph term is active, 3.7 times a KD step; this
+includes computing the teacher's graph targets on each prompt's first visit. After step 150 it costs the same as a
+KD step.
+\item A KD+MCD step costs the same as a KD step. Training the transcoders costs $1.3{\times}10^{15}$ FLOPs before
+the first step and $8.4{\times}10^{13}$ for the retraining at step 500.
+\end{itemize}
+Over 600 steps, KD uses 12.2 PFLOPs, KD+MCD 13.7 (1.12 times KD) and KD+GRAD 20.5 (1.67 times). \Cref{fig:results}c
+places the accuracy of every evaluation at the cumulative FLOPs of its step, applying the seed-1 measurement to all
+three seeds. KD stops improving at about 0.61 after 4 PFLOPs, and KD+MCD at about 0.56. GRAD trails KD during its
+first few PFLOPs, passes KD's best accuracy at 7.5 PFLOPs, and reaches 0.72 at 11.3 PFLOPs, less than KD's full 600
+steps use. Extra compute does not close the gap: on seed 1, KD trained for twice as many steps (about 24 PFLOPs)
+reaches 0.718 against GRAD's 0.820, and denser graphs, which take up to 55 GPU-minutes, do no better than the cheap
+one (\Cref{tab:sweep}). In wall-clock time the graph term adds 6--9 GPU-minutes to a 9-minute KD run, depending on
+the machine. KD trained on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not
 compute.
 
 \section{Students and seeds}

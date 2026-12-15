@@ -245,17 +245,20 @@ def main_panel(ax) -> None:
               borderaxespad=0.2)
 
 
+def band(ax, xs, means, errs, c, mk, lab, ms=3.5, lw=1.4):
+    """Mean line with a shaded standard-error band."""
+    ax.fill_between(xs, [m - e for m, e in zip(means, errs)], [m + e for m, e in zip(means, errs)],
+                    color=c, alpha=0.18, lw=0)
+    ax.plot(xs, means, color=c, marker=mk, markersize=ms, lw=lw, label=lab)
+
+
 def data_panel(ax) -> None:
     ns = [50, 100, 200, 400]
     for tag, c, lab, mk in (("kdwt8lr3", KD_C, "KD", "o"), ("g8rsB", GR_C, "KD+GRAD", "D")):
-        means, errs = [], []
-        for n in ns:
-            v = [final(QW, tag, sd, n) for sd in (1, 2, 3)]
-            means.append(st.mean(v)); errs.append(se(v))
-        ax.errorbar(ns, means, yerr=errs, color=c, marker=mk, markersize=3.5, capsize=2, elinewidth=0.9, label=lab)
+        vals = [[final(QW, tag, sd, n) for sd in (1, 2, 3)] for n in ns]
+        band(ax, ns, [st.mean(v) for v in vals], [se(v) for v in vals], c, mk, lab)
     sft = [[start(QW, "kdwt8lr3", sd, n) for sd in (1, 2, 3)] for n in ns]
-    ax.errorbar(ns, [st.mean(v) for v in sft], yerr=[se(v) for v in sft], color=SFT_C, marker="s", markersize=3,
-                lw=1.0, capsize=2, elinewidth=0.9, label="fine-tuned student")
+    band(ax, ns, [st.mean(v) for v in sft], [se(v) for v in sft], SFT_C, "s", "fine-tuned student", ms=3, lw=1.0)
     ax.axhline(0.99, color=INK2, lw=0.8, ls=(0, (3, 2)))
     ax.set_xscale("log", base=2)
     ax.set_xticks(ns)
@@ -295,29 +298,44 @@ def smooth(v, k: int = 15):
     return out
 
 
-def compute_panel(ax) -> None:
-    """Test accuracy over training against cumulative GPU time (Qwen, seeds 1-3, mean and standard error).
+FLOPS = os.path.join(ROOT, "results", "clutrr", "clutrr_flops")
 
-    KD time is spread evenly over the 600 steps of a 9-minute KD run (queue log, evaluations included); GRAD adds
-    the graph term's measured time per step (teacher and student graphs) on top of it.
+
+def cumulative_flops(n_steps: int = 600) -> dict:
+    """Cumulative training FLOPs after each step, per method, from the seed-1 measurement runs (--track-flops).
+
+    KD: the mean measured KD step, every step. GRAD: the measured steps of the graph phase (teacher targets counted
+    on their first visit, as in training), then KD steps. MCD: transcoder training before step 1, the mean measured
+    MCD step, and the measured retraining at step 500.
     """
-    kd_min, n_steps = 9.0, 600
-    for tag, c, lab, mk in (("kdre", KD_C, "KD", "o"), ("g8re", GR_C, "KD+GRAD", "D")):
+    kd = run(FLOPS, "clutrr-flopkd-n100-st30-s1")["step_flops"]
+    f_kd = st.mean(kd)
+    gr = run(FLOPS, "clutrr-flopgrad-n100-st160-s1")["step_flops"]
+    mc = run(FLOPS, "clutrr-flopmcd-n100-st510-s1")
+    f_mcd = st.mean(mc["step_flops"])
+    retrain = sum(mc.get("step_mcd_retrain_flops", []))
+    out = {"KD": [0.0], "KD+GRAD": [0.0], "KD+MCD": [float(mc.get("mcd_setup_flops", 0.0))]}
+    for t in range(1, n_steps + 1):
+        out["KD"].append(out["KD"][-1] + f_kd)
+        out["KD+GRAD"].append(out["KD+GRAD"][-1] + (gr[t - 1] if t <= 150 else f_kd))
+        out["KD+MCD"].append(out["KD+MCD"][-1] + f_mcd + (retrain if t == 500 else 0.0))
+    return out
+
+
+def compute_panel(ax) -> None:
+    """Test accuracy over training against cumulative training FLOPs (Qwen, seeds 1-3, mean and standard error)."""
+    cum = cumulative_flops()
+    for tag, c, lab, mk in (("kdre", KD_C, "KD", "o"), ("mcdw1e5", MCD_C, "KD+MCD", "s"), ("g8re", GR_C, "KD+GRAD", "D")):
         runs = [run(QW, f"clutrr-{tag}-n100-st600-s{sd}") for sd in (1, 2, 3)]
         steps = runs[0]["accuracy_step"]
-        xs, ys, es = [], [], []
-        for i, stp in enumerate(steps):
-            graph = st.mean((sum(r["step_graph_time_student"][:stp]) + sum(r["step_graph_time_teacher"][:stp])) / 60
-                            for r in runs)
-            xs.append(kd_min * stp / n_steps + graph)
-            v = [r["accuracy"][i] for r in runs]
-            ys.append(st.mean(v)); es.append(se(v))
-        ax.errorbar(xs, ys, yerr=es, color=c, marker=mk, markersize=2.5, capsize=1.5, elinewidth=0.8, label=lab)
-    ax.set_xlabel("training GPU minutes (RTX 5090)")
+        vals = [[r["accuracy"][i] for r in runs] for i in range(len(steps))]
+        xs = [cum[lab][stp] / 1e15 for stp in steps]
+        band(ax, xs, [st.mean(v) for v in vals], [se(v) for v in vals], c, mk, lab, ms=2.5)
+    ax.set_xlabel("training PFLOPs")
     ax.set_ylabel("test accuracy (Qwen)")
-    ax.set_ylim(0.3, 0.9)
+    ax.set_ylim(0.3, 1.0)
     ax.set_title("(c) accuracy against compute", loc="left")
-    ax.legend(loc="lower right", frameon=False, handlelength=1.6, fontsize=5.9)
+    ax.legend(loc="upper left", frameon=False, handlelength=1.6, fontsize=5.9)
 
 
 def dynamics(width: float = 4.2, height: float = 1.7) -> None:
