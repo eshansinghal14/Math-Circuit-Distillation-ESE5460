@@ -34,7 +34,7 @@
 
 \DeclareMathOperator{\JSD}{JSD}
 
-\title{Teaching a Student Its Teacher's Circuit:\\Attribution-Graph Distillation from Few Examples}
+\title{GRAD School: Teaching a Student\\Its Teacher's Circuit}
 
 \author{Eshan Singhal \\
 \texttt{esinghal@engineering.upenn.edu}
@@ -49,18 +49,19 @@ Praneel Varshney \\
 \lhead{\small CIS 6200: Emerging Theory of LLMs \hfill Final Project Report}
 
 \begin{abstract}
-Knowledge distillation (KD) trains a small student model to reproduce the output distribution of a larger teacher.
-When training data are scarce, however, many internal computations reproduce the same outputs, and most of them
-generalize poorly. We ask whether the teacher's computation itself, read out as an attribution graph, can tell the
-student which of these solutions to learn. We introduce GRAD (GRaph Attribution Distillation), an auxiliary loss
-that matches, for each prediction, how much the teacher draws on every earlier token of the context. Because the
-nodes of the graph are token positions, the teacher's and student's graphs align through the shared input, without
-any correspondence between their features. On CLUTRR, a multi-hop relational reasoning benchmark, with 100 training
-stories, GRAD raises test accuracy over a tuned KD baseline from 0.64 to 0.80 for Qwen2.5 and from 0.58 to 0.70 for
-Llama-3, on every seed. The gain persists when KD is replaced by on-policy distillation, GKD or DistiLLM, and turns
-into a loss when the teacher's graph is scrambled, while Meta Circuit Distillation, the closest prior method, does
-not improve on KD. These results suggest that a teacher's internal routing is a useful source of supervision
-precisely where its outputs are least informative: when labelled data are scarce.
+Knowledge distillation (KD) trains a small student to reproduce the output distribution of a larger teacher, but when
+training data are scarce, many internal computations reproduce the same outputs, and most of them generalize poorly.
+We propose GRAD (GRaph Attribution Distillation), which additionally supervises the student with the teacher's
+computation, read out as an attribution graph. For each prediction, GRAD groups each model's MLP neurons into one
+node per token position, measures how much attribution reaches the answer from every earlier token, and trains the
+student to match the teacher's distribution of these routing shares, differentiating through the student's own
+attribution graph. Because the nodes are token positions rather than features, the two graphs align through the
+shared input, without any correspondence between the models' features. On CLUTRR, a multi-hop relational reasoning
+benchmark, with 100 training stories, GRAD raises test accuracy over a tuned KD baseline from 0.64 to 0.80 for
+Qwen2.5 and from 0.58 to 0.70 for Llama-3. The gain holds for three other distillation objectives and reverses when
+the teacher's graph is scrambled, whereas Meta Circuit Distillation, which pairs features by index, does not improve
+on KD. These results suggest that a teacher's internal routing is a useful source of supervision precisely where its
+outputs are least informative: when labelled data are scarce.
 \end{abstract}
 
 \section{Introduction}
@@ -71,9 +72,7 @@ changes the divergence that is minimized or the sequences on which it is measure
 \citep{gu2024minillm,agarwal2024onpolicy}, but every such method supervises only what the student
 outputs. With abundant data this is sufficient, because the outputs constrain the student on enough inputs that any
 solution matching them also generalizes. With scarce data it is not: many internal computations reproduce the
-teacher's outputs on a hundred examples, and a student can fit all of them and still fail on new inputs. On
-CLUTRR with 100 training stories, KD and the method we propose reach the same distillation loss on the training set,
-yet differ by 0.15 in held-out accuracy (\Cref{sec:why}).
+teacher's outputs on a hundred examples, and a student can fit all of them and still fail on new inputs.
 
 Mechanistic interpretability offers a direct view of how a model computes its answer. Attribution graphs
 \citep{ameisen2025circuit} trace, for a single prediction, which internal features drive which others, through
