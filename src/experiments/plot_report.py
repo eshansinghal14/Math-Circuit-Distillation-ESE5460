@@ -249,7 +249,7 @@ def band(ax, xs, means, errs, c, mk, lab, ms=3.5, lw=1.4):
     """Mean line with a shaded standard-error band."""
     ax.fill_between(xs, [m - e for m, e in zip(means, errs)], [m + e for m, e in zip(means, errs)],
                     color=c, alpha=0.18, lw=0)
-    ax.plot(xs, means, color=c, marker=mk, markersize=ms, lw=lw, label=lab)
+    ax.plot(xs, means, color=c, lw=lw, label=lab)
 
 
 def data_panel(ax) -> None:
@@ -345,7 +345,7 @@ def dynamics(width: float = 4.2, height: float = 1.7) -> None:
     ax.text(75, 0.9, "graph on", ha="center", va="top", fontsize=5.8, color=INK2)
     for tag, c, lab in (("kdre", KD_C, "KD"), ("mcdw1e5", MCD_C, "KD+MCD"), ("g8re", GR_C, "KD+GRAD")):
         x, y = mean_curve(QW, tag, (1, 2, 3), "accuracy_clutrr_val")
-        ax.plot(x, y, color=c, label=lab, marker="o", markersize=2)
+        ax.plot(x, y, color=c, label=lab)
     x, y = mean_curve(QW, "g8rescr", (1, 2, 3), "accuracy_clutrr_val")
     ax.plot(x, y, color=SCR_C, ls=(0, (3, 1.5)), label="scrambled target")
     ax.set_xlabel("step")
