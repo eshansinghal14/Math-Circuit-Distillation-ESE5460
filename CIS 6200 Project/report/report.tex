@@ -194,7 +194,7 @@ draws a different training set, and all comparisons are paired on the same stude
 
 \textbf{Baselines and settings.} We compare against KD with its temperature and learning rate tuned on validation
 data, and against MCD, using our port of the released code. We set $k=100$, $m=6$, $\lambda=5$ and $T=150$ for GRAD
-throughout; these values were fixed while developing the method on a synthetic tool-calling task and were not tuned
+throughout; these values were fixed while developing the method on other tasks (\Cref{app:history}) and were not tuned
 on CLUTRR. All methods share the tuned KD temperature and learning rate. Further details on the experimental setup
 are given in \Cref{app:settings}.
 
@@ -241,24 +241,14 @@ approaches the teacher.
 \subsection{Comparison with Meta Circuit Distillation}
 \label{sec:mcd}
 
-At its published weight, MCD lowers accuracy relative to KD on all three Qwen seeds ($-0.055$) and leaves it
-unchanged on Llama (+0.005). Every weight in $\{10^4,10^5,10^6\}$ is below KD on every Qwen seed (\Cref{app:mcd}), a weight of
-$10^{-9}$ reproduces KD exactly, and with MCD's default cross-entropy base loss the student does not learn the task
-(0.289). To understand why, we measure MCD's target on about 7.9k answer tokens (\Cref{tab:mcd}). The transcoders
-reconstruct their layers well, but teacher feature $i$ and student feature $i$ are unrelated: their mean absolute
-correlation is 0.06, compared with 0.26--0.28 between each teacher feature and its best-matching student feature.
-None of the teacher's 64 largest edges is among the student's 64 largest, and the loss of the real target equals
-that of randomly relabelled targets (ratios of 0.96 and 1.12). MCD's target is therefore scrambled in effect, and its
-outcome matches that of our scrambled control.
+MCD does not improve on KD in our setting. At its published weight it lowers accuracy on all three Qwen seeds
+($-0.055$) and leaves Llama unchanged ($+0.005$), and none of the weights or base losses we tried helps. Its target
+explains why: teacher and student features with the same index are unrelated, so the loss on the real target equals
+the loss on randomly relabelled targets, and MCD behaves like our scrambled control (\Cref{app:mcd}).
 
-\subsection{Computational cost}
-
-\Cref{fig:results}c plots test accuracy over training against cumulative GPU time. KD levels off at about 0.61
-within its 9 minutes, and the graph term, whose 8--9 extra minutes all fall in the first 150 steps, raises the level
-to 0.79. More compute alone does not close the gap: on seed 1, KD trained for twice as many steps (18 minutes) reaches
-0.718 against GRAD's 0.820, and denser graphs that take up to 55 minutes do no better than the cheap one
-(\Cref{tab:sweep}). KD trained on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not
-compute.
+\textbf{Compute.} GRAD's gain is not a matter of training compute: at equal FLOPs, KD and KD+MCD stay at their
+plateaus while GRAD's accuracy rises past them (\Cref{fig:results}c). GRAD saves data, not compute, however: KD trained on 200
+stories outperforms GRAD trained on 100 (\Cref{app:compute}).
 
 \section{Discussion}
 \label{sec:why}
@@ -272,11 +262,16 @@ source rows, what those tokens read in turn. This is the multi-hop path describe
 Third, the routing is established early and then preserved. GRAD's lead forms while the graph term is active and
 persists after it is switched off, and keeping the term active for longer changes nothing (\Cref{tab:sweep}).
 
-\textbf{Limitations.} Our gains are on multi-hop lookup: on arithmetic and on math word problems, GRAD tied KD
-(\Cref{app:history}). The teacher and student must share a tokenizer, and the largest model we study has 8B
-parameters. Distillation on CLUTRR also erases the students' ability on unrelated tasks such as GSM8K, with or
-without the graph term (\Cref{tab:forget}). Natural extensions are node definitions that span tokenizers and tasks
-whose answers are produced by chain-of-thought reasoning.
+\textbf{Limitations.} GRAD's gains are confined to the low-data regime: they shrink as training data grow and vanish
+at 400 stories, and we have not shown a benefit when data are plentiful. The graph term also costs compute, adding
+70--100\% to a KD run even with sampling. Our results are on multi-hop lookup; on arithmetic and math word problems,
+the current graph construction tied KD (\Cref{app:history}). We do not take this as evidence against attribution
+graphs as a training signal for math: other choices of nodes and matched rows, built on the same attribution graph,
+may capture the computation that matters there. The difficulty we met is that math answers are produced through a
+chain of thought, whose sampled tokens vary from one generation to the next and mostly do not carry the computation
+that determines the answer; without a reliable way to identify the tokens that do, the graph's targets are dominated
+by this noise. Finally, distillation on CLUTRR erases the students' ability on unrelated tasks such as GSM8K, with or
+without the graph term (\Cref{tab:forget}), and the largest model we study has 8B parameters.
 
 \textbf{Conclusion.} We introduced GRAD, which distills a teacher's internal routing, read out as an attribution graph over token
 positions, alongside its outputs. In a low-data regime on a multi-hop reasoning task, GRAD outperforms tuned KD on every seed in two model families and improves on-policy distillation, GKD and DistiLLM, whereas a scrambled graph and an
@@ -403,7 +398,7 @@ adds two samplings that bring this to 6--9 minutes, depending on the machine, at
 \item \emph{Member neurons.} Each matched row of the student is estimated from 8 of its node's members (24 for the
 output node). To draw $n$ of a node's $N$ members, the members are sorted by position and layer and every
 $(N/n)$-th member is taken from a random start, so each member is equally likely to be drawn and every range of layers is represented; \Cref{eq:supernode} is
-then applied to the sample. The teacher's rows stay exact. On tool-calling graphs, the Jensen--Shannon divergence
+then applied to the sample. The teacher's rows stay exact. On graphs from our development tasks, the Jensen--Shannon divergence
 between a sampled and an exact row was 0.002 for a position node and 0.005 for the output node, at about a sixth of
 the cost of the exact graph.
 \end{itemize}
@@ -424,7 +419,7 @@ distilled from that checkpoint for 600 steps with batch size 32.
 \textbf{Baselines.} We tune the KD temperature and learning rate on the validation set (\Cref{tab:kdtune}) and use
 the best setting, $\tau=8$ and a learning rate of $3{\cdot}10^{-5}$, for every method. The temperature matters most:
 raising it from 1 to 8 increases validation accuracy from 0.37 to 0.65. GRAD's hyperparameters are taken unchanged
-from its development on a synthetic tool-calling task (\Cref{app:toolcall,app:history}). For MCD we port the
+from its development on other tasks (\Cref{app:history}). For MCD we port the
 released code, verify that it reproduces the reference training loop to within $10^{-10}$ (\Cref{app:mcd}), and run
 it at its published weight of $10^{5}$ as well as with other weights and base losses.
 
@@ -568,7 +563,7 @@ measured failure of the previous version.
 \begin{table}[h]
 \centering
 \small
-\caption{Development history of GRAD (on synthetic tool calling unless stated otherwise; ``held-out'' refers to
+\caption{Development history of GRAD (on a synthetic tool-calling task with context lookups unless stated otherwise; ``held-out'' refers to
 tools never seen during training).}
 \label{tab:history}
 \begin{tabular}{p{3.6cm}p{4.6cm}p{4.6cm}}
@@ -591,26 +586,6 @@ Cheap graph (8 problems, 8 + 24 sampled members) & Dense runs on CLUTRR took 61 
 \end{tabular}
 \end{table}
 
-\section{Synthetic tool calling}
-\label{app:toolcall}
-
-Each prompt lists 30 tools (10 further tools are held out) together with a context of facts, and the request
-requires looking up an argument, through two hops in 60\% of cases (e.g., ``Raj's manager's city''). We distill
-Qwen2.5-1.5B into Qwen2.5-0.5B with 100 training prompts. With the final recipe, over six seeds, GRAD improves on KD
-by $+0.065$ on held-out tools (6/6 seeds, $t\approx 8$) and by $+0.048$ on seen tools, whereas a scrambled target
-changes accuracy by $-0.11$ and $-0.04$. Scoring each decision separately (613 held-out decisions, with the gold
-prefix) shows that the gain is concentrated on two-hop lookups (teacher 0.95; KD 0.53--0.65 and GRAD 0.55--0.71,
-depending on the seed). One-hop lookups, tool names and copied numbers are within $\pm0.04$ of KD. On transfer sets
-(seeds 4--6):
-\begin{itemize}
-\item the gain holds when every lookup has two hops ($+0.095$ on held-out tools), with unseen entities ($+0.057$),
-and with eight listed tools ($+0.062$);
-\item there is no gain on three-hop requests, on which the teacher itself reaches only 0.2;
-\item there is no gain on BFCL, which involves no lookups in the context.
-\end{itemize}
-Both students lose most of their mathematical ability (GSM8K accuracy falls from 0.43 for the base student to
-0.06--0.08 after distillation). This loss is caused by KD; GRAD neither mitigates nor worsens it.
-
 \section{MCD port and diagnosis}
 \label{app:mcd}
 
@@ -626,7 +601,14 @@ Transcoders have 4,096 features and are trained for 1,000 steps on the stories o
 transcoders are retrained every 500 steps. The loss weight is ramped up over the first 100 steps. The gradient
 reaches only the student's first layer, that is, its embeddings and first attention block. On the three Qwen seeds, weights of $10^4$, $10^5$ and $10^6$ give 0.585, 0.556 and
 0.508 (KD: 0.611), below KD in all nine runs. A weight of $10^{-9}$ reproduces KD exactly, and with MCD's default
-cross-entropy base loss in place of KD the student reaches only 0.289. Our loss and gradient
+cross-entropy base loss in place of KD the student reaches only 0.289. To understand why, we measure MCD's target on about 7.9k answer tokens (\Cref{tab:mcd}). The transcoders
+reconstruct their layers well, but teacher feature $i$ and student feature $i$ are unrelated: their mean absolute
+correlation is 0.06, compared with 0.26--0.28 between each teacher feature and its best-matching student feature.
+None of the teacher's 64 largest edges is among the student's 64 largest, and the loss of the real target equals
+that of randomly relabelled targets (ratios of 0.96 and 1.12). MCD's target is therefore scrambled in effect, and its
+outcome matches that of our scrambled control.
+
+Our loss and gradient
 agree with a literal copy of the reference training loop (a loss of 0.017611 in both, and a maximum gradient
 difference of $5.8{\times}10^{-11}$).
 
@@ -667,6 +649,16 @@ GRAD's advantage forms while the graph term is active and persists after it is s
 target falls below KD from the first evaluation after step 0 (\Cref{fig:dynamics}a). The KD loss on the training stories is the
 same with and without the graph term (\Cref{fig:dynamics}b), so the graph term changes which solution the student
 reaches rather than how well it fits the teacher (\Cref{sec:why}).
+
+\section{Computational cost}
+\label{app:compute}
+
+\Cref{fig:results}c plots test accuracy over training against cumulative GPU time. KD levels off at about 0.61
+within its 9 minutes, and the graph term, whose 8--9 extra minutes all fall in the first 150 steps, raises the level
+to 0.79. More compute alone does not close the gap: on seed 1, KD trained for twice as many steps (18 minutes) reaches
+0.718 against GRAD's 0.820, and denser graphs that take up to 55 minutes do no better than the cheap one
+(\Cref{tab:sweep}). KD trained on 200 stories (0.89), however, outperforms GRAD trained on 100: GRAD saves data, not
+compute.
 
 \section{Students and seeds}
 \label{app:students}
