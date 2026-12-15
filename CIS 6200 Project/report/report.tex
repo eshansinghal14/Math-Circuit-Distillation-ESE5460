@@ -152,7 +152,7 @@ construction.
 \centering
 \includegraphics[width=\linewidth]{figures/fig_method.pdf}
 \caption{GRAD on a CLUTRR story (schematic; shades and edge widths are illustrative). (a) The supernode of each token
-consists of its 100 MLP neurons, across all layers, with the largest $|$gradient$\times$activation$|$ on the
+consists of its $k$ MLP neurons, across all layers, with the largest $|$gradient$\times$activation$|$ on the
 teacher's prediction; the output node consists of neurons at the last position. (b) Attributions between members,
 which pass through attention, are summed into routing shares. GRAD matches the shares into the decision token
 (orange), into the output node, and into the content tokens that the decision row reads most (blue, source rows);

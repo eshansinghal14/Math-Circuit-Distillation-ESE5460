@@ -114,7 +114,7 @@ def _expansion(ax, width: float, h: float) -> None:
                     ax.plot([xx, tx], [y + 0.045, ty - 0.06], color=rc, lw=0.55, alpha=0.8, zorder=1)
     ax.add_patch(Ellipse((4.55, y_top), 0.13, 0.13, fc=INK, ec="white", lw=0.8, zorder=6))
     ax.text(4.55, 0.06, "output node", ha="center", va="center", fontsize=6.0, color=INK2)
-    for j, line in enumerate(("supernode: a token's", "100 MLP neurons (all", "layers) with the largest", "|grad × act|;",
+    for j, line in enumerate(("supernode: a token's", "$k$ MLP neurons (all", "layers) with the largest", "|grad × act|;",
                               "output node: last-token", "neurons whose logit", "effect best matches the", "teacher's next token")):
         ax.text(4.76, 0.86 - 0.1 * j, line, ha="left", va="center", fontsize=5.5, color=INK2)
     ax.text(0.04, 0.9, "(a)", ha="left", va="center", fontsize=7, weight="bold", color=INK)
