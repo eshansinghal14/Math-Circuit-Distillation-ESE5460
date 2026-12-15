@@ -57,7 +57,7 @@ node per token position, measures how much attribution reaches the answer from e
 student to match the teacher's distribution of these routing shares, differentiating through the student's own
 attribution graph. Because the nodes are token positions rather than features, the two graphs align through the
 shared input, without any correspondence between the models' features. On CLUTRR, a multi-hop relational reasoning benchmark, in a low-data regime of 100 training stories, GRAD raises test accuracy over a tuned KD baseline from 0.64 to 0.80 for
-Qwen2.5 and from 0.58 to 0.70 for Llama-3. The gain holds for three other distillation objectives and reverses when
+Qwen2.5 and from 0.58 to 0.70 for Llama-3. The gain holds when KD is replaced by on-policy distillation, GKD or DistiLLM, and reverses when
 the teacher's graph is scrambled, whereas Meta Circuit Distillation, which pairs features by index, does not improve
 on KD. These results suggest that a teacher's internal routing is a useful source of supervision precisely where its
 outputs are least informative: when labelled data are scarce.
@@ -97,14 +97,13 @@ correspondence. For selected supernodes, the loss compares the share of attribut
 contributes, a distribution whose size does not depend on model width. The student's graph is rebuilt during
 training and the loss is differentiated through it, so that the gradient reaches every layer of the student.
 
-On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on every seed in two model families in a low-data regime. The improvement holds when KD is replaced
-by three recent distillation objectives, and it reverses when the teacher's graph is scrambled, which indicates that
+On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on every seed in two model families in a low-data regime. The improvement holds when KD is replaced by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwal2024onpolicy} or DistiLLM \citep{ko2024distillm}, and it reverses when the teacher's graph is scrambled, which indicates that
 the content of the routing, rather than the presence of an additional loss, is responsible. The gain is largest when
 data are scarce and disappears once KD approaches the teacher. In summary, our contributions are:
 \begin{itemize}
 \item GRAD, a differentiable distillation loss on position-level routing in attribution graphs, which adds about
 70\% to the cost of a KD run (\Cref{sec:method}).
-\item Evidence on Qwen2.5 and Llama-3 that GRAD improves on tuned KD and on three recent distillation objectives
+\item Evidence on Qwen2.5 and Llama-3 that GRAD improves on tuned KD and on on-policy distillation, GKD and DistiLLM
 when data are scarce, with a scrambled-graph control and a study of training-set size (\Cref{sec:results}).
 \item An analysis of Meta Circuit Distillation showing that its index-matched target is, in effect, scrambled
 (\Cref{sec:mcd}).
@@ -300,8 +299,7 @@ without the graph term (\Cref{tab:forget}). Natural extensions are node definiti
 whose answers are produced by chain-of-thought reasoning.
 
 \textbf{Conclusion.} We introduced GRAD, which distills a teacher's internal routing, read out as an attribution graph over token
-positions, alongside its outputs. In a low-data regime on a multi-hop reasoning task, GRAD outperforms tuned KD
-and three recent distillation objectives on every seed in two model families, whereas a scrambled graph and an
+positions, alongside its outputs. In a low-data regime on a multi-hop reasoning task, GRAD outperforms tuned KD on every seed in two model families and improves on-policy distillation, GKD and DistiLLM, whereas a scrambled graph and an
 index-matched circuit target do not. Since the benefit is largest when labelled data are scarce, we view routing
 supervision as a complement to output distillation in the low-data regime that distillation for specialized tasks
 often faces.
