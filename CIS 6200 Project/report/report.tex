@@ -200,10 +200,8 @@ between seeds (\Cref{tab:sweep}).
 \textbf{GRAD improves on tuned KD on every seed in both model families} (\Cref{fig:results}a; \Cref{tab:main}).
 Over six Qwen seeds, evaluated on all 1,500 test stories (\Cref{app:students}), GRAD raises accuracy from 0.642 to 0.796 (+0.154), and
 every seed improves, by 0.09 to 0.24 (paired $t\approx7$). On Llama, without re-tuning the KD settings, GRAD
-improves accuracy by 0.116 on all three seeds. The gain is similar at two, three and four hops (+0.16, +0.16 and
-+0.14; \Cref{tab:hops}) and absent on stories with five to ten hops ($-0.02$), on which the teacher itself reaches
-only 0.21; GRAD can transfer only the routing that the teacher has. GRAD also reduces the variance across seeds:
-accuracy ranges from 0.75 to 0.82 with GRAD, compared with 0.56 to 0.71 with KD.
+improves accuracy by 0.116 on all three seeds. The gain is similar at two to four hops (\Cref{tab:hops}) and absent at five to ten, where the teacher itself
+reaches only 0.21: GRAD can transfer only routing the teacher has. 
 
 \textbf{The improvement comes from the content of the routing.} When every row of the teacher's graph is randomly
 permuted, the same loss, with the same weight and schedule, lowers accuracy below KD on every seed (0.465 against
@@ -217,9 +215,8 @@ Replacing KD by on-policy distillation \citep{lu2025onpolicy}, GKD \citep{agarwa
 seed pairs; \Cref{tab:objectives}). With one-word answers and no chain of thought, these objectives differ from KD
 only in the divergence on one token, so this tests whether GRAD combines with them rather than their own advantages.
 
-\textbf{The improvement is largest when data are scarce.} As the number of training stories grows from 50 to 100, 200
-and 400 (\Cref{fig:results}b), the gain of GRAD over KD is +0.10, +0.15, +0.05 and +0.01, and it vanishes once KD
-approaches the teacher.
+\textbf{The improvement is largest when data are scarce.} With 50, 100, 200 and 400 stories (\Cref{fig:results}b), GRAD's
+gain over KD is +0.10, +0.15, +0.05 and +0.01, vanishing once KD approaches the teacher.
 
 \textbf{MCD does not improve on KD.}
 \label{sec:mcd}
@@ -237,23 +234,18 @@ after about 4 PFLOPs, and GRAD passes KD's best accuracy at 7.5 PFLOPs, before i
 \label{sec:why}
 
 \textbf{Why does matching the routing help?} We see three reasons. First, matching outputs is underdetermined when examples are few. KD and GRAD reach the same KD loss on the training stories (\Cref{fig:dynamics}b) but differ by 0.15 in
-held-out accuracy (\Cref{fig:dynamics}a). The graph term does not help the student fit the teacher; instead, it
-selects, among solutions that fit equally well, one that computes the answer in the way the teacher does. Second, the
+held-out accuracy (\Cref{fig:dynamics}a). The graph term does not help the student fit the teacher; it selects, among
+equally good fits, one that computes the answer the teacher's way. Second, the
 routing target carries more information per example. An answer is one of 18 words, whereas a row is a distribution
 over the content tokens of the story: which names and relation words the answer is read from and, through the
-source rows, what those tokens read in turn. This is the multi-hop path described by \citet{lindsey2025biology}.
-Third, the routing is established early and then preserved. GRAD's lead forms while the graph term is active and
-persists after it is switched off, and keeping the term active for longer changes nothing (\Cref{tab:sweep}).
+source rows, what those tokens read in turn, the multi-hop path of \citet{lindsey2025biology}.
+Third, the routing is set early and kept: GRAD's lead forms while the graph term is active and persists after it
+is switched off (\Cref{tab:sweep}).
 
-\textbf{Limitations.} GRAD's gains are confined to the low-data regime: they shrink as training data grow and vanish
-at 400 stories, and we have not shown a benefit when data are plentiful. The graph term also costs compute: even with sampling, GRAD uses 1.67 times the training FLOPs of KD. Our results are on multi-hop lookup; on arithmetic and math word problems,
-the current graph construction tied KD (\Cref{app:history}). We do not take this as evidence against attribution
-graphs as a training signal for math: other choices of nodes and matched rows, built on the same attribution graph,
-may capture the computation that matters there. The difficulty we met is that math answers are produced through a
-chain of thought, whose sampled tokens vary from one generation to the next and mostly do not carry the computation
-that determines the answer; without a reliable way to identify the tokens that do, the graph's targets are dominated
-by this noise. Finally, distillation on CLUTRR erases the students' ability on unrelated tasks such as GSM8K, with or
-without the graph term (\Cref{tab:forget}), and the largest model we study has 8B parameters.
+\textbf{Limitations.} GRAD's gains are confined to the low-data regime and vanish at 400 stories. GRAD also uses 1.67 times the training FLOPs of KD. Our results are on multi-hop lookup; on math, the current graph construction ties KD
+(\Cref{app:history}), which we attribute to noise in chain-of-thought samples that we cannot yet filter rather than to
+attribution graphs as such. Distillation on CLUTRR also erases accuracy on GSM8K, with or without the graph term (\Cref{tab:forget}), and our
+largest model has 8B parameters.
 
 \section*{AI Use Statement}
 We used Claude Code (Anthropic's Claude Opus 5.5) throughout: to implement and test the training code (including
