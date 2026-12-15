@@ -56,8 +56,7 @@ computation, read out as an attribution graph. For each prediction, GRAD groups 
 node per token position, measures how much attribution reaches the answer from every earlier token, and trains the
 student to match the teacher's distribution of these routing shares, differentiating through the student's own
 attribution graph. Because the nodes are token positions rather than features, the two graphs align through the
-shared input, without any correspondence between the models' features. On CLUTRR, a multi-hop relational reasoning
-benchmark, with 100 training stories, GRAD raises test accuracy over a tuned KD baseline from 0.64 to 0.80 for
+shared input, without any correspondence between the models' features. On CLUTRR, a multi-hop relational reasoning benchmark, in a low-data regime of 100 training stories, GRAD raises test accuracy over a tuned KD baseline from 0.64 to 0.80 for
 Qwen2.5 and from 0.58 to 0.70 for Llama-3. The gain holds for three other distillation objectives and reverses when
 the teacher's graph is scrambled, whereas Meta Circuit Distillation, which pairs features by index, does not improve
 on KD. These results suggest that a teacher's internal routing is a useful source of supervision precisely where its
@@ -98,8 +97,7 @@ correspondence. For selected supernodes, the loss compares the share of attribut
 contributes, a distribution whose size does not depend on model width. The student's graph is rebuilt during
 training and the loss is differentiated through it, so that the gradient reaches every layer of the student.
 
-On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on
-every seed in two model families when 100 training stories are available. The improvement holds when KD is replaced
+On CLUTRR \citep{sinha2019clutrr}, a multi-hop kinship-reasoning benchmark, GRAD improves on a tuned KD baseline on every seed in two model families in a low-data regime of 100 training stories. The improvement holds when KD is replaced
 by three recent distillation objectives, and it reverses when the teacher's graph is scrambled, which indicates that
 the content of the routing, rather than the presence of an additional loss, is responsible. The gain is largest when
 data are scarce and disappears once KD approaches the teacher. In summary, our contributions are:
